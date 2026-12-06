@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const names=['index.html','story-2027-ui.js','story-2027-core.js','story-prisoner.js','chess-lib.js','purchase-tokens.js','account.js'];
 const clean=s=>s.replace(/^import .*;\s*$/gm,'').replace(/\bexport /g,'');
-function fixture(src,{admin=true,date='2026-12-06T06:00:00Z',tokens=1,seed=null,failStory=false,failWallet=false}={}){
+function fixture(src,{admin=true,date='2026-12-06T06:00:00Z',tokens=1,seed=null,walletSeed=null,failStory=false,failWallet=false}={}){
  const nodes={},storage=new Map(),events=new Map();let accountId='tester',workerStops=0,storyWrites=0;
  const node=()=>({hidden:false,disabled:false,open:false,style:{},children:[],attrs:{},listeners:{},textContent:'',checked:false,
   append(...a){this.children.push(...a);},replaceChildren(...a){this.children=a;},setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,fn){this.listeners[k]=fn;},
@@ -17,7 +17,7 @@ function fixture(src,{admin=true,date='2026-12-06T06:00:00Z',tokens=1,seed=null,
  const Event=function(type){this.type=type;};
  const storyKey=()=> 'jiho-story-2027-v1:'+accountId+':'+(admin?'admin-preview':'public');
  const walletKey=()=> 'jiho-chess-purchase-tokens-v1:'+accountId;
- storage.set(walletKey(),JSON.stringify({earned:Array.from({length:tokens},(_,i)=>'token-'+i),spent:[],entitlements:[]}));
+ storage.set(walletKey(),JSON.stringify(walletSeed||{earned:Array.from({length:tokens},(_,i)=>'token-'+i),spent:[],entitlements:[]}));
  if(seed)storage.set(storyKey(),JSON.stringify(seed));
  const localStorage={getItem:k=>k==='jiho-admin-mode-session'?(admin?'yes':null):storage.get(k)??null,
   setItem(k,v){if(k.startsWith('jiho-story-2027-v1:')){storyWrites++;if(failStory)throw Error('QuotaExceededError');}if(k.startsWith('jiho-chess-purchase-tokens-v1:')&&failWallet)throw Error('QuotaExceededError');storage.set(k,String(v));},removeItem:k=>storage.delete(k)};
@@ -65,6 +65,8 @@ function run(src,{baseline=false}={}){
  test('logout hides preview and warning without writing a public checkpoint',()=>{const f=fixture(src,{failStory:true});f.start();failed(f);f.setAdmin(false);assert.equal(f.$('Open').hidden,true);assert.equal(f.$('Dialog').open,false);cleared(f);assert.equal(f.saved(),null);});
  test('normal user remains blocked before release',()=>{const f=fixture(src,{admin:false});assert.equal(f.$('Open').hidden,true);f.$('Open').onclick();assert.equal(f.$('Dialog').open,false);assert.equal(f.writes(),0);});
  test('normal story routes and existing successful saves remain unchanged',()=>{const f=fixture(src);f.firstGoal();assert.equal(f.saved().stage,'token');f.$('Redeem').onclick();assert.equal(f.saved().stage,'second');f.next();assert.equal(f.saved().stage,'gambit');cleared(f);});
+ test('after reload a successful token purchase is not charged again',()=>{const first=fixture(src,{admin:false,date:'2027-01-01'});first.firstGoal();first.setStoryFail(true);first.$('Redeem').onclick();failed(first);const next=fixture(src,{admin:false,date:'2027-01-01',seed:first.saved(),walletSeed:{earned:['token-0'],spent:['token-0'],entitlements:['stockfish']}});next.$('Open').onclick();next.$('Resume').onclick();assert.equal(next.saved().stage,'token');next.$('Redeem').onclick();assert.equal(next.saved().stage,'second');assert.equal(next.wallet().spent,1);cleared(next);});
+ test('save warning remains visible when token purchase itself fails',()=>{const f=fixture(src,{admin:false,date:'2027-01-01',failWallet:true});f.start();f.next();f.next();f.next();f.tap('e2');f.tap('e4');f.next();f.next();f.setStoryFail(true);f.next();failed(f);f.$('Redeem').onclick();failed(f);assert.match(f.$('Message').textContent,/저장/);assert.equal(f.wallet().spent,0);});
  return {passed:results.length,tests:results};
 }
 module.exports={run,names};
