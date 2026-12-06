@@ -11,17 +11,23 @@ const createCore = function createCore(){
  function options(a){let val=String(a),parts=val.split('/'),x=Number(parts[0]),d=parts.length===2?Number(parts[1]):1,set=new Set([val]);for(let j=1;set.size<4;j++){let n=x+(j%2?1:-1)*Math.ceil(j/2)*Math.max(1,Math.floor(Math.abs(x)*.07));set.add(d!==1?frac(n,d):String(Number(n.toPrecision(12))))}return shuffle([...set])}
  function memoryDifficulty(level){const l=Math.max(1,Math.min(100,Math.floor(Number(level)||1))),stage=Math.floor((l-1)/5),step=(l-1)%5;const digits=3+stage,ms=4500+400*stage-125*step;return {digits,ms}}
  function secretBox(level){
- const l=Math.max(1,Math.min(100,Math.floor(Number(level)||1))),rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
- const k=rand(2,Math.min(9,4+Math.floor(l/8))),c=rand(1,5);
- const rules=[{label:'상자 번호 + '+k,fn:n=>n+k},{label:'상자 번호 × '+k,fn:n=>n*k},{label:'상자 번호 + '+(k+1),fn:n=>n+k+1},{label:'상자 번호 × '+(k+1),fn:n=>n*(k+1)},{label:'상자 번호 × '+k+' + '+c,fn:n=>n*k+c},{label:'상자 번호 × '+k+' − '+c,fn:n=>n*k-c},{label:'상자 번호의 제곱',fn:n=>n*n},{label:'상자 번호의 제곱 + '+c,fn:n=>n*n+c},{label:'짝수 번호는 두 배, 홀수 번호는 '+k+' 더하기',fn:n=>n%2?n+k:n*2},{label:'상자 번호 × (상자 번호 + 1)',fn:n=>n*(n+1)},{label:'상자 번호의 세제곱',fn:n=>n*n*n},{label:'2의 상자 번호 제곱 (2ⁿ)',fn:n=>2**n}];
- const max=l<5?4:l<12?8:12,limit=l<5?6:l<12?8:10;
- const numbers=shuffle(Array.from({length:limit-1},(_,i)=>i+2)).slice(0,4),target=numbers.pop(),inputs=numbers.sort((a,b)=>a-b);
+ const l=Math.max(1,Math.min(100,Math.floor(Number(level)||1))),rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+ const k=rand(2,5),c=rand(1,4),inputs=[2,3,5],target=rand(6,9);
+ const rules=[{label:'입력 숫자 + '+k,fn:n=>n+k},{label:'입력 숫자 + '+(k+1),fn:n=>n+k+1},{label:'입력 숫자 × '+k,fn:n=>n*k},{label:'입력 숫자 × '+(k+1),fn:n=>n*(k+1)},{label:'입력 숫자 × '+k+' + '+c,fn:n=>n*k+c},{label:'입력 숫자 × '+k+' − '+c,fn:n=>n*k-c},{label:'입력 숫자의 제곱',fn:n=>n*n},{label:'입력 숫자의 제곱 + '+c,fn:n=>n*n+c},{label:'짝수는 두 배, 홀수는 '+k+' 더하기',fn:n=>n%2?n+k:n*2},{label:'입력 숫자 × (입력 숫자 + 1)',fn:n=>n*(n+1)},{label:'입력 숫자의 세제곱',fn:n=>n*n*n},{label:'2의 입력 숫자 제곱 (2ⁿ)',fn:n=>2**n}];
+ const max=l<5?4:l<12?8:12, count=l<5?3:l<12?4:l<20?5:6;
  const pool=rules.slice(0,max).filter(r=>[...inputs,target].every(n=>r.fn(n)>=0));
- const correct=pool[rand(0,pool.length-1)],signature=r=>inputs.map(n=>r.fn(n)).join(',');
- const wrong=shuffle(pool.filter(r=>r!==correct&&signature(r)!==signature(correct))).slice(0,3);
- if(wrong.length<3)throw new Error('Secret Box: insufficient distinct rules');
- return {examples:inputs.map(n=>({n,diamonds:correct.fn(n)})),target,diamonds:correct.fn(target),a:correct.label,opts:shuffle([correct,...wrong]).map(r=>r.label),hint:'상자 '+target+'번 → 💎 '+correct.fn(target)+'개',candidates:[correct,...wrong].map(r=>({label:r.label,outputs:inputs.map(n=>r.fn(n))}))};
+ const distinct=pool.filter((r,i)=>pool.findIndex(x=>inputs.every(n=>x.fn(n)===r.fn(n)))===i);
+ const boxes=shuffle(distinct).slice(0,count).map((r,i)=>({id:i,examples:inputs.map(n=>({n,diamonds:r.fn(n)})),target,diamonds:r.fn(target),a:r.label,opts:shuffle([r,...shuffle(distinct.filter(x=>x!==r)).slice(0,3)]).map(x=>x.label),solved:false}));
+ return {boxes,active:0,complete:false};
 }
- return {ri,rand,shuffle,sudoku,sudokuCount,slide,merge,pattern,math,options,frac,memoryDifficulty,secretBox};
+ function secretAnswer(round,index,choice){
+ if(round.complete||!Number.isInteger(index)||index<0||index>=round.boxes.length)return {status:'ignored'};
+ const b=round.boxes[index];if(b.solved||!b.opts.includes(choice))return {status:'ignored'};
+ if(choice!==b.a)return {status:'wrong'};
+ b.solved=true;
+ if(round.boxes.every(x=>x.solved)){round.complete=true;return {status:'complete'}}
+ return {status:'correct'};
+}
+ return {ri,rand,shuffle,sudoku,sudokuCount,slide,merge,pattern,math,options,frac,memoryDifficulty,secretBox,secretAnswer};
 };
 if(typeof module!=='undefined')module.exports=createCore();else window.BrainCore=createCore();
