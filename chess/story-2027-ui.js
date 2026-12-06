@@ -29,7 +29,7 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
   const targets=square?board.moves({square,verbose:true}).map(m=>m.to):[];
   for(let r=8;r>=1;r--)for(let c=0;c<8;c++){
    const sq='abcdefgh'[c]+r,p=board.get(sq),b=document.createElement('button');b.type='button';b.className='story-square';
-   b.style.background=(c+r)%2?'#e8dbbd':'#84a08d';b.style.color=p?.color==='w'?'#fff':'#17212c';
+   b.style.background=(c+r)%2?'#84a08d':'#e8dbbd';b.style.color=p?.color==='w'?'#fff':'#17212c';
    b.style.textShadow=p?.color==='w'?'0 1px 3px #222':'none';b.textContent=p?glyph[p.color+p.type]:'';
    b.setAttribute('aria-label',sq+(p?' '+p.color+p.type:''));if(square===sq||targets.includes(sq))b.style.boxShadow='inset 0 0 0 3px #ecc75b';
    b.onclick=()=>{
