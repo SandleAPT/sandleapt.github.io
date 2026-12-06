@@ -18,7 +18,8 @@ function sceneCue(scene,index){
   c6intro:["footsteps","gate","network"],
   c6connect:["network"],
   c6reveal:["wind","greyders","shadow","armor"],
-  c6end:["march",null]
+  c6end:["march",null],
+  c7intro:["tools","workshop"],c7watch:["shadow","alarm"],c7after:["barrier","greyders","insight"],c8intro:["shadow","healing"],c8heal:["healing","charge"],c8battle:["storm","greyders","runes"],c8ending:["barrier","bells",null]
  };
  return cues[scene]?.[index]??null;
 }
@@ -101,7 +102,7 @@ function comicSound(root){
  }
  return {unlock,play,stop,setEnabled(v){enabled=!!v;if(!enabled)stop();}};
 }
-function storyArtPath(art){return "story-art/"+art+(/^c[456]-/.test(art)?".webp?v=095":".webp?v=061");}
+function storyArtPath(art){return "story-art/"+art+(/^c[78]-/.test(art)?".webp?v=110":/^c[456]-/.test(art)?".webp?v=095":".webp?v=061");}
 function shareChapter6(root,status){
  const url="https://sandleapt.github.io/elements/";
  return (async()=>{try{
@@ -110,6 +111,7 @@ function shareChapter6(root,status){
  else status.textContent=url;
  }catch(e){if(e?.name!=="AbortError")status.textContent=url;}})();
 }
+function defenseRound(){let serial=0,deadline=0,active=false;return {begin(now){active=true;deadline=now+1000;return ++serial;},hit(now,token){if(!active||token!==serial||now>=deadline)return false;active=false;return true;},expire(now,token){if(!active||token!==serial||now<deadline)return false;active=false;return true;},cancel(){active=false;serial++;},get active(){return active;}};}
 function storyUI(root,onReward=()=>{}){
  const {scenes,goals,storyCore,challengeSpec,challengeCore}=root.CrelStoryData,api=storyCore(scenes,goals),ch=challengeCore?.(),doc=root.document,$=id=>doc.getElementById(id);
  const store="crel:story:v1",soundStore="crel:story:sound:v1";let s=api.normalize(null),discovered=[],replay=null;
@@ -117,7 +119,14 @@ function storyUI(root,onReward=()=>{}){
  let muted=false;try{muted=root.localStorage.getItem(soundStore)==="off";}catch{}
  let auto=true,timer=null,ticket=0,activeKey="",pausedByVisibility=false;
  const sound=comicSound(root);sound.setEnabled(!muted);
- const dialog=$("storyDialog"),targetDialog=$("counterDialog"),pic=$("storyPicture"),progress=$("storyProgress"),challengeDialog=$("challengeDialog"),activationDialog=$("activationDialog"),finalDialog=$("finalDialog"),networkDialog=$("networkDialog"),chapter6ShareDialog=$("chapter6ShareDialog");
+ const dialog=$("storyDialog"),targetDialog=$("counterDialog"),pic=$("storyPicture"),progress=$("storyProgress"),challengeDialog=$("challengeDialog"),activationDialog=$("activationDialog"),finalDialog=$("finalDialog"),networkDialog=$("networkDialog"),chapter6ShareDialog=$("chapter6ShareDialog"),defenseDialog=$("defense7Dialog"),finaleDialog=$("finaleActivateDialog"),creditsDialog=$("endingCreditsDialog");
+ const round=defenseRound();let defenseTimer=null,defenseRunning=false,defenseToken=0,creditsClosed=false;
+ function stopDefense(){round.cancel();defenseRunning=false;if(defenseTimer!==null){root.clearTimeout(defenseTimer);defenseTimer=null;}if(defenseDialog){$("defense7Target").hidden=true;$("defense7Start").hidden=false;}}
+ function defenseActive(){return defenseDialog?.open&&!replay&&!s.scene&&s.stage==="defense7"&&!doc.hidden;}
+ function nextDefense(){if(!defenseRunning||!defenseActive()){stopDefense();return;}const b=$("defense7Target"),positions=[[20,25],[75,30],[40,65],[75,72],[20,75],[50,22]],p=positions[Math.floor(Math.random()*positions.length)];b.style.left=p[0]+"%";b.style.top=p[1]+"%";b.hidden=false;defenseToken=round.begin(currentTime());const token=defenseToken;$("defense7Status").textContent="1초 안에 그림자 구슬을 막아!";defenseTimer=root.setTimeout(()=>{defenseTimer=null;if(!defenseRunning||token!==defenseToken||!defenseActive())return;round.expire(currentTime(),token);b.hidden=true;$("defense7Status").textContent="아쉬워! 다음 구슬을 준비해.";defenseTimer=root.setTimeout(()=>{defenseTimer=null;nextDefense();},450);},1000);}
+ function renderDefense(){if(!defenseDialog)return;show(defenseDialog);$("defense7Score").textContent=(s.defenseHits||0)+" / 5";}
+ function defenseTap(){if(!defenseActive()||!defenseRunning||!round.hit(currentTime(),defenseToken))return;sound.unlock();sound.play("barrier");if(defenseTimer!==null){root.clearTimeout(defenseTimer);defenseTimer=null;}$("defense7Target").hidden=true;s=api.defenseHit(s);save();$("defense7Score").textContent=(s.defenseHits||0)+" / 5";if(s.scene){stopDefense();close(defenseDialog);evaluate();}else{$("defense7Status").textContent="방어 성공!";defenseTimer=root.setTimeout(()=>{defenseTimer=null;nextDefense();},450);}}
+ function renderFinale(){if(s.stage==="defense7"&&!s.scene&&!replay){renderDefense();}else{if(defenseRunning)stopDefense();close(defenseDialog);}if(s.stage==="finaleActivate"&&!s.scene&&!replay&&finaleDialog)show(finaleDialog);else close(finaleDialog);if(s.stage==="campaignDone"&&!s.scene&&!replay&&!creditsClosed&&creditsDialog)show(creditsDialog);else close(creditsDialog);if($("endingReplay"))$("endingReplay").hidden=s.stage!=="campaignDone";}
  let challengeTimer=null,selection=[],challengeMessage="";
  function save(){try{root.localStorage.setItem(store,JSON.stringify(s));}catch{}}
  function show(d){if(!d.open)d.showModal();}
@@ -236,14 +245,15 @@ function storyUI(root,onReward=()=>{}){
  }
  function render(){
   const active=replay||s;
-  $("storyGoal").textContent=s.stage==="credits"?"프롤로그 시작":s.stage==="both"?"목표: "+goals.both.map((v,i)=>(discovered.includes(["revolution","civilization"][i])?"✓ ":"○ ")+v).join(" & "):s.stage==="defenseBoth"?"목표: "+["magicGuard","titanium"].map((id,i)=>(discovered.includes(id)?"✓ ":"○ ")+goals.defenseBoth[i]).join(" & "):s.stage==="chapter6Done"?"6장 완료 · 여러분의 공유가 필요합니다!":s.stage==="chapter4Done"?"4장 완료 · 5장: 그레이더스의 그림자":"목표: "+(goals[s.stage]||[]).join(" & ");
+  $("storyGoal").textContent=s.stage==="credits"?"프롤로그 시작":s.stage==="both"?"목표: "+goals.both.map((v,i)=>(discovered.includes(["revolution","civilization"][i])?"✓ ":"○ ")+v).join(" & "):s.stage==="defenseBoth"?"목표: "+["magicGuard","titanium"].map((id,i)=>(discovered.includes(id)?"✓ ":"○ ")+goals.defenseBoth[i]).join(" & "):s.stage==="analysisBoth"?"목표: "+["titaniumGear","magnifier"].map((id,i)=>(discovered.includes(id)?"✓ ":"○ ")+goals.analysisBoth[i]).join(" & "):s.stage==="campaignDone"?"✦ 모든 스토리 완료 · 자유 조합":s.stage==="chapter6Done"?"6장 완료 · 7장 시작":s.stage==="chapter4Done"?"4장 완료 · 5장: 그레이더스의 그림자":"목표: "+(goals[s.stage]||[]).join(" & ");
   renderAuto();renderSound();
   if(active.scene){
-   close(targetDialog);close(challengeDialog);close(activationDialog);close(finalDialog);close(networkDialog);close(chapter6ShareDialog);stopChallengeTimer();const scene=scenes[active.scene],i=Math.min(active.index,scene.panels.length-1),[visual,caption,art]=scene.panels[i];const k=(replay?"replay:":"story:")+active.scene+":"+i;
+   close(targetDialog);close(challengeDialog);close(activationDialog);close(finalDialog);close(networkDialog);close(chapter6ShareDialog);close(defenseDialog);close(finaleDialog);close(creditsDialog);if(defenseRunning)stopDefense();stopChallengeTimer();const scene=scenes[active.scene],i=Math.min(active.index,scene.panels.length-1),[visual,caption,art]=scene.panels[i];const k=(replay?"replay:":"story:")+active.scene+":"+i;
    $("storyTitle").textContent=scene.title;$("storyNumber").textContent=(i+1)+" / "+scene.panels.length;$("storyCaption").textContent=caption;$("storyNext").textContent=i+1===scene.panels.length?"계속":"다음 ▶";$("storyCredits").hidden=true;$("storyComic").hidden=false;show(dialog);
    if(k!==activeKey){sound.stop();activeKey=k;const img=doc.createElement("img");img.alt=caption;img.src=storyArtPath(art);img.decoding="async";pic.dataset.scene=visual;pic.replaceChildren(img);if(!muted&&!doc.hidden)sound.play(sceneCue(active.scene,i));schedule(caption);}
   }else if(s.stage==="credits"&&!replay){stopTimer();sound.stop();activeKey="";$("storyTitle").textContent="CREL · 크렐";$("storyNumber").textContent="";$("storyCredits").hidden=false;$("storyComic").hidden=true;show(dialog);}
   else {stopTimer();if(activeKey)sound.stop();activeKey="";close(dialog);if(s.stage==="counter"){show(targetDialog);renderTarget();}else close(targetDialog);if(challengeSpec?.(s.stage)&&challengeDialog){close(activationDialog);close(finalDialog);renderChallenge();}else{stopChallengeTimer();close(challengeDialog);if(s.stage==="activate"&&activationDialog)show(activationDialog);else close(activationDialog);if(s.stage==="chapter4Done"&&finalDialog&&!s.finalDismissed)show(finalDialog);else close(finalDialog);if(s.stage==="networkPuzzle"&&networkDialog){show(networkDialog);renderNetwork();}else close(networkDialog);if(s.stage==="chapter6Done"&&chapter6ShareDialog&&!s.chapter6ShareDismissed)show(chapter6ShareDialog);else close(chapter6ShareDialog);}}
+  renderFinale();
  }
  function evaluate(){if(replay){render();return;}if(s.challenge?.status==="won"&&api.completeChallenge){const power=s.stage==="challengePower";s=api.completeChallenge(s);save();if(power)onReward(["science","nuclearPower"]);}s=api.advance(s,discovered);save();render();}
  function step(gesture){if(gesture)sound.unlock();sound.stop();stopTimer();if(replay){replay=api.next(replay);if(!replay.scene)replay=null;}else{s=api.next(s);save();}activeKey="";evaluate();}
@@ -256,15 +266,18 @@ function storyUI(root,onReward=()=>{}){
  $("storySound").addEventListener("click",()=>{muted=!muted;sound.setEnabled(!muted);if(!muted)sound.unlock();try{root.localStorage.setItem(soundStore,muted?"off":"on");}catch{}renderSound();});
  $("storyReplay").addEventListener("click",()=>{sound.unlock();close($("settingsDialog"));auto=true;replay=api.start(api.normalize(null));activeKey="";render();});
  $("counterTarget").addEventListener("click",()=>{sound.unlock();s=api.hit(s);save();if(s.scene)close(targetDialog);evaluate();sound.play("laser");});
- doc.addEventListener("visibilitychange",()=>{if(doc.hidden){pausedByVisibility=true;stopTimer();sound.stop();}else if(pausedByVisibility){pausedByVisibility=false;const cap=currentCaption();if(auto&&cap)schedule(cap);}});
+ doc.addEventListener("visibilitychange",()=>{if(doc.hidden){pausedByVisibility=true;stopTimer();sound.stop();if(defenseRunning)stopDefense();}else if(pausedByVisibility){pausedByVisibility=false;const cap=currentCaption();if(auto&&cap)schedule(cap);}});
  doc.addEventListener("pointerdown",()=>sound.unlock(),{capture:true,passive:true});
  doc.addEventListener("keydown",()=>sound.unlock(),{capture:true});
  if(challengeDialog){$("challengeStart").addEventListener("click",handleChallengeStart);$("challengeCombine").addEventListener("click",handleChallengeCombine);$("challengeClear").addEventListener("click",()=>{selection=[];renderChallenge();});}
  if(activationDialog)$("activationButton").addEventListener("click",()=>{sound.unlock();s=api.activate(s);save();close(activationDialog);evaluate();});
  if(finalDialog){$("finalContinue").addEventListener("click",()=>{s=api.continueChapter?api.continueChapter(s):{...s,finalDismissed:true};save();close(finalDialog);evaluate();});$("finalShare").addEventListener("click",async()=>{const url="https://sandleapt.github.io/elements/";try{if(root.navigator?.share)await root.navigator.share({title:"CREL · 크렐",text:"여러분의 공유로 뒷이야기가 나옵니다!",url});else if(root.navigator?.clipboard)await root.navigator.clipboard.writeText(url);else throw Error("unavailable");$("finalShareStatus").textContent="공유 고마워!";}catch(e){if(e.name!=="AbortError")$("finalShareStatus").textContent=url;}});}
- if(chapter6ShareDialog){$("chapter6Share").addEventListener("click",()=>shareChapter6(root,$("chapter6ShareStatus")));$("chapter6Continue").addEventListener("click",()=>{s={...s,chapter6ShareDismissed:true};save();close(chapter6ShareDialog);});}
+ if(chapter6ShareDialog){$("chapter6Share").addEventListener("click",()=>shareChapter6(root,$("chapter6ShareStatus")));$("chapter6Continue").addEventListener("click",()=>{s=api.continueChapter(s);save();close(chapter6ShareDialog);evaluate();});}
+ if(defenseDialog){$("defense7Start").addEventListener("click",()=>{if(!defenseActive()||defenseRunning)return;sound.unlock();defenseRunning=true;$("defense7Start").hidden=true;nextDefense();});$("defense7Target").addEventListener("click",defenseTap);}
+ if(finaleDialog)$("finaleActivate").addEventListener("click",()=>{sound.unlock();s=api.activateFinale(s);save();close(finaleDialog);evaluate();});
+ if(creditsDialog){$("endingContinue").addEventListener("click",()=>{creditsClosed=true;close(creditsDialog);});$("endingShare").addEventListener("click",()=>shareChapter6(root,$("endingShareStatus")));$("endingReplay").addEventListener("click",()=>{if(s.stage==="campaignDone"){close($("settingsDialog"));creditsClosed=false;renderFinale();}});}
  if(networkDialog)for(const b of $("networkTiles").children)b.addEventListener("click",()=>networkTap(b.dataset.node));
- for(const d of [dialog,targetDialog,challengeDialog,activationDialog,finalDialog,networkDialog,chapter6ShareDialog].filter(Boolean))d.addEventListener("cancel",ev=>ev.preventDefault());
- return {update(ids){discovered=[...ids];evaluate();},reset(){stopTimer();stopChallengeTimer();close(challengeDialog);close(activationDialog);close(finalDialog);close(networkDialog);close(chapter6ShareDialog);selection=[];challengeMessage="";sound.stop();replay=null;s=api.normalize(null);activeKey="";auto=true;save();render();}};
+ for(const d of [dialog,targetDialog,challengeDialog,activationDialog,finalDialog,networkDialog,chapter6ShareDialog,defenseDialog,finaleDialog,creditsDialog].filter(Boolean))d.addEventListener("cancel",ev=>ev.preventDefault());
+ return {update(ids){discovered=[...ids];evaluate();},reset(){stopTimer();stopChallengeTimer();close(challengeDialog);close(activationDialog);close(finalDialog);close(networkDialog);close(chapter6ShareDialog);stopDefense();close(defenseDialog);close(finaleDialog);close(creditsDialog);creditsClosed=false;selection=[];challengeMessage="";sound.stop();replay=null;s=api.normalize(null);activeKey="";auto=true;save();render();}};
 }
-if(typeof module==='object'&&module.exports)module.exports={storyUI,comicSound,sceneCue,storyArtPath,shareChapter6};else window.CrelStoryUI=storyUI;
+if(typeof module==='object'&&module.exports)module.exports={storyUI,comicSound,sceneCue,storyArtPath,shareChapter6,defenseRound};else window.CrelStoryUI=storyUI;
