@@ -1,4 +1,4 @@
-# CREL (크렐) — Craft Elementals World v0.9.9
+# CREL (크렐) — Craft Elementals World v1.0.0
 
 487 elements (4 initial), 504 unique unordered recipes, 9 groups. All 8 user-specified swamp-to-black recipes are included. Cloud + water now yields rain; ice is made with cold + water. All v0.1.0 IDs are preserved; prior discovery of ice and prior journal entries remain valid. Isolated browser localStorage key unchanged: `element-atlas:save:v1`; journal retains up to 500 discoveries. Fictional recipes are game rules, not scientific experiments.
 
@@ -66,3 +66,6 @@ v0.9.8: apply the previously reviewed challenge-timer patch. Countdown ticks upd
 
 
 v0.9.9: five initial hints, +2 per local calendar day (midnight), capped at five. Hint spending uses a dedicated persistent localStorage key and Web Locks when available. Button and Shift share the allowance; no valid suggestion costs nothing. Game reset does not reset hints. Older browsers without Web Locks have a read-before-write fallback. Test `node elements/hint-bank.test.cjs`.
+
+
+v1.0.0: exactly 100 new fixed recipes (2,154 total), 1,025 base elements. Fertile soil + rain -> plant; fertile soil + pigment -> fertilizer (fantasy only). New independent `/elements/science/` mode: 118 elements with periodic positions, symbol/name/atomic-number quiz and 12 formula/stoichiometric composition puzzles; separate progress `crel:science:v1`. Educational models, not physical reactions or manufacturing instructions. Sources: IUPAC periodic table and Korean Chemical Society names. Chapter 7 remains pending. Test `node elements/science/science.test.cjs`.
