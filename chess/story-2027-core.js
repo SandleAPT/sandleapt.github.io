@@ -39,6 +39,12 @@ export const FIRST_CHESS=Object.freeze({
  ]),
  objective:'구매토큰으로 스톡피쉬 잠금 해제'
 });
+export const SECOND_CHESS=Object.freeze({
+ title:'두 번째 체스 · 감옥에서 깨달음',
+ panels:Object.freeze(['체스만 두니까 지루하네… 잠깐, 나와 지금 딱 맞는 갬빗을 두면 재미있을 것 같은데?']),
+ objective:'프리즈너스 갬빗으로 스톡피쉬를 이기기'
+});
+export const PRISONERS_GAMBIT=Object.freeze(['g1f3','d7d5','b2b3','c7c5','e2e4']);
 // The newest script explicitly covers basic/intermediate; advanced keeps the
 // previously selected standard route but awaits its own chapter confirmation.
 export const firstChessAvailable=choice=>choice?.route==='standard'&&['basic','intermediate'].includes(choice.level);
@@ -47,10 +53,11 @@ export function beginStory(choice){
 }
 export function normalizeStory(raw){
  const c=chooseStory(raw?.choice?.level,raw?.choice?.crelPlayed);if(!c)return null;
- const stages=['prologue','move','first','token','complete','pending'];
+ const stages=['prologue','move','first','token','second','gambit','secondDone','complete','pending'];
  let stage=stages.includes(raw.stage)?raw.stage:'prologue';
- if(['first','token','complete'].includes(stage)&&!firstChessAvailable(c))stage='pending';
- const limit=stage==='first'?FIRST_CHESS.panels.length:PROLOGUE.panels.length;
+ if(['first','token','second','gambit','secondDone','complete'].includes(stage)&&!firstChessAvailable(c))stage='pending';
+ if(stage==='complete')stage='second'; // Migrate the old first-chess completion checkpoint.
+ const limit=stage==='first'?FIRST_CHESS.panels.length:stage==='second'?SECOND_CHESS.panels.length:PROLOGUE.panels.length;
  return {choice:c,stage,index:Math.max(0,Math.min(limit-1,Number.isInteger(raw.index)?raw.index:0))};
 }
 export function advanceStory(state,event){
@@ -58,6 +65,8 @@ export function advanceStory(state,event){
  if(event==='next'&&s.stage==='prologue')return s.index+1<PROLOGUE.panels.length?{...s,index:s.index+1}:{...s,stage:'move',index:0};
  if(event==='legal-move'&&s.stage==='move')return {...s,stage:firstChessAvailable(s.choice)?'first':'pending',index:0};
  if(event==='next'&&s.stage==='first')return s.index+1<FIRST_CHESS.panels.length?{...s,index:s.index+1}:{...s,stage:'token',index:0};
- if(event==='stockfish-unlocked'&&s.stage==='token')return {...s,stage:'complete',index:0};
+ if(event==='stockfish-unlocked'&&s.stage==='token')return {...s,stage:'second',index:0};
+ if(event==='next'&&s.stage==='second')return {...s,stage:'gambit',index:0};
+ if(event==='prisoner-win'&&s.stage==='gambit')return {...s,stage:'secondDone',index:0};
  return s;
 }
