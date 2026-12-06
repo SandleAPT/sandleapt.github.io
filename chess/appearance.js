@@ -4,24 +4,24 @@ import {getGlitchEntitlement} from './glitch-mode.js';
 // SVG piece assets: lichess-org/lila/public/piece (license notes in Lichess COPYING.md).
 const STORAGE='jiho-chess-appearance-v2';
 export const BOARD_THEMES=[
- {id:'classic',name:'🌿 Classic',light:'#eee3c9',dark:'#85a394'},
- {id:'walnut',name:'🪵 Walnut',light:'#ecd3ad',dark:'#876145'},
- {id:'ocean',name:'🌊 Ocean',light:'#d4eef9',dark:'#5d90b7'},
- {id:'space',name:'🌌 Space',light:'#7980a8',dark:'#313653'},
- {id:'gold',name:'👑 Golden',light:'#fff0bb',dark:'#b99143'},
- {id:'dark',name:'🌑 Midnight',light:'#a1a6b0',dark:'#3d4451'},
- {id:'pink',name:'💗 Rose',light:'#ffe9f0',dark:'#c785a4'},
- {id:'mono',name:'⚪ Monochrome',light:'#ededed',dark:'#8a8a8a'},
- {id:'forest',name:'🌲 Forest',light:'#d6e7cf',dark:'#59856c'},
- {id:'glitch',name:'👾 GLITCH Board',light:'#9986d7',dark:'#38205e',locked:true}
+ {id:'classic',name:'🌿 기본 보드',light:'#eee3c9',dark:'#85a394'},
+ {id:'walnut',name:'🪵 호두나무 보드',light:'#ecd3ad',dark:'#876145'},
+ {id:'ocean',name:'🌊 바다 보드',light:'#d4eef9',dark:'#5d90b7'},
+ {id:'space',name:'🌌 우주 보드',light:'#7980a8',dark:'#313653'},
+ {id:'gold',name:'👑 황금 보드',light:'#fff0bb',dark:'#b99143'},
+ {id:'dark',name:'🌑 한밤중 보드',light:'#a1a6b0',dark:'#3d4451'},
+ {id:'pink',name:'💗 장미 보드',light:'#ffe9f0',dark:'#c785a4'},
+ {id:'mono',name:'⚪ 흑백 보드',light:'#ededed',dark:'#8a8a8a'},
+ {id:'forest',name:'🌲 숲 보드',light:'#d6e7cf',dark:'#59856c'},
+ {id:'glitch',name:'👾 글리치 보드',light:'#9986d7',dark:'#38205e',locked:true}
 ];
 export const PIECE_THEMES=[
  {id:'unicode',name:'♟️ 기본 기물 (문자)'},
- {id:'chessnut',name:'♞ Chessnut SVG'},
- {id:'fantasy',name:'🪄 Fantasy SVG'},
- {id:'spatial',name:'✨ Spatial SVG'},
- {id:'rhosgfx',name:'🎮 RhosGFX SVG'},
- {id:'glitch',name:'👾 GLITCH Pieces',locked:true}
+ {id:'chessnut',name:'♞ 체스넛 기물 (SVG)'},
+ {id:'fantasy',name:'🪄 판타지 기물 (SVG)'},
+ {id:'spatial',name:'✨ 입체 기물 (SVG)'},
+ {id:'rhosgfx',name:'🎮 RhosGFX 기물 (SVG)'},
+ {id:'glitch',name:'👾 글리치 기물',locked:true}
 ];
 export function glitchAllowed(){
  const u=member();
@@ -154,7 +154,7 @@ export function mountAppearanceSettings(parent){
  const pieceTitle=document.createElement('strong');pieceTitle.textContent='기물 SVG 디자인';
  const pieceGrid=document.createElement('div');pieceGrid.className='chess-theme-grid';
  const info=document.createElement('p');info.className='chess-theme-description';
- info.textContent='👾 GLITCH Board와 GLITCH Pieces는 관리자 계정에서 기본 제공돼. 일반 계정은 보스 해금과 GodMyGL 쿠폰이 필요해. SVG 기물은 Lichess 오픈소스 세트에서 제공돼.';
+ info.textContent='👾 글리치 보드와 글리치 기물는 관리자 계정에서 기본 제공돼. 일반 계정은 보스 해금과 GodMyGL 쿠폰이 필요해. SVG 기물은 Lichess 오픈소스 세트에서 제공돼.';
  const create=(items,container,part)=>{
   for(const item of items){
    const btn=document.createElement('button');btn.type='button';
