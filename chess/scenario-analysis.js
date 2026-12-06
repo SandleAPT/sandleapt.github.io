@@ -20,9 +20,9 @@ let timer=null;
 let serial=0;
 let analysedFen='';
 let currentChess=null;
-let bestPv='';
-let evaluatedScore=null;
-let achievedDepth=0;
+let selectedRank=1;
+let bestResult=null;
+let resultRows=[];
 
 function status(text,error=false) {
  info.textContent=text;
@@ -45,9 +45,8 @@ function resetAnalysis(){
  dismissArrow();
  currentChess=null;
  analysedFen='';analysedKey='';
- bestPv='';
- evaluatedScore=null;
- achievedDepth=0;variants.clear();chosenMove=null;reviewMemberId=null;reviewCharged=false;applyButton.disabled=true;
+ selectedRank=1;bestResult=null;resultRows=[];variants.clear();chosenMove=null;reviewMemberId=null;reviewCharged=false;applyButton.disabled=true;
+ applyButton.textContent='▶ 추천 수 적용';
  detail.textContent='배치를 완료한 뒤 분석 버튼을 눌러 줘.';
  status('아직 분석하지 않았어.');
  runButton.disabled=false;
@@ -100,27 +99,59 @@ function drawArrow(move){
  line.setAttribute('marker-end','url(#jiho-scenario-arrowhead)');
  svg.append(line);stage.append(svg);
 }
-function displayBest(move,analysis){
- chosenMove=move;applyButton.disabled=false;drawArrow(move);
- const who=analysedFen.split(' ')[1]==='w'?'백':'흑';
- const score=evaluatedScore===null?'평가점수 준비 중':evaluatedScore.type==='mate'?'메이트 '+evaluatedScore.value:
-  (evaluatedScore.value>=0?'+':'')+(evaluatedScore.value/100).toFixed(2)+' 폰 (현재 차례 기준)';
- detail.replaceChildren();
- const heading=document.createElement('strong');
- heading.textContent='🏹 '+who+' 최선의 수: '+move.san;
- const explanation=document.createElement('p');
- explanation.textContent=move.from+' → '+move.to+' · 엔진 분석 깊이 '+achievedDepth+' · '+score;
- const note=document.createElement('p');
- note.textContent='노란 화살표가 추천 이동을 가리켜. 이는 정식 체스 규칙에 따른 분석이고, 자유 플레이 이동 규칙에는 적용되지 않아.';
- detail.append(heading,explanation,note);
- const candidates=[...variants.entries()].sort((a,b)=>a[0]-b[0]);
- for(const [rank,v] of candidates){
+// Keep only a coherent search depth whose first PV agrees with bestmove.
+function finalRows(move,requested){
+ const root=move.from+move.to+(move.promotion||'');
+ const depths=[...variants.keys()].sort((a,b)=>b-a);
+ const depth=depths.find(d=>variants.get(d).get(1)?.pv[0]===root);
+ if(depth===undefined)return [{rank:1,move,pv:[root],depth:null,type:null,value:null}];
+ const rows=[],seen=new Set();
+ const group=variants.get(depth);
+ for(let rank=1;rank<=requested;rank++){
+  const v=group.get(rank);if(!v||seen.has(v.pv[0]))continue;
   const candidate=findMove(currentChess,v.pv[0]);if(!candidate)continue;
+  seen.add(v.pv[0]);rows.push({rank,move:candidate,...v});
+ }
+ return rows;
+}
+function scoreText(v){
+ if(!v||v.type===null)return '평가점수 없음';
+ if(v.type==='mate')return '메이트 '+v.value;
+ return (v.value>=0?'+':'')+(v.value/100).toFixed(2)+' 폰 (현재 차례 기준)';
+}
+function selectResult(row){
+ chosenMove=row.move;selectedRank=row.rank;
+ applyButton.disabled=false;applyButton.textContent='▶ '+row.move.san+' 적용';
+ drawArrow(row.move);
+ const who=analysedFen.split(' ')[1]==='w'?'백':'흑';
+ const heading=detail.querySelector('.scenario-result-heading');
+ const explanation=detail.querySelector('.scenario-result-explanation');
+ if(heading)heading.textContent='🏹 '+who+(row.rank===1?' 최선의 수: ':' 추천 '+row.rank+'순위: ')+row.move.san;
+ if(explanation)explanation.textContent=row.move.from+' → '+row.move.to+' · '+(row.depth===null?'분석 깊이 미확인':'엔진 분석 깊이 '+row.depth)+' · '+scoreText(row);
+ for(const entry of resultRows){
+  entry.button.textContent=entry.rank===selectedRank?'선택됨':'보기';
+  entry.button.setAttribute('aria-pressed',String(entry.rank===selectedRank));
+ }
+}
+function displayBest(move,requested){
+ const rows=finalRows(move,requested);
+ bestResult=rows[0];
+ detail.replaceChildren();resultRows=[];
+ const heading=document.createElement('strong');heading.className='scenario-result-heading';
+ const explanation=document.createElement('p');explanation.className='scenario-result-explanation';
+ const note=document.createElement('p');
+ note.textContent='추천 수를 선택하면 화살표·평가·적용 버튼이 함께 바뀌어. 같은 깊이에서 확인된 후보 '+rows.length+'/'+requested+'개를 표시해.';
+ detail.append(heading,explanation,note);
+ for(const v of rows){
   const replay=new Chess(analysedFen),sans=[];
   for(const u of v.pv.slice(0,8)){const m=findMove(replay,u);if(!m)break;sans.push(m.san);replay.move({from:m.from,to:m.to,promotion:m.promotion});}
-  const row=document.createElement('div');row.className='pv-row';const label=document.createElement('span');label.textContent='#'+rank+' · '+candidate.san+' · '+(v.type==='mate'?'M'+v.value:(v.value/100).toFixed(2))+' · D'+v.depth+' · '+sans.join(' ');
-  const pick=document.createElement('button');pick.type='button';pick.textContent='보기';pick.onclick=()=>{chosenMove=candidate;drawArrow(candidate);applyButton.disabled=false;};row.append(label,pick);detail.append(row);
+  const row=document.createElement('div');row.className='pv-row';
+  const label=document.createElement('span');label.textContent='#'+v.rank+' · '+v.move.san+' · '+scoreText(v)+(v.depth===null?'':' · D'+v.depth)+' · '+sans.join(' ');
+  const pick=document.createElement('button');pick.type='button';
+  pick.onclick=()=>{if(reviewCharged&&scenarioPositionKey(getPosition())===analysedKey&&member()?.id===reviewMemberId)selectResult(v);};
+  resultRows.push({rank:v.rank,button:pick});row.append(label,pick);detail.append(row);
  }
+ selectResult(bestResult);
  status('✅ Stockfish가 최선의 수를 찾았어!');
 }
 function analyze(){
@@ -173,12 +204,14 @@ function analyze(){
      const rank=Number(line.match(/\bmultipv (\d+)/)?.[1]||1);
      if(depth&&score&&pv&&!/\b(?:lowerbound|upperbound)\b/.test(line)){
       const v={depth:Number(depth[1]),type:score[1],value:Number(score[2]),pv:pv[1].trim().split(/\s+/)};
-      if(!variants.has(rank)||v.depth>=variants.get(rank).depth)variants.set(rank,v);
-      if(rank===1&&v.depth>=achievedDepth){achievedDepth=v.depth;evaluatedScore={type:v.type,value:v.value};bestPv=v.pv[0];}
+      if(rank>=1&&rank<=multipv){
+       if(!variants.has(v.depth))variants.set(v.depth,new Map());
+       variants.get(v.depth).set(rank,v);
+      }
      }
     }else if(line.startsWith('bestmove ')){
-     const match=line.match(/^bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/);
-     const move=findMove(currentChess,match?.[1]||bestPv)||findMove(currentChess,bestPv);
+     const match=line.match(/^bestmove ([a-h][1-8][a-h][1-8][qrbn]?)(?:\s|$)/);
+     const move=findMove(currentChess,match?.[1]);
      closeEngine();runButton.disabled=false;
      if(move){
       // Recheck the shared outcome immediately before spending a trial.
@@ -186,7 +219,7 @@ function analyze(){
       if(scenarioPositionKey(latest)!==analysedKey||member()?.id!==reviewMemberId)return;
       if(problem){status('⚠️ '+problem,true);return;}
       const access=useScenarioReview();if(!access.ok){status('🔒 '+access.message,true);return;}
-      reviewCharged=true;displayBest(move);
+      reviewCharged=true;displayBest(move,multipv);
      }else status('⚠️ 엔진이 합법적인 최선 수를 반환하지 않았어.',true);
      return;
     }
