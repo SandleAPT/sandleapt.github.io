@@ -2422,3 +2422,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261206-03 — 숫자 기억왕 밸런스
 
 - GPT, done (순수 함수 검증, 브라우저 미확인), 2026-12-06 KST. v0.2.1. 기존 첫 레벨 4자리→3자리, 5레벨마다 1자리 증가, 동일 자릿수 레벨 간 125ms 감소, 자릿수 증가 시 900ms 보충. 표시값/타이머 동일 q.ms, 레벨/XP 저장 유지. 검증 404개 직접 검사, 재현 node brain-arcade/memory.test.cjs. 변경 brain-arcade/core.js, game.js, index.html, README.md, memory.test.cjs. 다른 미니게임과 설정 유지. 다음: Pages 및 실제 타이머 검증.
+
+### BRAIN-20261206-04 — 패턴 마스터 난이도 선택
+
+- GPT, done (순수 생성 로직 검사, 브라우저 미확인), 2026-12-06 KST. v0.2.2. 쉬움/보통/어려움/극악, 16개 수열 유형, 기존 레벨/XP 유지 및 선택 난이도 별도 로컬 저장. 4806건 직접 검사, 재현 node brain-arcade/pattern.test.cjs. 변경 brain-arcade/core.js, game.js, index.html, README.md, pattern.test.cjs. 다음: Pages/실기기 선택 확인. 다른 게임 유지.
