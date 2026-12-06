@@ -1,4 +1,4 @@
-/* CREL v0.9.9 */
+/* CREL v1.1.1 */
 function installSettingsFocus(root){
  const doc=root.document,dialog=doc.getElementById("settingsDialog"),opener=doc.getElementById("settingsOpen");
  if(!dialog||!opener)return null;
@@ -174,25 +174,31 @@ function boot(root){
  $("combine").addEventListener("click",combine);
  $("reuse").addEventListener("click",()=>{if(last){slots=[last,null];last=null;message("새로운 재료를 하나 더 선택해 봐.");renderSlots();}});
  const hintBank=root.CrelHintBank?.createHintBank(root);
- let hintBusy=false;
- function renderHints(){if(!hintBank)return;const n=hintBank.read().count;const badge=$("hintCount");if(badge)badge.textContent=n+"/5";$("hint").setAttribute("aria-label","힌트 "+n+"개 남음");$("hint").title="힌트 "+n+"/5 · 매일 자정 2개 충전 · Shift";$("hint").disabled=hintBusy;}
+ let hintBusy=false,hintRenderId=0,hintChannel=null;
+ try{if(root.BroadcastChannel)hintChannel=new root.BroadcastChannel("crel:hints:v2");}catch{}
+ function hintBadge(n){const badge=$("hintCount"),button=$("hint");if(badge)badge.textContent=(n==null?"?":n)+"/5";button.setAttribute("aria-label",n==null?"힌트 저장소 확인 필요":"힌트 "+n+"개 남음");button.title=n==null?"힌트 저장소 확인 필요 · 다시 시도":"힌트 "+n+"/5 · 매일 자정 2개 충전 · Shift";}
+ async function renderHints(){
+   const id=++hintRenderId;$("hint").disabled=hintBusy;
+   try{if(!hintBank)throw Error("Hint module missing");const current=await hintBank.read();if(id===hintRenderId)hintBadge(current.count);}
+   catch{if(id===hintRenderId)hintBadge(null);}
+ }
  $("hint").addEventListener("click",async()=>{
    if(hintBusy)return;
    const h=engine.hint(state);
    if(!h){message(settings.infinite?"기본 도감 완성! 새로운 조합으로 AI 원소를 만들어 봐.":"모든 기본 원소를 발견했어!",true);return;}
-   if(!hintBank){message("💡 "+label(h.a)+" + "+label(h.b)+" 조합에서 아직 새로운 발견이 가능해!",true);return;}
-   hintBusy=true;renderHints();
-   try{const result=await hintBank.spend();if(result.ok)message("💡 "+label(h.a)+" + "+label(h.b)+" 조합에서 아직 새로운 발견이 가능해! · 남은 힌트 "+result.count+"개",true);else message("힌트를 모두 사용했어. 매일 자정에 2개씩 충전돼!");}
-   catch{message("힌트를 저장하지 못했어. 다시 시도해 줘.");}
+   if(!hintBank){message("힌트 기능을 불러오지 못했어. 새로고침해 줘.");return;}
+   hintBusy=true;$("hint").disabled=true;++hintRenderId;
+   try{const result=await hintBank.spend();hintBadge(result.count);
+     if(result.ok){message("💡 "+label(h.a)+" + "+label(h.b)+" 조합에서 아직 새로운 발견이 가능해! · 남은 힌트 "+result.count+"개",true);try{hintChannel?.postMessage("changed");}catch{}}
+     else message("힌트를 모두 사용했어. 매일 자정에 2개씩 충전돼!");
+   }catch{hintBadge(null);message("힌트를 저장하지 못했어. 다시 시도해 줘.");}
    finally{hintBusy=false;renderHints();}
  });
- if(hintBank){
-   root.addEventListener?.("storage",ev=>{if(ev.key===hintBank.key||ev.key===null)renderHints();});
-   root.addEventListener?.("focus",renderHints);
-   doc.addEventListener?.("visibilitychange",()=>{if(!doc.hidden)renderHints();});
-   root.setInterval?.(renderHints,30000);
-   renderHints();
- }
+ if(hintChannel)hintChannel.onmessage=renderHints;
+ root.addEventListener?.("focus",renderHints);
+ doc.addEventListener?.("visibilitychange",()=>{if(!doc.hidden)renderHints();});
+ root.setInterval?.(renderHints,30000);
+ renderHints();
  $("book").addEventListener("click",()=>{book=!book;renderAll();});
  $("search").addEventListener("input",renderCollection);
  $("sort").addEventListener("change",()=>{if(prefsApi.sorts.includes($("sort").value)){prefs={...prefs,sort:$("sort").value};save();renderCollection();}});
