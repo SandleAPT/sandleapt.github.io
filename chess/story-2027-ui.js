@@ -1,22 +1,65 @@
-import {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT} from './story-2027-core.js?v=20261206-1';
+import {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT,PROLOGUE,FIRST_CHESS,beginStory,normalizeStory,advanceStory} from './story-2027-core.js?v=20261206-2';
 
-export function initStory2027({isAdmin=()=>false,now=()=>new Date()}={}){
+export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>null,Chess,hasStockfish=()=>false,tokenBalance=()=>0,redeemToken=()=>({ok:false}),tokenOwns=()=>false}={}){
  const $=id=>document.getElementById(id);
  const open=$('story2027Open'),dialog=$('story2027Dialog'),form=$('story2027Form'),result=$('story2027Result'),levelBox=$('story2027Levels');
  if(!open||!dialog||!form||!result||!levelBox)return;
  const access=()=>storyAccess(now(),isAdmin()===true);
- let selected=null,crelPlayed=null;
- function reset(){
-  selected=null;crelPlayed=null;form.reset();form.hidden=false;result.hidden=true;
-  $('story2027CrelLink').hidden=true;$('story2027Route').textContent='';$('story2027Level').textContent='';
- }
+ const storageKey=()=>member()?.id?'jiho-story-2027-v1:'+member().id+':'+(isAdmin()?'admin-preview':'public'):null;
+ const glyph={wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔',bp:'♟︎',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
+ let selected=null,crelPlayed=null,state=null,activeKey=null,board=null,square=null;
+ function save(){try{if(activeKey&&state)localStorage.setItem(activeKey,JSON.stringify(state));}catch{ $('story2027Message').textContent='진행 상황을 저장하지 못했어요.';}}
+ function load(){try{return activeKey?normalizeStory(JSON.parse(localStorage.getItem(activeKey)||'null')):null;}catch{return null;}}
+ function reset(){selected=null;crelPlayed=null;state=null;board=null;square=null;form.reset();form.hidden=false;result.hidden=true;$('story2027CrelLink').hidden=true;$('story2027Resume').hidden=!load();}
  function refresh(){
-  const state=access(),locked=state==='locked';
+  const a=access(),locked=a==='locked',nextKey=storageKey();
+  if(activeKey!==nextKey){if(dialog.open)dialog.close();activeKey=nextKey;reset();}
   open.hidden=locked;open.disabled=locked;
-  $('story2027Status').textContent=state==='preview'?'관리자 전용 미리보기':'2027 · 스토리';
-  $('story2027Badge').textContent=state==='preview'?'관리자 미리보기 · 본편 준비 중':'정식 공개 · 본편 준비 중';
+  $('story2027Status').textContent=a==='preview'?'관리자 전용 미리보기':'2027 · 스토리';
+  $('story2027Badge').textContent=a==='preview'?'관리자 미리보기':'정식 공개';
   if(locked){if(dialog.open)dialog.close();reset();}
-  return state;
+  if(!locked&&dialog.open&&state?.stage==='token')render();
+  return a;
+ }
+ function transition(event){if(access()==='locked'||!state)return;state=advanceStory(state,event);save();render();}
+ function renderBoard(){
+  const el=$('story2027Board');el.replaceChildren();
+  if(!Chess){$('story2027Message').textContent='체스 규칙을 불러오지 못했어요.';return;}
+  if(!board)board=new Chess();
+  const targets=square?board.moves({square,verbose:true}).map(m=>m.to):[];
+  for(let r=8;r>=1;r--)for(let c=0;c<8;c++){
+   const sq='abcdefgh'[c]+r,p=board.get(sq),b=document.createElement('button');b.type='button';b.className='story-square';
+   b.style.background=(c+r)%2?'#84a08d':'#e8dbbd';b.style.color=p?.color==='w'?'#fff':'#17212c';
+   b.style.textShadow=p?.color==='w'?'0 1px 3px #222':'none';b.textContent=p?glyph[p.color+p.type]:'';
+   b.setAttribute('aria-label',sq+(p?' '+p.color+p.type:''));if(square===sq||targets.includes(sq))b.style.boxShadow='inset 0 0 0 3px #ecc75b';
+   b.onclick=()=>{
+    if(access()==='locked'||state?.stage!=='move')return;
+    if(board.get(sq)?.color===board.turn()){square=sq;renderBoard();return;}
+    if(!square||!targets.includes(sq))return;
+    try{if(board.move({from:square,to:sq,promotion:'q'})){transition('legal-move');}}catch{}
+   };el.append(b);
+  }
+ }
+ function render(){
+  if(!state||access()==='locked')return;
+  form.hidden=true;result.hidden=false;
+  $('story2027Route').textContent=ROUTES[state.choice.route];
+  $('story2027Level').textContent='선택한 실력: '+LEVELS.find(l=>l.id===state.choice.level).label;
+  const scene=state.stage==='prologue'||state.stage==='move'?PROLOGUE:state.stage==='first'||state.stage==='token'||state.stage==='complete'?FIRST_CHESS:null;
+  $('story2027Chapter').textContent=scene?.title||'다음 이야기 준비 중';
+  $('story2027Text').textContent=state.stage==='prologue'||state.stage==='first'?scene.panels[state.index]:state.stage==='complete'?'첫 번째 체스 완료! 다음 대국은 준비 중입니다.':state.stage==='pending'?'프롤로그 완료! 선택한 실력의 다음 대국은 준비 중입니다.':'목표: '+scene.objective;
+  $('story2027Message').textContent='';
+  $('story2027Next').hidden=!['prologue','first'].includes(state.stage);
+  $('story2027Board').hidden=state.stage!=='move';
+  $('story2027Token').hidden=state.stage!=='token';
+  if(state.stage==='move')renderBoard();
+  if(state.stage==='token'){
+   const admin=isAdmin(),owned=hasStockfish(),count=tokenBalance();
+   $('story2027TokenInfo').textContent=admin?'관리자 체험: 실제 토큰은 소모하지 않습니다.':owned?(tokenOwns()?'구매토큰으로 이미 해금했습니다.':'이미 Stockfish를 사용할 수 있어요. 다시 구매할 필요는 없습니다.'):'보유 구매토큰: '+count+'개 · 필요: 1개';
+   $('story2027Redeem').textContent=admin?'관리자 목표 체험 완료':owned?'해금 확인 후 진행':'구매토큰 1개로 Stockfish 해금';
+   $('story2027Redeem').disabled=!admin&&!owned&&count<1;
+   if(!admin&&!owned&&count<1)$('story2027Message').textContent='업적을 달성해 구매토큰을 얻은 뒤 돌아오세요. 진행 상황은 저장됩니다.';
+  }
  }
  for(const level of LEVELS){
   const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #6b6089;border-radius:9px';
@@ -24,25 +67,30 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date()}={}){
   input.addEventListener('change',()=>{if(input.checked)selected=level.id;});
   label.append(input,document.createTextNode(level.label));levelBox.append(label);
  }
- for(const input of form.querySelectorAll('input[name="storyCrel"]')){
-  input.addEventListener('change',()=>{if(!input.checked)return;crelPlayed=input.value==='yes';$('story2027CrelLink').hidden=crelPlayed;});
- }
+ for(const input of form.querySelectorAll('input[name="storyCrel"]'))input.addEventListener('change',()=>{if(input.checked){crelPlayed=input.value==='yes';$('story2027CrelLink').hidden=crelPlayed;}});
  open.onclick=()=>{if(refresh()==='locked')return;reset();if(!dialog.open)dialog.showModal();};
  $('story2027Close').onclick=()=>{if(dialog.open)dialog.close();};
  $('story2027Back').onclick=()=>{if(refresh()!=='locked')reset();};
+ $('story2027Resume').onclick=()=>{if(access()==='locked')return;state=load();if(state)render();};
+ $('story2027Next').onclick=()=>transition('next');
+ $('story2027Redeem').onclick=()=>{
+  if(access()==='locked'||state?.stage!=='token'||activeKey!==storageKey())return;
+  if(isAdmin()||hasStockfish()){transition('stockfish-unlocked');return;}
+  const r=redeemToken('stockfish');
+  if(r.ok&&hasStockfish())transition('stockfish-unlocked');
+  else $('story2027Message').textContent=r.error||'해금하지 못했어요.';
+ };
  form.addEventListener('submit',event=>{
   event.preventDefault();if(refresh()==='locked')return;
   const choice=chooseStory(selected,crelPlayed);if(!choice)return;
-  $('story2027Route').textContent=ROUTES[choice.route];
-  $('story2027Level').textContent='선택한 실력: '+LEVELS.find(l=>l.id===choice.level).label;
-  form.hidden=true;result.hidden=false;
+  state=beginStory(choice);save();render();
  });
  dialog.addEventListener('close',reset);
  window.addEventListener('jiho-account-change',refresh);
+ window.addEventListener('jiho-token-balance-changed',()=>{if(dialog.open&&state?.stage==='token'&&access()!=='locked')render();});
  window.addEventListener('pageshow',refresh);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
  refresh();
- // Keep an open page synchronized at the release boundary.
  const remaining=RELEASE_AT-+now();
  if(remaining>0){const timer=setInterval(()=>{if(+now()>=RELEASE_AT){refresh();clearInterval(timer);}},60000);}
  return {refresh};
