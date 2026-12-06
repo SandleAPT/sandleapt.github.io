@@ -60,6 +60,8 @@ const createCore = function createCore(){
  if(!boxes){let offset=shift===1?2:1;boxes=old.map((_,i)=>old[(i+offset)%n])}
  return {boxes:boxes.map((b,i)=>({...b,id:identities[i].id,examples:b.examples.map(x=>({...x})),opts:[...b.opts],solved:false})),active:0,complete:false,shuffles:(round.shuffles||0)+1};
 }
- return {ri,rand,shuffle,sudoku,sudokuCount,slide,merge,pattern,math,options,frac,memoryDifficulty,difficulty,sudokuDifficulty,mergeSpawnCount,secretBox,secretAnswer,secretShuffle};
+ function colorTime(level){const l=Math.max(1,Math.min(100,Math.floor(Number(level)||1)));return Math.max(1500,6000-(l-1)*200)}
+ function colorRemaining(deadline,now){return Math.max(0,deadline-now)}
+ return {ri,rand,shuffle,sudoku,sudokuCount,slide,merge,pattern,math,options,frac,memoryDifficulty,difficulty,sudokuDifficulty,mergeSpawnCount,secretBox,secretAnswer,secretShuffle,colorTime,colorRemaining};
 };
 if(typeof module!=='undefined')module.exports=createCore();else window.BrainCore=createCore();

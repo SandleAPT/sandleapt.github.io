@@ -11,3 +11,6 @@
 
 /* Independent Secret Boxes */
 .secret-grid{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.secret-grid button.secret-box{padding:10px 4px;min-width:0;text-align:center}.secret-grid .secret-solved{border-color:#4ab58c}.secret-grid .secret-target{outline:2px solid #ad98ff;outline-offset:2px}.secret-box .chest{display:block}.secret-box .chest i{display:inline-grid}.secret-clues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.secret-clues div{background:#7861bc15;border:1px solid #7861bc55;border-radius:10px;padding:12px 4px}.secret-grid .secret-box strong{font-size:14px}
+
+/* Color Trick countdown */
+.color-clock{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;font-variant-numeric:tabular-nums}.color-track{height:9px;border-radius:99px;overflow:hidden;background:#8087a144}.color-track>div{height:100%;background:#40b68a;border-radius:99px;transition:width .08s linear,background .15s}.color-track>div.urgent{background:#e05b65}@media(prefers-reduced-motion:reduce){.color-track>div{transition:none}}

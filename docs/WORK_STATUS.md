@@ -2446,3 +2446,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261206-09 — 전 게임 밸런스 상향
 
 - GPT, done (코드 반영, 실제 수정 코어 3536건 검사 및 게임 스크립트 문법 통과, 모바일/Pages 별도), 2026-12-06 15:37:00 KST. v0.4.0. 기억·패턴·암산·컬러·슬라이드·4096·스도쿠 상향, 시크릿 박스 직전 상향 유지. 4096 일반 모드 선택 제공, 기존 저장 및 설정 유지. 재현 node brain-arcade/balance.test.cjs; node brain-arcade/memory.test.cjs; node brain-arcade/core.test.cjs. 다음 Pages/실기기 검증. 기존 다른 서비스 미변경.
+
+### BRAIN-20261206-10 — 컬러 트릭 제한시간
+
+- GPT, done (수정 코어 504건 직접 검사 및 JS 문법 통과, 브라우저/Pages 별도), 2026-12-06 18:36:00 KST. v0.4.1. 문제별 6초→레벨당 0.2초 감소→최소 1.5초, 카운트다운/진행바, 시간초과 정답 공개 및 레벨 유지, 늦은 클릭 차단, 홈/재시작 타이머 정리. 기존 저장 및 다른 게임 유지. 재현 node brain-arcade/color-timer.test.cjs; node --check brain-arcade/game.js. 다음: Pages/실기기 조작 확인.
