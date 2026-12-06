@@ -117,6 +117,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .battle-quick-open:focus-visible{outline:3px solid #ffdc69;outline-offset:3px}
 @media(max-width:760px){.battle-quick-open{font-size:17px;padding:12px 14px}.battle-quick-open span{font-size:11px}}
 [hidden]#rvcAnalysisExtra,[hidden]#rvcLegend{display:none!important}
+[hidden]#story2027Open,#story2027Dialog [hidden]{display:none!important}
+#story2027Dialog::backdrop{background:#080b17cc}
 </style>
 <link rel="stylesheet" href="./admin-hint.css?v=1">
 </head>
@@ -142,8 +144,31 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <div class="battle-quick-area" style="display:grid;gap:8px">
   <button type="button" id="onlineRoomOpen" class="battle-quick-open" style="background:linear-gradient(110deg,#1b4563,#285772);border-color:#91cfe9">🌐 온라인 대국실 <span>접속 플레이어 · 대국 신청</span></button>
   <button type="button" id="aliensOpen" class="battle-quick-open" disabled style="background:linear-gradient(110deg,#16434a,#2e386f);border-color:#93dcea">🛸 Aliens · 에일리언스 <span id="aliensSeasonStatus">2027년 2월 1일 등장 예정</span></button>
+  <button type="button" id="story2027Open" class="battle-quick-open" hidden disabled style="background:linear-gradient(110deg,#29234d,#443868);border-color:#c4a8ff">🌌 STORY MODE <span id="story2027Status">2027</span></button>
   <a id="alienJuniorLink" class="battle-quick-open" href="./alien-junior.html" style="background:linear-gradient(110deg,#44316a,#3c4372);border-color:#bba5ff;text-decoration:none">👽 Alien Junior <span>2027년 한정 봇 · 킹 포획 모드</span></a>
 </div>
+<dialog id="story2027Dialog" style="width:min(92vw,520px);max-height:85dvh;overflow:auto;background:#1a2035;color:#f1eaff;border:1px solid #bda5f9;border-radius:18px;padding:20px">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>🌌 CREL × JIHO CHESS LAB</strong><button id="story2027Close" type="button" class="control">닫기 ✕</button></div>
+ <h2 style="margin:18px 0 6px">STORY MODE · 2027</h2>
+ <p id="story2027Badge" role="status"></p>
+ <form id="story2027Form">
+  <fieldset style="border:0;padding:0;margin:12px 0"><legend style="font-weight:750;margin-bottom:8px">당신의 실력이 어느 정도인가요?</legend>
+   <div id="story2027Levels" style="display:grid;gap:8px"></div>
+  </fieldset>
+  <fieldset style="border:0;padding:0;margin:16px 0"><legend style="font-weight:750;margin-bottom:8px">당신은 크렐을 해 보셨나요?</legend>
+   <p>안 하셨으면 하고 오시는 것을 추천드립니다.</p>
+   <label style="display:block;padding:8px"><input type="radio" name="storyCrel" value="yes" required> 네, 해 봤습니다.</label>
+   <label style="display:block;padding:8px"><input type="radio" name="storyCrel" value="no" required> 아니요, 아직 해 보지 않았습니다.</label>
+   <p id="story2027CrelLink" hidden><a href="../elements/" target="_blank" rel="noopener" style="color:#c9ddff">🌍 CREL 플레이하기</a></p>
+  </fieldset>
+  <button class="battle-quick-open" type="submit">스토리 시작</button>
+ </form>
+ <section id="story2027Result" hidden aria-live="polite">
+  <h3 id="story2027Route"></h3><p id="story2027Level"></p>
+  <p>스토리 본편은 아직 준비 중입니다.</p>
+  <button id="story2027Back" type="button" class="control">다시 선택</button>
+ </section>
+</dialog>
 <dialog id="onlineRoomDialog" style="width:min(96vw,880px);max-width:none;height:90dvh;max-height:90dvh;padding:12px;border:1px solid #81a9c8;border-radius:16px;background:#142333;color:#f5fbff">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><strong>🌐 온라인 대국실</strong><button id="onlineRoomClose" type="button" class="control">닫기 ✕</button></div>
  <iframe id="onlineRoomFrame" title="온라인 대국실" style="display:block;width:100%;height:calc(100% - 52px);border:0;border-radius:8px" src="about:blank"></iframe>
@@ -266,6 +291,7 @@ try {
   }
 }
 import { initSettings } from './settings.js?v=board-save-20261203-1';
+import { initStory2027 } from './story-2027-ui.js?v=20261206-1';
 import { initBattle } from './battle.js?v=aliens-preview-20261205-2';
 import { CHESS_BOTS } from './chess-bots.js';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
@@ -928,6 +954,7 @@ function setupRvcSheet(){
  });
 }
 initAccount(()=>{});
+initStory2027({isAdmin:accountIsAdmin});
 setupShareMenu();
 rvcSheetController=setupRvcSheet();
 initPresence(member);
