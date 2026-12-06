@@ -2410,3 +2410,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 - 검증 재현: minutes에서 `node --check assets/js/app/haja.js` 및 `node --test tests/haja-detail.test.cjs`(5건). 공개 `/haja/`에서 위 5개 대표 세대를 클릭/선택하고 상세 문구·목록·펼침을 확인한다. 로컬 검사 1회는 totals의 금액 필드를 제외하지 않은 검사식 때문에 실패했으며, 세대 수 3개 필드를 지정해 다시 검사하여 통과했다(제품 데이터 수정 없음).
 - 범위/주의: 수령 시기는 지급 원장이 아닌 공고별 미수령 명단의 비교에 따른 추정이다. 3차 참여명단을 과거 미수령 근거로 쓰지 않는다. 이번 변경은 기존 7차 명단·금액·회의·서버 자료를 수정하지 않았다. 모바일 실기기 별도 확인은 하지 않았다.
 - 다음 작업자가 새 차수를 반영할 때: 과거 명단을 유지하고 `docs/DATA.md`의 새 차수 절차와 현재 상태 판정·캐시 키를 함께 갱신한다. `periods`의 오래된 고정 설명을 다시 노출하지 않는다.
+
+### BRAIN-20261206-01 — BRAIN ARCADE 독립 게임
+
+- GPT, `in_progress`, 2026-12-06 14:35:00 KST. 신규 `brain-arcade/`만 개발, 기존 게임과 루트 유지. 7종 게임 및 난이도, 로컬 저장. 다음: 기능 구현 및 검증 후 main 게시.
