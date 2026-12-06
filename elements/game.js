@@ -1,4 +1,4 @@
-/* CREL v1.1.1 */
+/* CREL v1.2.0 */
 function installSettingsFocus(root){
  const doc=root.document,dialog=doc.getElementById("settingsDialog"),opener=doc.getElementById("settingsOpen");
  if(!dialog||!opener)return null;
@@ -57,7 +57,7 @@ function boot(root){
  try{raw=sync.read();}catch{}
  const synth=root.ElementAtlasSynthesis?.synthesis(data);if(synth)synth.restore(raw?.generatedRecipes);
  let settings={theme:raw?.theme==="light"?"light":"dark",purchased:raw?.purchased===true,infinite:raw?.purchased===true&&raw?.infinite===true};
- let state=engine.normalize(raw),prefs=prefsApi.normalize(raw,state),slots=[null,null],last=null,filter="전체",book=false;
+ let state=engine.normalize(raw),prefs=prefsApi.normalize(raw,state),slots=Array(5).fill(null),last=null,filter="전체",book=false;
  let saveEpoch=sync.epoch(raw),lastSnapshot=null,saveSerial=0,failedPatches=[];
  const capture=()=>({ ...state,...prefs,...settings,saveEpoch,generatedRecipes:synth?synth.records.map(r=>({...r})):[] });
  lastSnapshot=capture();
@@ -69,7 +69,7 @@ function boot(root){
    if(synth)synth.restore(saved.generatedRecipes);
    saveEpoch=sync.epoch(saved);state=engine.normalize(saved);prefs=prefsApi.normalize(saved,state);
    settings={theme:saved.theme==="light"?"light":"dark",purchased:saved.purchased===true,infinite:saved.purchased===true&&saved.infinite===true};
-   if(changedEpoch){slots=[null,null];last=null;}
+   if(changedEpoch){slots=Array(5).fill(null);last=null;}
    else{slots=slots.map(id=>state.discovered.includes(id)?id:null);if(last&&!state.discovered.includes(last))last=null;}
    lastSnapshot=capture();
    if(JSON.stringify(old)!==JSON.stringify(lastSnapshot)){renderSettings();renderAll(false);}
@@ -103,18 +103,17 @@ function boot(root){
  function renderSlots(){
    slots.forEach((id,i)=>{const el=$("slot"+i);el.replaceChildren(node("span","",id?data.elements[id].icon:"＋"),node("small","",id?data.elements[id].name:"원소 "+(i+1)));el.classList.toggle("selected",!!id);el.setAttribute("aria-label",id?label(id)+" 제거":"원소 "+(i+1)+" 빈 칸");});
    const el=$("result");el.replaceChildren(node("span","",last?data.elements[last].icon:"?"),node("small","",last?data.elements[last].name:"발견"));el.classList.toggle("found",!!last);
-   $("combine").disabled=!slots.every(Boolean);$("reuse").disabled=!last;
+   $("combine").disabled=slots.filter(Boolean).length<2;$("reuse").disabled=!last;
    for(const b of doc.querySelectorAll("[data-element]"))b.classList.toggle("picked",slots.includes(b.dataset.element));
  }
  function choose(id,i){
    if(!state.discovered.includes(id))return;
    if(i===undefined){
      // A third tap starts a fresh pair; explicit drag-and-drop still targets its slot.
-     if(slots.every(Boolean))slots=[null,null];
-     i=slots[0]===null?0:1;
+     if(slots.every(Boolean))slots=Array(5).fill(null); i=slots.indexOf(null);
    }
    slots[i]=id;last=null;renderSlots();
-   if(slots.every(Boolean))message("준비 완료! 조합하기를 눌러 봐.");else message(label(id)+" 선택 · 원소를 하나 더 골라 봐.");
+   if(slots.filter(Boolean).length>=2)message("준비 완료! 조합하기를 눌러 봐.");else message(label(id)+" 선택 · 원소를 하나 더 골라 봐.");
  }
  function bindElement(b,id){b.type="button";b.dataset.element=id;b.setAttribute("aria-label",data.elements[id].name+" 선택");b.addEventListener("click",()=>choose(id));b.draggable=true;b.addEventListener("dragstart",ev=>{ev.dataTransfer.setData("text/plain",id);ev.dataTransfer.effectAllowed="copy";});}
  function renderFavorites(){
@@ -161,18 +160,19 @@ function boot(root){
    if(story&&updateStory)story.update(state.discovered);
  }
  function combine(){
-   if(!slots.every(Boolean))return;
-   const out=synth?synth.combine(engine,state,slots[0],slots[1],settings.infinite):engine.combine(state,slots[0],slots[1]);state=out.state;last=out.result;
-   if(out.status==="new")message((data.elements[last].generated?"✨ AI 창작! ":"✦ 새로운 발견! ")+label(last)+(state.discovered.filter(id=>!synth||synth.baseIds.has(id)).length===total&&!data.elements[last].generated?" · 모든 원소를 발견했어! 축하해!":""),true);
-   else if(out.status==="known")message(label(last)+"은 이미 발견한 원소야. 다른 조합을 시도해 봐.");
-   else message(settings.infinite?"두 원소에서 자연스러운 새 결과를 찾지 못했어. 다른 조합을 시도해 봐.":"아직 이 두 원소의 조합법은 없어. 다른 조합을 시도해 봐.");
+   if(slots.filter(Boolean).length<2)return;
+   const inputs=slots.filter(Boolean),results=[],pairs=[];let fresh=false;
+   for(let i=0;i<inputs.length;i++)for(let j=i+1;j<inputs.length;j++)pairs.push([inputs[i],inputs[j]]);
+   for(const [a,b] of pairs){if(results.length>=3)break;const out=synth?synth.combine(engine,state,a,b,settings.infinite):engine.combine(state,a,b);state=out.state;if(out.result&&!results.includes(out.result)){results.push(out.result);fresh ||= out.status==="new";}}
+   last=results[0]||null;
+   message(results.length?(fresh?"✦ 새로운 발견! ":"조합 결과: ")+results.map(label).join(" · "):"가능한 조합을 찾지 못했어.",fresh);
    save();renderAll();
  }
  for(const g of ["전체",...data.groups]){const b=node("button","",g);b.type="button";b.addEventListener("click",()=>{filter=g;renderCollection();});$("filters").append(b);}
- for(let i=0;i<2;i++){const el=$("slot"+i);el.addEventListener("click",()=>{slots[i]=null;last=null;renderSlots();});el.addEventListener("dragover",ev=>{ev.preventDefault();el.classList.add("dragover");});el.addEventListener("dragleave",()=>el.classList.remove("dragover"));el.addEventListener("drop",ev=>{ev.preventDefault();el.classList.remove("dragover");choose(ev.dataTransfer.getData("text/plain"),i);});}
- $("clear").addEventListener("click",()=>{slots=[null,null];last=null;message("원소를 선택해서 새 조합을 시작해!");renderSlots();});
+ for(let i=0;i<5;i++){const el=$("slot"+i);el.addEventListener("click",()=>{slots[i]=null;last=null;renderSlots();});el.addEventListener("dragover",ev=>{ev.preventDefault();el.classList.add("dragover");});el.addEventListener("dragleave",()=>el.classList.remove("dragover"));el.addEventListener("drop",ev=>{ev.preventDefault();el.classList.remove("dragover");choose(ev.dataTransfer.getData("text/plain"),i);});}
+ $("clear").addEventListener("click",()=>{slots=Array(5).fill(null);last=null;message("원소를 선택해서 새 조합을 시작해!");renderSlots();});
  $("combine").addEventListener("click",combine);
- $("reuse").addEventListener("click",()=>{if(last){slots=[last,null];last=null;message("새로운 재료를 하나 더 선택해 봐.");renderSlots();}});
+ $("reuse").addEventListener("click",()=>{if(last){slots=[last,null,null,null,null];last=null;message("새로운 재료를 하나 더 선택해 봐.");renderSlots();}});
  const hintBank=root.CrelHintBank?.createHintBank(root);
  let hintBusy=false,hintRenderId=0,hintChannel=null;
  try{if(root.BroadcastChannel)hintChannel=new root.BroadcastChannel("crel:hints:v2");}catch{}
@@ -199,10 +199,13 @@ function boot(root){
  doc.addEventListener?.("visibilitychange",()=>{if(!doc.hidden)renderHints();});
  root.setInterval?.(renderHints,30000);
  renderHints();
+ const periodicOpen=node("button","secondary","주기율표");$("book").after(periodicOpen);
+ periodicOpen.addEventListener("click",()=>{const wrap=$("periodicContent"),known=new Set(state.discovered);wrap.replaceChildren();for(const [i,g] of data.groups.entries()){const ids=Object.keys(data.elements).filter(id=>data.elements[id].group===g);if(!ids.length)continue;wrap.append(node("h3","",g+" · "+ids.filter(id=>known.has(id)).length+"/"+ids.length));const grid=node("div","periodic-grid");for(const id of ids){const e=data.elements[id],b=node("button","",known.has(id)?e.icon+" "+e.name:"?");b.disabled=!known.has(id);b.style.borderColor="hsl("+i*40+" 65% 50%)";if(!b.disabled)b.addEventListener("click",()=>{$("periodicDialog").close();choose(id);});grid.append(b);}wrap.append(grid);}$("periodicDialog").showModal();});
+ $("periodicClose").addEventListener("click",()=>$("periodicDialog").close());$("periodicZoom").addEventListener("input",()=>{$("periodicContent").style.setProperty("--cell",$("periodicZoom").value+"px");});
  $("book").addEventListener("click",()=>{book=!book;renderAll();});
  $("search").addEventListener("input",renderCollection);
  $("sort").addEventListener("change",()=>{if(prefsApi.sorts.includes($("sort").value)){prefs={...prefs,sort:$("sort").value};save();renderCollection();}});
- $("reset").addEventListener("click",()=>{if(!root.confirm("이 게임의 발견 기록과 즐겨찾기를 초기화할까?"))return;if(synth)synth.clear();if(story)story.reset();state=engine.normalize(null);prefs=prefsApi.normalize(null,state);slots=[null,null];last=null;book=false;filter="전체";$("search").value="";save(true);message("새로운 세계가 열렸어!");renderAll();});
+ $("reset").addEventListener("click",()=>{if(!root.confirm("이 게임의 발견 기록과 즐겨찾기를 초기화할까?"))return;if(synth)synth.clear();if(story)story.reset();state=engine.normalize(null);prefs=prefsApi.normalize(null,state);slots=Array(5).fill(null);last=null;book=false;filter="전체";$("search").value="";save(true);message("새로운 세계가 열렸어!");renderAll();});
  if($("settingsOpen")){
    const focus=installSettingsFocus(root);
    $("settingsOpen").addEventListener("click",()=>focus?focus.open():$("settingsDialog").showModal());
