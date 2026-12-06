@@ -2418,3 +2418,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261206-02 — 이동 모션, 드래그, 설정
 
 - GPT, `done` (핵심 함수 직접 검사, 실기기 미검증), 2026-12-06 14:45:00 KST. v0.2.0. 4096 타일 이동/합성/생성 모션 및 중복 입력 방지, 슬라이드넘버 실제 포인터 드래그 및 취소/키보드, BGM/SFX 독립 설정, 다크/라이트/파스텔, 별도 로컬 저장. 기존 XP/레벨/최고점 키 유지. 순수 이동 경로/합계/드래그 1206건 통과, Node 재현 테스트 추가(실제 Node 실행 미실시). 변경 brain-arcade/index.html, style.css, game.js, effects.js, effects.test.cjs, README.md. main 394a81afbab855f43630686c7df26dace2426b05. 다음: 공개 Pages 및 iPhone/PC 터치·음향 테스트, node brain-arcade/effects.test.cjs. 기존 크렐/체스/루트 변경 없음.
+
+### BRAIN-20261206-03 — 숫자 기억왕 밸런스
+
+- GPT, done (순수 함수 검증, 브라우저 미확인), 2026-12-06 KST. v0.2.1. 기존 첫 레벨 4자리→3자리, 5레벨마다 1자리 증가, 동일 자릿수 레벨 간 125ms 감소, 자릿수 증가 시 900ms 보충. 표시값/타이머 동일 q.ms, 레벨/XP 저장 유지. 검증 404개 직접 검사, 재현 node brain-arcade/memory.test.cjs. 변경 brain-arcade/core.js, game.js, index.html, README.md, memory.test.cjs. 다른 미니게임과 설정 유지. 다음: Pages 및 실제 타이머 검증.
