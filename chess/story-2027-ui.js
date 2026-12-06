@@ -1,6 +1,7 @@
-import {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT,PROLOGUE,FIRST_CHESS,beginStory,normalizeStory,advanceStory} from './story-2027-core.js?v=20261206-2';
+import {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT,PROLOGUE,FIRST_CHESS,SECOND_CHESS,beginStory,normalizeStory,advanceStory} from './story-2027-core.js?v=20261206-3';
+import {initPrisonerChallenge} from './story-prisoner.js?v=20261206-3';
 
-export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>null,Chess,hasStockfish=()=>false,tokenBalance=()=>0,redeemToken=()=>({ok:false}),tokenOwns=()=>false}={}){
+export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>null,Chess,hasStockfish=()=>false,tokenBalance=()=>0,redeemToken=()=>({ok:false}),tokenOwns=()=>false,acquireStoryEngine=()=>true,releaseStoryEngine=()=>{}}={}){
  const $=id=>document.getElementById(id);
  const open=$('story2027Open'),dialog=$('story2027Dialog'),form=$('story2027Form'),result=$('story2027Result'),levelBox=$('story2027Levels');
  if(!open||!dialog||!form||!result||!levelBox)return;
@@ -8,9 +9,10 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
  const storageKey=()=>member()?.id?'jiho-story-2027-v1:'+member().id+':'+(isAdmin()?'admin-preview':'public'):null;
  const glyph={wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔',bp:'♟︎',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
  let selected=null,crelPlayed=null,state=null,activeKey=null,board=null,square=null;
+ const challenge=initPrisonerChallenge({Chess,board:$('story2027PrisonerBoard'),notice:$('story2027PrisonerNotice'),log:$('story2027PrisonerLog'),promotion:$('story2027PrisonerPromotion'),retry:$('story2027PrisonerRetry'),allowed:()=>access()!=='locked'&&dialog.open&&state?.stage==='gambit'&&activeKey===storageKey()&&(isAdmin()||hasStockfish()),onWin:()=>transition('prisoner-win'),acquire:acquireStoryEngine,release:releaseStoryEngine});
  function save(){try{if(activeKey&&state)localStorage.setItem(activeKey,JSON.stringify(state));}catch{ $('story2027Message').textContent='진행 상황을 저장하지 못했어요.';}}
  function load(){try{return activeKey?normalizeStory(JSON.parse(localStorage.getItem(activeKey)||'null')):null;}catch{return null;}}
- function reset(){selected=null;crelPlayed=null;state=null;board=null;square=null;form.reset();form.hidden=false;result.hidden=true;$('story2027CrelLink').hidden=true;$('story2027Resume').hidden=!load();}
+ function reset(){challenge.stop();selected=null;crelPlayed=null;state=null;board=null;square=null;form.reset();form.hidden=false;result.hidden=true;$('story2027CrelLink').hidden=true;$('story2027Resume').hidden=!load();}
  function refresh(){
   const a=access(),locked=a==='locked',nextKey=storageKey();
   if(activeKey!==nextKey){if(dialog.open)dialog.close();activeKey=nextKey;reset();}
@@ -45,13 +47,16 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
   form.hidden=true;result.hidden=false;
   $('story2027Route').textContent=ROUTES[state.choice.route];
   $('story2027Level').textContent='선택한 실력: '+LEVELS.find(l=>l.id===state.choice.level).label;
-  const scene=state.stage==='prologue'||state.stage==='move'?PROLOGUE:state.stage==='first'||state.stage==='token'||state.stage==='complete'?FIRST_CHESS:null;
+  const scene=state.stage==='prologue'||state.stage==='move'?PROLOGUE:state.stage==='first'||state.stage==='token'?FIRST_CHESS:['second','gambit','secondDone'].includes(state.stage)?SECOND_CHESS:null;
   $('story2027Chapter').textContent=scene?.title||'다음 이야기 준비 중';
-  $('story2027Text').textContent=state.stage==='prologue'||state.stage==='first'?scene.panels[state.index]:state.stage==='complete'?'첫 번째 체스 완료! 다음 대국은 준비 중입니다.':state.stage==='pending'?'프롤로그 완료! 선택한 실력의 다음 대국은 준비 중입니다.':'목표: '+scene.objective;
+  $('story2027Text').textContent=['prologue','first','second'].includes(state.stage)?scene.panels[state.index]:state.stage==='secondDone'?'두 번째 체스 완료! 다음 대국은 준비 중입니다.':state.stage==='pending'?'프롤로그 완료! 선택한 실력의 다음 대국은 준비 중입니다.':'목표: '+scene.objective;
   $('story2027Message').textContent='';
-  $('story2027Next').hidden=!['prologue','first'].includes(state.stage);
+  $('story2027Next').hidden=!['prologue','first','second'].includes(state.stage);
   $('story2027Board').hidden=state.stage!=='move';
   $('story2027Token').hidden=state.stage!=='token';
+  $('story2027Prisoner').hidden=state.stage!=='gambit';
+  if(state.stage!=='gambit')challenge.stop();
+  else if(!challenge.getGame()){$('story2027PrisonerNotice').textContent='1.Nf3 d5 2.b3 c5 3.e4 포지션에서 시작해 백으로 승리하세요.';$('story2027PrisonerRetry').hidden=false;$('story2027PrisonerRetry').textContent='▶ 갬빗 대국 시작';}
   if(state.stage==='move')renderBoard();
   if(state.stage==='token'){
    const admin=isAdmin(),owned=hasStockfish(),count=tokenBalance();
@@ -73,6 +78,7 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
  $('story2027Back').onclick=()=>{if(refresh()!=='locked')reset();};
  $('story2027Resume').onclick=()=>{if(access()==='locked')return;state=load();if(state)render();};
  $('story2027Next').onclick=()=>transition('next');
+ $('story2027PrisonerRetry').onclick=()=>{if(state?.stage==='gambit'&&access()!=='locked'&&(isAdmin()||hasStockfish()))challenge.start(state.choice.level);};
  $('story2027Redeem').onclick=()=>{
   if(access()==='locked'||state?.stage!=='token'||activeKey!==storageKey())return;
   if(isAdmin()||hasStockfish()){transition('stockfish-unlocked');return;}
@@ -88,7 +94,8 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
  dialog.addEventListener('close',reset);
  window.addEventListener('jiho-account-change',refresh);
  window.addEventListener('jiho-token-balance-changed',()=>{if(dialog.open&&state?.stage==='token'&&access()!=='locked')render();});
- window.addEventListener('pageshow',refresh);
+ window.addEventListener('pagehide',()=>challenge.stop());
+ window.addEventListener('pageshow',()=>{refresh();if(dialog.open&&state?.stage==='gambit')render();});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
  refresh();
  const remaining=RELEASE_AT-+now();
