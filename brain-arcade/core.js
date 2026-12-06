@@ -28,6 +28,19 @@ const createCore = function createCore(){
  if(round.boxes.every(x=>x.solved)){round.complete=true;return {status:'complete'}}
  return {status:'correct'};
 }
- return {ri,rand,shuffle,sudoku,sudokuCount,slide,merge,pattern,math,options,frac,memoryDifficulty,secretBox,secretAnswer};
+ function secretShuffle(round,level,generate=secretBox){
+ const old=round.boxes,n=old.length;
+ const shift=1+Math.floor(Math.random()*(n-1)), identities=old.map((_,i)=>old[(i+shift)%n]);
+ const sig=b=>b.examples.map(x=>x.diamonds).join(',');
+ const different=(a,b)=>a.a!==b.a&&sig(a)!==sig(b);
+ let boxes=null;
+ for(let attempt=0;attempt<80;attempt++){
+  const fresh=generate(level).boxes;
+  if(fresh.length===n&&fresh.every((b,i)=>different(b,old[i])&&different(b,identities[i]))){boxes=fresh;break}
+ }
+ if(!boxes){let offset=shift===1?2:1;boxes=old.map((_,i)=>old[(i+offset)%n])}
+ return {boxes:boxes.map((b,i)=>({...b,id:identities[i].id,examples:b.examples.map(x=>({...x})),opts:[...b.opts],solved:false})),active:0,complete:false,shuffles:(round.shuffles||0)+1};
+}
+ return {ri,rand,shuffle,sudoku,sudokuCount,slide,merge,pattern,math,options,frac,memoryDifficulty,secretBox,secretAnswer,secretShuffle};
 };
 if(typeof module!=='undefined')module.exports=createCore();else window.BrainCore=createCore();

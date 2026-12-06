@@ -2434,3 +2434,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261206-06 — 시크릿 박스 독립 규칙 수정
 
 - GPT, done (생성/상태 함수 직접 검사, 브라우저 미검증), 2026-12-06 KST. v0.3.1. 사용자 정정: 상자별 다른 규칙을 모두 풀어야 완료. 3~6개 상자, 상자별 입력→출력 실험 3개, 4지선다, 오답 재도전, 모두 해결 시 XP 1회, 중복 차감/보상 방지. 64600건 직접 검사. 재현 node brain-arcade/secret.test.cjs. 기존 저장/다른 게임 유지. 다음: Pages 및 모바일 확인.
+
+### BRAIN-20261206-07 — 시크릿 박스 오답 셔플
+
+- GPT, done (순수 로직 직접 검사, 브라우저 미검증), 2026-12-06 KST. v0.3.2. 오답 시 모든 상자 위치 및 규칙/단서 변경, 해결 상태 초기화, 셔플 횟수 및 이동 애니메이션, 중복 입력 차단. 유한 재생성 및 순환 fallback, 기존 XP/레벨 및 다른 게임 유지. 44000건 직접 검사, 재현 node brain-arcade/secret-shuffle.test.cjs. 다음: Pages 및 실제 애니메이션 확인.
