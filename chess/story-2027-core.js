@@ -20,3 +20,44 @@ export function chooseStory(level,crelPlayed){
  if(!choice||typeof crelPlayed!=='boolean')return null;
  return {level:choice.id,route:choice.route,crelPlayed};
 }
+
+export const PROLOGUE=Object.freeze({
+ title:'프롤로그 · 평행우주의 눈빛',
+ panels:Object.freeze([
+  '아우… 머리 아파. 뭐 재미있는 거 없나? 크… 렐? 이게 뭐지? 어어… 내 몸이… 으아악!!!',
+  '으아아~ — 쿵. 여기는 어디지? 크렐? 원소가 있네… 체스도 있고… 만져 볼—',
+  '“거기, 당신은 누구소? 설마 그레이더스의 부하? 공격하라!”'
+ ]),
+ objective:'기물을 움직이기'
+});
+export const FIRST_CHESS=Object.freeze({
+ title:'첫 번째 체스 · 원소세계와의 부딪힘',
+ panels:Object.freeze([
+  '감옥이네. 체스판밖에 없고… 오랜만에 체스나 둬 볼까?',
+  '룰루랄라~ 경찰이다! 안녕하세요… 같이 체스 두실래요?',
+  '경찰은 무시했지만, 곧 한 명의 죄수가 같은 감옥으로 들어올 것이라는 말을 듣고 들떴다. 하지만 계속 오지 않았다. 어떻게 된 일일까?'
+ ]),
+ objective:'구매토큰으로 스톡피쉬 잠금 해제'
+});
+// The newest script explicitly covers basic/intermediate; advanced keeps the
+// previously selected standard route but awaits its own chapter confirmation.
+export const firstChessAvailable=choice=>choice?.route==='standard'&&['basic','intermediate'].includes(choice.level);
+export function beginStory(choice){
+ const c=chooseStory(choice?.level,choice?.crelPlayed);return c?{choice:c,stage:'prologue',index:0}:null;
+}
+export function normalizeStory(raw){
+ const c=chooseStory(raw?.choice?.level,raw?.choice?.crelPlayed);if(!c)return null;
+ const stages=['prologue','move','first','token','complete','pending'];
+ let stage=stages.includes(raw.stage)?raw.stage:'prologue';
+ if(['first','token','complete'].includes(stage)&&!firstChessAvailable(c))stage='pending';
+ const limit=stage==='first'?FIRST_CHESS.panels.length:PROLOGUE.panels.length;
+ return {choice:c,stage,index:Math.max(0,Math.min(limit-1,Number.isInteger(raw.index)?raw.index:0))};
+}
+export function advanceStory(state,event){
+ const s=normalizeStory(state);if(!s)return null;
+ if(event==='next'&&s.stage==='prologue')return s.index+1<PROLOGUE.panels.length?{...s,index:s.index+1}:{...s,stage:'move',index:0};
+ if(event==='legal-move'&&s.stage==='move')return {...s,stage:firstChessAvailable(s.choice)?'first':'pending',index:0};
+ if(event==='next'&&s.stage==='first')return s.index+1<FIRST_CHESS.panels.length?{...s,index:s.index+1}:{...s,stage:'token',index:0};
+ if(event==='stockfish-unlocked'&&s.stage==='token')return {...s,stage:'complete',index:0};
+ return s;
+}
