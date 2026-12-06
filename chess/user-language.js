@@ -3,6 +3,7 @@ import {LOCALE_ROWS} from './full-locales.js?v=global-ui-6';
 import {EXTRA_LOCALE_ROWS} from './locale-extra.js?v=full-language-1';
 import {DYNAMIC_LOCALE_ROWS} from './locale-dynamic.js?v=locale-dynamic-1';
 import {AUDIT_LOCALE_ROWS} from './locale-audit.js?v=scenario-studio-20261205-1';
+import {KO_LABEL_ROWS} from './locale-ko-labels.js?v=20261206-1';
 const PREFIX='jiho-chess-language-v1:';
 export const LANGUAGES=[
  {code:'en',label:'En · English',html:'en'},
@@ -44,7 +45,7 @@ export function optionsInto(select,code){
 // Only original Korean interface strings are matched; moves, piece symbols,
 // player-entered content, and account IDs remain untouched.
 const LOCALE_COLUMN={en:1,es:2,ja:3,de:4};
-const ALL_LOCALE_ROWS=[...LOCALE_ROWS,...EXTRA_LOCALE_ROWS,...DYNAMIC_LOCALE_ROWS,...AUDIT_LOCALE_ROWS];
+const ALL_LOCALE_ROWS=[...LOCALE_ROWS,...EXTRA_LOCALE_ROWS,...DYNAMIC_LOCALE_ROWS,...AUDIT_LOCALE_ROWS,...KO_LABEL_ROWS];
 const LOCALE_EXACT=new Map(ALL_LOCALE_ROWS.map(row=>[row[0],row]));
 const LOCALE_PHRASES=[...LOCALE_EXACT.values()].filter(row=>row[0].length>=4).sort((a,b)=>b[0].length-a[0].length);
 const SINGLE_UI_WORDS=new Set(['백','흑','불','빵','팥','킹','퀸','룩','폰','총']);
@@ -206,7 +207,7 @@ export function installLanguageUI(getMember){
      const label=box.querySelector('#settingsUserLanguageLabel');
      if(label)label.textContent=translate(dictCode,'language');
      const note=box.querySelector('#settingsLanguageNote');
-     if(note)note.textContent=getId()?translate(dictCode,'languageNote'):'Log in to select a language / 로그인 후 선택 가능';
+     if(note)note.textContent=getId()?translate(dictCode,'languageNote'):translateGameText('로그인 후 선택 가능',dictCode);
     }
    }
   }finally{busy=false;}
