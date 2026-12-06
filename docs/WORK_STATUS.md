@@ -2414,3 +2414,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261206-01 — BRAIN ARCADE 독립 게임
 
 - GPT, `done` (핵심 로직 검사; 실제 브라우저/Pages 확인 별도), 2026-12-06 14:38:00 KST. 신규 `brain-arcade/` v0.1.0, 7종 게임 및 난이도, 4096, 3D 스도쿠 여섯 독립면 및 테서랙트 투영, 로컬 XP/레벨/최고점. 핵심 함수 274건 직접 검사 통과. main 852cfb926e56c5ae26b3f57784f2cee67c95bb5f. 변경: brain-arcade/index.html, style.css, core.js, game.js, core.test.cjs, README.md. 기존 루트/CREL/체스 유지. 다음: 실제 Pages 및 iPhone/PC 조작 확인. 재현: node brain-arcade/core.test.cjs; node --check brain-arcade/game.js.
+
+### BRAIN-20261206-02 — 이동 모션, 드래그, 설정
+
+- GPT, `done` (핵심 함수 직접 검사, 실기기 미검증), 2026-12-06 14:45:00 KST. v0.2.0. 4096 타일 이동/합성/생성 모션 및 중복 입력 방지, 슬라이드넘버 실제 포인터 드래그 및 취소/키보드, BGM/SFX 독립 설정, 다크/라이트/파스텔, 별도 로컬 저장. 기존 XP/레벨/최고점 키 유지. 순수 이동 경로/합계/드래그 1206건 통과, Node 재현 테스트 추가(실제 Node 실행 미실시). 변경 brain-arcade/index.html, style.css, game.js, effects.js, effects.test.cjs, README.md. main 394a81afbab855f43630686c7df26dace2426b05. 다음: 공개 Pages 및 iPhone/PC 터치·음향 테스트, node brain-arcade/effects.test.cjs. 기존 크렐/체스/루트 변경 없음.
