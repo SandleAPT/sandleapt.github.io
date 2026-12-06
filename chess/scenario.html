@@ -7,7 +7,7 @@
 <title>JIHO CHESS LAB · 시나리오 에디터</title>
 <style>
 :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans KR',system-ui,sans-serif;background:#101722;color:#ecf3f7}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1180px;padding:18px 14px 48px;margin:auto}h1{font-size:23px;margin:4px 0}h2{font-size:17px;margin:0 0 14px}p{line-height:1.65}.muted{color:#a9b7c7;font-size:13px}.header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.header a{color:#acf3c6;text-decoration:none;font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:20px}.board{position:relative;width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:2px solid #516b77;border-radius:8px;overflow:hidden}.cell{aspect-ratio:1;position:relative;display:grid;place-items:center;border:0;border-radius:0;padding:0;min-width:0}.light{background:#eddfc3}.dark{background:#87a89a}.piece{font-family:'Segoe UI Symbol','DejaVu Sans',serif;font-size:clamp(30px,5vw,62px);line-height:1;pointer-events:none}.white{color:#fffefa;text-shadow:0 1px 2px #17202b,1px 0 #17202b,-1px 0 #17202b}.black{color:#1a242a;text-shadow:0 1px 1px #f5f5ea}.cell.selected{outline:4px solid #e8be48;outline-offset:-5px}.coord{position:absolute;font-size:10px;font-weight:750;color:#3c594a}.coord.rank{top:3px;left:4px}.coord.file{bottom:2px;right:4px}.dark .coord{color:#e8f7ea}.panel{background:#182434;border:1px solid #344253;border-radius:15px;padding:17px;margin-bottom:13px}.palette{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.palette button{padding:6px 0;background:#2a3a4d;border:2px solid #405367;border-radius:9px;color:#fff;font-size:29px;min-width:0}.palette button.active{border-color:#ffce65;background:#54613d}.palette .erase{font-size:12px;font-weight:700}.buttons{display:flex;flex-wrap:wrap;gap:8px}.buttons button,.filebtn,select{border:1px solid #45566d;background:#2a394c;border-radius:9px;color:#f4f7fa;padding:10px 12px;font-size:13px;font-weight:700}.buttons button:hover,.palette button:hover{background:#395064}.buttons .accent{background:#246c53;border-color:#45a07c}
-.scenario-bestmove-arrow{filter:drop-shadow(0 0 6px rgba(42,41,18,.55))}
+.scenario-bestmove-arrow{filter:drop-shadow(0 0 2px rgba(42,41,18,.35))}
 .scenario-analysis-info{background:#101f2d;border:1px solid #3d6170;border-radius:11px;padding:12px;margin-top:10px;min-height:70px;font-size:13px;line-height:1.7}
 .scenario-analysis-info strong{display:block;color:#f9d780;font-size:17px}
 .scenario-analysis-info p{margin:5px 0;color:#c4d7e7}
@@ -294,5 +294,5 @@ for (const id of ['save','fenDownload']) {
 }
 </script>
 <script type="module" src="./scenario-studio.js?v=terminal-fix-20261205"></script>
-<script type="module" src="./scenario-analysis.js?v=rvc-result-fix-20261206"></script>
+<script type="module" src="./scenario-analysis.js?v=compact-arrow-20261206"></script>
 </body></html>
