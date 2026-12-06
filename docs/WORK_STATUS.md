@@ -2413,4 +2413,4 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 
 ### BRAIN-20261206-01 — BRAIN ARCADE 독립 게임
 
-- GPT, `in_progress`, 2026-12-06 14:35:00 KST. 신규 `brain-arcade/`만 개발, 기존 게임과 루트 유지. 7종 게임 및 난이도, 로컬 저장. 다음: 기능 구현 및 검증 후 main 게시.
+- GPT, `done` (핵심 로직 검사; 실제 브라우저/Pages 확인 별도), 2026-12-06 14:38:00 KST. 신규 `brain-arcade/` v0.1.0, 7종 게임 및 난이도, 4096, 3D 스도쿠 여섯 독립면 및 테서랙트 투영, 로컬 XP/레벨/최고점. 핵심 함수 274건 직접 검사 통과. main 852cfb926e56c5ae26b3f57784f2cee67c95bb5f. 변경: brain-arcade/index.html, style.css, core.js, game.js, core.test.cjs, README.md. 기존 루트/CREL/체스 유지. 다음: 실제 Pages 및 iPhone/PC 조작 확인. 재현: node brain-arcade/core.test.cjs; node --check brain-arcade/game.js.
