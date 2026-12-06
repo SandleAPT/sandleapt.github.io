@@ -27,7 +27,7 @@
 </head>
 <body>
 <div class="wrap">
-<div class="header"><div><div class="tag">SCENARIO STUDIO 2.0 · MAJOR UPDATE</div><h1>♟️ 시나리오 에디터</h1><p class="muted">킹이 0개여도 OK! 퀸 20개, 호드, 사기 포지션까지 자유롭게 만들어 봐.</p></div><div class="studio-account"><span id="studioAccountStatus" class="muted">계정 확인 중…</span><div class="buttons"><button id="studioAccount">👤 내 계정</button><button id="studioSignup">회원 가입</button><button id="studioLogin">로그인</button><button id="studioShop">🛒 구매목록</button><button id="studioSettings">⚙️ 설정</button></div><a href="./">← 원래 체스 게임으로 돌아가기</a></div></div>
+<div class="header"><div><div class="tag">시나리오 스튜디오 2.0 · 대규모 업데이트</div><h1>♟️ 시나리오 에디터</h1><p class="muted">킹이 0개여도 OK! 퀸 20개, 호드, 사기 포지션까지 자유롭게 만들어 봐.</p></div><div class="studio-account"><span id="studioAccountStatus" class="muted">계정 확인 중…</span><div class="buttons"><button id="studioAccount">👤 내 계정</button><button id="studioSignup">회원 가입</button><button id="studioLogin">로그인</button><button id="studioShop">🛒 구매목록</button><button id="studioSettings">⚙️ 설정</button></div><a href="./">← 원래 체스 게임으로 돌아가기</a></div></div>
 <div class="layout">
 <section>
 <div class="tabs"><button id="editMode" class="active">✏️ 배치 편집</button><button id="playMode">▶️ 자유 플레이</button><button id="legalMode">♟️ 정식 규칙</button></div>
@@ -38,7 +38,7 @@
 </section>
 <aside>
 <div class="panel"><h2>🧩 기물 고르기</h2><p class="muted">기물을 골라 빈칸에 놓거나, 기존 기물을 터치해 집어 들어 봐. 개수 제한도 없어!</p><div id="palette" class="palette"></div><p class="muted">🧽 지우개로 칸을 비울 수 있어. 선택한 기물을 다시 누르면 그대로 유지돼.</p><div id="counts" class="counts"></div></div>
-<div class="panel"><h2>🔍 시나리오 RVC · ReView Chess!</h2>
+<div class="panel"><h2>🔍 시나리오 RVC · 복습</h2>
 <p class="muted">원하는 위치를 만든 다음 <strong>다음 차례</strong>를 백 또는 흑으로 선택해. 정상적인 체스 배치라면 Stockfish가 추천하는 수를 노란 화살표로 보여줘. 첫 번째 분석은 무료 체험이고, 이후에는 구매목록 → 시나리오 리뷰 무제한에서 해금해 줘. Diamond Premium 및 관리자는 무제한이야.</p>
 <div class="scenario-analyze-row">
 <select id="scenarioAnalyzeTime" aria-label="분석 시간">
@@ -65,7 +65,7 @@
 <details><summary>파일 형식과 자유 플레이 설명</summary><p>JSON은 배치, 이름, 차례를 모두 저장해. FEN은 배치 중심의 표준 텍스트 표현이지만, 왕이 없는 등 비정상 배치는 정식 체스 게임으로 불러올 수 없어. 자유 플레이에서는 첫 칸의 기물을 누르고 다음 칸을 누르면 이동해. 어떤 방향으로든 이동할 수 있고 상대 말을 잡을 수도 있어.</p></details>
 </aside>
 </div></div>
-<dialog id="studioSettingsDialog"><div class="studio-dialog-head"><h2>⚙️ 시나리오 설정</h2><button id="studioSettingsClose" type="button">닫기 ✕</button></div><div class="field"><label for="studioPageTheme">화면 테마</label><select id="studioPageTheme"><option value="dark">Dark</option><option value="light">Light</option><option value="space">Space</option><option value="forest">Forest</option></select></div><div class="studio-toggles"><label><input type="checkbox" id="studioCoordinates" checked> 좌표 표시</label><label><input type="checkbox" id="studioTargets" checked> 합법 이동 칸 표시</label><label><input type="checkbox" id="studioAutosave" checked> 자동 저장</label></div><div class="buttons"><button id="studioResetPrefs">설정 초기화</button></div><div id="studioAppearance"></div></dialog>
+<dialog id="studioSettingsDialog"><div class="studio-dialog-head"><h2>⚙️ 시나리오 설정</h2><button id="studioSettingsClose" type="button">닫기 ✕</button></div><div class="field"><label for="studioPageTheme">화면 테마</label><select id="studioPageTheme"><option value="dark">어두운 테마</option><option value="light">밝은 테마</option><option value="space">우주 테마</option><option value="forest">숲 테마</option></select></div><div class="studio-toggles"><label><input type="checkbox" id="studioCoordinates" checked> 좌표 표시</label><label><input type="checkbox" id="studioTargets" checked> 합법 이동 칸 표시</label><label><input type="checkbox" id="studioAutosave" checked> 자동 저장</label></div><div class="buttons"><button id="studioResetPrefs">설정 초기화</button></div><div id="studioAppearance"></div></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -255,7 +255,7 @@ render();notify('시나리오 편집 준비 완료! 킹 없이도 자유롭게 �
 </script>
 <script type="module">
 import { initAccount, member, hasScenario, consumeTrial, openAccount } from './account.js?v=account-full-language-20261203-6';
-import { installGlobalTranslations } from './user-language.js?v=scenario-studio-20261205-1';
+import { installGlobalTranslations } from './user-language.js?v=ko-labels-20261206';
 let wall = null;
 function updateAccess() {
   if (!wall) return;

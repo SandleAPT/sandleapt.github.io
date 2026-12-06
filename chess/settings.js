@@ -196,13 +196,13 @@ export function initSettings({ getMoves, getFlipped, restoreMoves, cursorAtStart
     return new Blob([buffer], {type:'audio/wav'});
   }
   function downloadSound() {
-    if (!settings.trackDownload) { say('Sound Track을 ON으로 바꿔 줘.', false); return; }
+    if (!settings.trackDownload) { say('음악 트랙을 켜 줘.', false); return; }
     const sound = clampSound(settings.sound);
     const blob = wavBytes(sound),url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download='JIHO-Sound-'+String(sound).padStart(3,'0')+'.wav';
     document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),3000);
-    say('Sound '+sound+' 원본 생성 멜로디를 WAV 파일로 내려받았어.');
+    say('음악 '+sound+' 원본 생성 멜로디를 WAV 파일로 내려받았어.');
   }
   function open() { isAdmin=accountIsAdmin();adminFlag.hidden=!isAdmin;overlay.classList.add('open');view='settings';message.textContent='';render(); }
   function close() { overlay.classList.remove('open'); }
@@ -402,19 +402,19 @@ export function initSettings({ getMoves, getFlipped, restoreMoves, cursorAtStart
       $('returnSettings').onclick=()=>nav('settings');
       return;
     }
-    const options=Array.from({length:100},(_,i)=>'<option value="'+(i+1)+'"'+(clampSound(settings.sound)===i+1?' selected':'')+'>Sound '+(i+1)+'</option>').join('');
+    const options=Array.from({length:100},(_,i)=>'<option value="'+(i+1)+'"'+(clampSound(settings.sound)===i+1?' selected':'')+'>음악 '+(i+1)+'</option>').join('');
     body.innerHTML=`
     <div class="settings-section"><div class="settings-line"><label for="bgmToggle">🎵 BGM On / Off</label>
       <input type="checkbox" id="bgmToggle" ${settings.bgm?'checked':''}></div>
-      ${settings.bgm?'<label for="soundSelect">음악 선택 (Sound 1~100)</label><select id="soundSelect">'+options+'</select><p>100가지 번호의 오리지널 신시사이저 루프야. 아이폰은 음악 재생을 시작하려면 직접 화면을 터치해야 해.</p>':''}
-      <div class="settings-line"><label for="trackToggle">🎼 Sound Track On / Off</label>
+      ${settings.bgm?'<label for="soundSelect">음악 선택 (1~100)</label><select id="soundSelect">'+options+'</select><p>100가지 번호의 오리지널 신시사이저 루프야. 아이폰은 음악 재생을 시작하려면 직접 화면을 터치해야 해.</p>':''}
+      <div class="settings-line"><label for="trackToggle">🎼 음악 트랙 켜기 / 끄기</label>
       <input type="checkbox" id="trackToggle" ${settings.trackDownload?'checked':''}></div>
-      ${settings.trackDownload?'<button class="primary" id="trackDownload">⬇ Sound Track Download (WAV)</button><p>현재 Sound '+clampSound(settings.sound)+'의 생성 멜로디를 다운로드해.</p>':''}
+      ${settings.trackDownload?'<button class="primary" id="trackDownload">⬇ 음악 파일 다운로드 (WAV)</button><p>현재 음악 '+clampSound(settings.sound)+'의 생성 멜로디를 다운로드해.</p>':''}
     </div>
     <div class="settings-section"><h3>👤 계정</h3>
       <p>접속 중: ${safe(member()?.name||"로그인 필요")}</p><div class="settings-row"><button id="openProfile">👤 내 계정 / 로그아웃</button><button id="openPurchases">🛒 구매목록</button></div>
       <div class="settings-row"><button id="saveGame">💾 기보 저장</button><button id="savedGame">📁 저장 기록 · 자동 저장</button></div>
-      <p>⏱️ 5분마다 현재 대국을 이 기기에 자동 저장해. 화면을 떠날 때도 저장을 시도해. 수동 저장·CloudSave와는 별개이고 다른 기기로 자동 동기화되지는 않아.</p>
+      <p>⏱️ 5분마다 현재 대국을 이 기기에 자동 저장해. 화면을 떠날 때도 저장을 시도해. 수동 저장·클라우드 저장와는 별개이고 다른 기기로 자동 동기화되지는 않아.</p>
       <label for="adminPassword">관리자 모드</label><input id="adminPassword" type="password" placeholder="관리자 코드" autocomplete="off">
       <button id="adminLogin">👑 관리자 모드로 전환</button>
       ${isAdmin?'<div class="settings-row" style="margin-top:8px"><button class="primary" id="adminInbox">✉️ 관리자 제보함</button><button id="adminLogout">일반 모드로 전환</button></div>':''}

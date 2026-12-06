@@ -163,7 +163,7 @@ export function installAdminGlitchControls(panel,isAdmin){
  const row=document.createElement('section');
  row.id='adminGlitchOptions';
  row.className='jiho-glitch-section';
- row.innerHTML='<h3>👾 글리치 보드 · 글리치 기물 · 글리처</h3><p class="jiho-glitch-info">👑 관리자 계정 기본 제공 · 쿠폰이나 보스 해금 불필요</p><label for="adminGlitchSetToggle">🎨 글리치 세트 ON / OFF</label><input id="adminGlitchSetToggle" type="checkbox"><label for="adminGlitcherToggle">🕳️ 글리처 ON / OFF</label><input id="adminGlitcherToggle" type="checkbox"><p class="jiho-glitch-info">코치 = 파란색 최선 수 · 글리처 = 검은색 나쁜 수 후보</p>';
+ row.innerHTML='<h3>👾 글리치 보드 · 글리치 기물 · 글리처</h3><p class="jiho-glitch-info">👑 관리자 계정 기본 제공 · 쿠폰이나 보스 해금 불필요</p><label for="adminGlitchSetToggle">🎨 글리치 세트 켜기 / 끄기</label><input id="adminGlitchSetToggle" type="checkbox"><label for="adminGlitcherToggle">🕳️ 글리처 켜기 / 끄기</label><input id="adminGlitcherToggle" type="checkbox"><p class="jiho-glitch-info">코치 = 파란색 최선 수 · 글리처 = 검은색 나쁜 수 후보</p>';
  const set=row.querySelector('#adminGlitchSetToggle');
  const worst=row.querySelector('#adminGlitcherToggle');
  const prefs=readAdminPrefs();
@@ -202,7 +202,7 @@ export function installGlitchMode(config){
   try{
    const id=config.getMember()?.id,state=activeGlitchState();
    const panel=document.createElement('section');panel.className='jiho-glitch-section';panel.id='jihoGlitchSettings';
-   const title=document.createElement('h3');title.textContent='👾 GLITCH MODE';panel.append(title);
+   const title=document.createElement('h3');title.textContent='👾 글리치 모드';panel.append(title);
    const summary=document.createElement('p');summary.className='jiho-glitch-info';
    summary.textContent=state.adminPreview?'👑 관리자 기본 제공 · 글리치 보드·기물 세트 사용 가능 (쿠폰 불필요).':state.unlocked?'🏆 이로메리스 제리 체크메이트 달성! 글리치 모드가 해금됐어.':'🔒 레이팅 3995의 이로메리스 제리를 체크메이트하면 해금돼.';
    panel.append(summary);
@@ -238,7 +238,7 @@ export function installGlitchMode(config){
   const controls=document.createElement('div');
   controls.id='mainAdminGlitchControls';
   controls.className='jiho-glitch-section';
-  controls.innerHTML='<h3>👑 관리자 글리치 바로 설정</h3><p class="jiho-glitch-info">관리자는 제리와 대국 중에도 글리치 보드·기물을 사용할 수 있어.</p><label for="mainAdminGlitchSetToggle">👾 글리치 보드 + 기물 ON / OFF</label><input type="checkbox" id="mainAdminGlitchSetToggle"><label for="mainAdminGlitcherToggle">🕳️ 글리처 ON / OFF</label><input type="checkbox" id="mainAdminGlitcherToggle"><p class="jiho-glitch-info">글리처의 최악 수 분석은 봇 대국 중에만 일시 정지돼.</p>';
+  controls.innerHTML='<h3>👑 관리자 글리치 바로 설정</h3><p class="jiho-glitch-info">관리자는 제리와 대국 중에도 글리치 보드·기물을 사용할 수 있어.</p><label for="mainAdminGlitchSetToggle">👾 글리치 보드 + 기물 켜기 / 끄기</label><input type="checkbox" id="mainAdminGlitchSetToggle"><label for="mainAdminGlitcherToggle">🕳️ 글리처 켜기 / 끄기</label><input type="checkbox" id="mainAdminGlitcherToggle"><p class="jiho-glitch-info">글리처의 최악 수 분석은 봇 대국 중에만 일시 정지돼.</p>';
   const set=controls.querySelector('#mainAdminGlitchSetToggle');
   const hint=controls.querySelector('#mainAdminGlitcherToggle');
   set.checked=defaults.enabled;
