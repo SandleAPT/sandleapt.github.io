@@ -2426,3 +2426,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261206-04 — 패턴 마스터 난이도 선택
 
 - GPT, done (순수 생성 로직 검사, 브라우저 미확인), 2026-12-06 KST. v0.2.2. 쉬움/보통/어려움/극악, 16개 수열 유형, 기존 레벨/XP 유지 및 선택 난이도 별도 로컬 저장. 4806건 직접 검사, 재현 node brain-arcade/pattern.test.cjs. 변경 brain-arcade/core.js, game.js, index.html, README.md, pattern.test.cjs. 다음: Pages/실기기 선택 확인. 다른 게임 유지.
+
+### BRAIN-20261206-05 — 시크릿 박스 신규 게임
+
+- GPT, done (순수 생성 검사, 브라우저 미검증), 2026-12-06 KST. v0.3.0. 8번째 게임: 번호가 있는 상자 3개 단서, 미개봉 상자 1개, 규칙 선택 4개, 공개 애니메이션 및 기존 레벨/XP 연동. 15000건 직접 검사, 보기 중 단서와 일치하는 규칙 1개 검증. 재현 node brain-arcade/secret.test.cjs. 기존 7종 유지. 다음: Pages 및 모바일 확인.
