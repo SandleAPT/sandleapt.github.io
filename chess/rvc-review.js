@@ -29,7 +29,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
  document.head.append(style);
  const overlay=document.createElement('div');overlay.id='rvcReplayOverlay';overlay.className='rvc-replay-shade';overlay.hidden=true;
  overlay.innerHTML=`<section class="rvc-replay-panel" role="dialog" aria-modal="true" aria-labelledby="rvcReplayTitle">
- <div class="rvc-replay-header"><h2 id="rvcReplayTitle">✨ RVC · ReView Chess!</h2><button id="rvcReplayClose" type="button" class="rvc-replay-close" aria-label="복습 화면 닫기">×</button></div>
+ <div class="rvc-replay-header"><h2 id="rvcReplayTitle">✨ RVC · 대국 복습</h2><button id="rvcReplayClose" type="button" class="rvc-replay-close" aria-label="복습 화면 닫기">×</button></div>
  <p id="rvcReplayHelp" class="rvc-replay-help">대국 마지막 장면이야. RVC를 누르면 처음부터 복습할 수 있어.</p>
  <div class="rvc-replay-stage"><div id="rvcReplayBoard" class="rvc-replay-board" aria-label="RVC 체스 복습판"></div>
  <aside class="rvc-replay-robot"><span class="rvc-replay-face" aria-hidden="true">🤖</span><div id="rvcReplaySpeech" class="rvc-replay-speech" role="status" aria-live="polite">좋아! 수를 넘기면서 최선의 수와 실수의 이유를 알아보자!</div></aside></div>
@@ -100,7 +100,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
    fragment.append(square);
   }
   nodes.board.replaceChildren(fragment);
-  nodes.help.textContent=started?'RVC ReView Chess! · '+position+'/'+moves.length+'수 · '+(last?.san||'시작 위치')
+  nodes.help.textContent=started?'RVC · 대국 복습 · '+position+'/'+moves.length+'수 · '+(last?.san||'시작 위치')
     :state.meta.event&&state.meta.official&&!state.meta.resigned&&state.meta.result===state.meta.player&&['green-drot','angry-piga','pigarina','red-rover'].includes(state.meta.botId)
       ?'❄️ 이벤트 승리! 마지막 체스판이야. RVC로 끝까지 복습한 뒤 🎁 복습 완료를 누르면 이번 대국의 재료가 ×2!'
       :'대국 종료! 마지막 수의 체스판을 보고 있어. RVC 복습 시작을 눌러 줘.';
