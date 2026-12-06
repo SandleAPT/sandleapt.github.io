@@ -80,21 +80,29 @@ function drawArrow(move){
  svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;';
  const defs=el('defs'),marker=el('marker'),arrow=el('path');
  marker.id='jiho-scenario-arrowhead';
- marker.setAttribute('markerWidth','6');
- marker.setAttribute('markerHeight','6');
- marker.setAttribute('refX','5');
- marker.setAttribute('refY','3');
+ // Fixed board-space dimensions: the SVG default scales markers by stroke width.
+ marker.setAttribute('markerUnits','userSpaceOnUse');
+ marker.setAttribute('viewBox','0 0 26 22');
+ marker.setAttribute('markerWidth','26');
+ marker.setAttribute('markerHeight','22');
+ marker.setAttribute('refX','25');
+ marker.setAttribute('refY','11');
  marker.setAttribute('orient','auto');
- arrow.setAttribute('d','M 0 0 L 6 3 L 0 6 Z');
+ arrow.setAttribute('d','M 0 0 L 26 11 L 0 22 Z');
  arrow.setAttribute('fill','#f9c846');
  marker.append(arrow);defs.append(marker);svg.append(defs);
  const line=el('line');
  line.setAttribute('x1',String(from.x));
  line.setAttribute('y1',String(from.y));
- line.setAttribute('x2',String(from.x+(to.x-from.x)*.82));
- line.setAttribute('y2',String(from.y+(to.y-from.y)*.82));
+ // Leave a small, constant gap before the center of the destination square.
+ const dx=to.x-from.x,dy=to.y-from.y,length=Math.hypot(dx,dy);
+ if(!length)return;
+ const fraction=(length-12)/length;
+ line.setAttribute('x2',String(from.x+dx*fraction));
+ line.setAttribute('y2',String(from.y+dy*fraction));
  line.setAttribute('stroke','#f9c846');
- line.setAttribute('stroke-width','18');
+ line.setAttribute('stroke-width','7');
+ svg.setAttribute('opacity','0.82');
  line.setAttribute('stroke-linecap','round');
  line.setAttribute('marker-end','url(#jiho-scenario-arrowhead)');
  svg.append(line);stage.append(svg);
