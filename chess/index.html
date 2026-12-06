@@ -341,7 +341,6 @@ const decemberOpeningLines = [
 ];
 const activeOpeningLines=()=>winterEventOpen()?[...decemberOpeningLines,...openingLines]:openingLines;
 const openingLines = [
-  ["Prisoner's Gambit (프리즈너스 갬빗)",["Nf3","d5","b3","c5","e4"]],
   ["Clemenz Opening (클레멘즈 오프닝)",["h3"]],
   ["Grob Attack (그롭 어택)",["g4"]],
   ["Grob Gambit Accepted (그롭 갬빗 수락)",["g4","d5","Bg2","Bxg4"]],
@@ -486,6 +485,7 @@ const openingLines = [
 let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=null,pending=[],depth=6,scores={};
 let settingsController=null;
 let battle=null;
+let storyEngineActive=false;
 let rvcSheetController=null,lastReviewMeta=null;
 let promotionPending=null;
 let rvcEnabled=false;
@@ -802,6 +802,7 @@ function pump(){
  $('status').textContent='● Stockfish 분석 중';
 }
 function startEngine(){
+ if(storyEngineActive)return;
  if(engine)engine.terminate();engine=null;ready=false;busy=null;pending=[];
  $('status').textContent='Stockfish 19 엔진 로딩 중…';
  try{
@@ -977,8 +978,8 @@ function setupRvcSheet(){
 }
 initAccount(()=>{});
 initStory2027({isAdmin:accountIsAdmin,member,Chess,hasStockfish,tokenBalance:purchaseTokenBalance,redeemToken:redeemItemWithToken,tokenOwns:()=>storyTokenOwns(member()?.id,'stockfish'),
- acquireStoryEngine:()=>{if(battle?.isActive())return false;if(engine){engine.terminate();engine=null;}ready=false;busy=null;pending=[];$('status').textContent='스토리 대국 중 · 분석 일시 정지';return true;},
- releaseStoryEngine:()=>{if(!engine&&!battle?.isActive())startEngine();}
+ acquireStoryEngine:()=>{if(battle?.isActive())return false;storyEngineActive=true;if(engine){engine.terminate();engine=null;}ready=false;busy=null;pending=[];$('status').textContent='스토리 대국 중 · 분석 일시 정지';return true;},
+ releaseStoryEngine:()=>{storyEngineActive=false;if(!engine&&!battle?.isActive())startEngine();}
 });
 setupShareMenu();
 rvcSheetController=setupRvcSheet();
