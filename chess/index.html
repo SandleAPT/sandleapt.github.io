@@ -184,6 +184,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
  <p class="muted">백으로 체크메이트하면 완료됩니다. 무승부·패배 시 재도전하세요. 대국을 닫으면 해당 대국은 처음부터 다시 시작합니다.</p>
  </section>
  <p id="story2027Message" role="status"></p>
+  <p id="story2027SaveWarning" role="alert" hidden style="color:#ffe2a3;border:1px solid #ba8e49;border-radius:8px;padding:10px"></p>
+  <button id="story2027SaveRetry" type="button" class="control" hidden>다시 저장</button>
   <button id="story2027Next" type="button" class="battle-quick-open">다음 ▶</button>
   </div>
   <button id="story2027Back" type="button" class="control">다시 선택</button>
@@ -312,7 +314,7 @@ try {
 }
 import { initSettings } from './settings.js?v=board-save-20261203-1';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
-import { initStory2027 } from './story-2027-ui.js?v=20261206-3';
+import { initStory2027 } from './story-2027-ui.js?v=20261206-save-1';
 import { initBattle } from './battle.js?v=aliens-preview-20261205-2';
 import { CHESS_BOTS } from './chess-bots.js';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';

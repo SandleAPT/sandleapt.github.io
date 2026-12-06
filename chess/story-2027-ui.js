@@ -9,10 +9,33 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
  const storageKey=()=>member()?.id?'jiho-story-2027-v1:'+member().id+':'+(isAdmin()?'admin-preview':'public'):null;
  const glyph={wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔',bp:'♟︎',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
  let selected=null,crelPlayed=null,state=null,activeKey=null,board=null,square=null;
+ // Failed checkpoints survive closing/reopening the dialog in this page only.
+ // Keys separate accounts and administrator/public progress.
+ const unsaved=new Map();
+ let saveWarning='';
  const challenge=initPrisonerChallenge({Chess,board:$('story2027PrisonerBoard'),notice:$('story2027PrisonerNotice'),log:$('story2027PrisonerLog'),promotion:$('story2027PrisonerPromotion'),retry:$('story2027PrisonerRetry'),allowed:()=>access()!=='locked'&&dialog.open&&state?.stage==='gambit'&&activeKey===storageKey()&&(isAdmin()||hasStockfish()),onWin:()=>transition('prisoner-win'),acquire:acquireStoryEngine,release:releaseStoryEngine});
- function save(){try{if(activeKey&&state)localStorage.setItem(activeKey,JSON.stringify(state));}catch{ $('story2027Message').textContent='진행 상황을 저장하지 못했어요.';}}
- function load(){try{return activeKey?normalizeStory(JSON.parse(localStorage.getItem(activeKey)||'null')):null;}catch{return null;}}
- function reset(){challenge.stop();selected=null;crelPlayed=null;state=null;board=null;square=null;form.reset();form.hidden=false;result.hidden=true;$('story2027CrelLink').hidden=true;$('story2027Resume').hidden=!load();}
+ function showSaveWarning(){
+  $('story2027SaveWarning').textContent=saveWarning;
+  $('story2027SaveWarning').hidden=!saveWarning;
+  $('story2027SaveRetry').hidden=!saveWarning||!activeKey;
+ }
+ function save(){
+  if(!state||activeKey!==storageKey())return false;
+  if(!activeKey){saveWarning='로그인하지 않아 진행 상황을 저장하지 못했어요. 현재 페이지에서만 유지됩니다.';showSaveWarning();return false;}
+  try{
+   localStorage.setItem(activeKey,JSON.stringify(state));
+   unsaved.delete(activeKey);saveWarning='';showSaveWarning();return true;
+  }catch{
+   unsaved.set(activeKey,state);
+   saveWarning='진행 상황을 저장하지 못했어요. 다시 저장해 주세요. 페이지를 새로고침하거나 나가면 미저장 진행 상황이 사라질 수 있어요.';
+   showSaveWarning();return false;
+  }
+ }
+ function load(){
+  if(activeKey&&unsaved.has(activeKey))return normalizeStory(unsaved.get(activeKey));
+  try{return activeKey?normalizeStory(JSON.parse(localStorage.getItem(activeKey)||'null')):null;}catch{return null;}
+ }
+ function reset(){challenge.stop();selected=null;crelPlayed=null;state=null;board=null;square=null;form.reset();form.hidden=false;result.hidden=true;saveWarning='';showSaveWarning();$('story2027CrelLink').hidden=true;$('story2027Resume').hidden=!load();}
  function refresh(){
   const a=access(),locked=a==='locked',nextKey=storageKey();
   if(activeKey!==nextKey){if(dialog.open)dialog.close();activeKey=nextKey;reset();}
@@ -23,7 +46,7 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
   if(!locked&&dialog.open&&state?.stage==='token')render();
   return a;
  }
- function transition(event){if(access()==='locked'||!state)return;state=advanceStory(state,event);save();render();}
+ function transition(event){if(access()==='locked'||!state||activeKey!==storageKey())return;state=advanceStory(state,event);save();render();}
  function renderBoard(){
   const el=$('story2027Board');el.replaceChildren();
   if(!Chess){$('story2027Message').textContent='체스 규칙을 불러오지 못했어요.';return;}
@@ -63,7 +86,7 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
    $('story2027TokenInfo').textContent=admin?'관리자 체험: 실제 토큰은 소모하지 않습니다.':owned?(tokenOwns()?'구매토큰으로 이미 해금했습니다.':'이미 Stockfish를 사용할 수 있어요. 다시 구매할 필요는 없습니다.'):'보유 구매토큰: '+count+'개 · 필요: 1개';
    $('story2027Redeem').textContent=admin?'관리자 목표 체험 완료':owned?'해금 확인 후 진행':'구매토큰 1개로 Stockfish 해금';
    $('story2027Redeem').disabled=!admin&&!owned&&count<1;
-   if(!admin&&!owned&&count<1)$('story2027Message').textContent='업적을 달성해 구매토큰을 얻은 뒤 돌아오세요. 진행 상황은 저장됩니다.';
+   if(!admin&&!owned&&count<1)$('story2027Message').textContent='업적을 달성해 구매토큰을 얻은 뒤 돌아오세요. 저장에 성공하면 이어서 진행할 수 있어요.';
   }
  }
  for(const level of LEVELS){
@@ -76,7 +99,8 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
  open.onclick=()=>{if(refresh()==='locked')return;reset();if(!dialog.open)dialog.showModal();};
  $('story2027Close').onclick=()=>{if(dialog.open)dialog.close();};
  $('story2027Back').onclick=()=>{if(refresh()!=='locked')reset();};
- $('story2027Resume').onclick=()=>{if(access()==='locked')return;state=load();if(state)render();};
+ $('story2027Resume').onclick=()=>{if(access()==='locked'||activeKey!==storageKey())return;state=load();if(state){saveWarning=unsaved.has(activeKey)?'진행 상황을 저장하지 못했어요. 다시 저장해 주세요. 페이지를 새로고침하거나 나가면 미저장 진행 상황이 사라질 수 있어요.':'';showSaveWarning();render();}};
+ $('story2027SaveRetry').onclick=()=>{if(access()==='locked'||!dialog.open||!state||activeKey!==storageKey())return;save();};
  $('story2027Next').onclick=()=>transition('next');
  $('story2027PrisonerRetry').onclick=()=>{if(state?.stage==='gambit'&&access()!=='locked'&&(isAdmin()||hasStockfish()))challenge.start(state.choice.level);};
  $('story2027Redeem').onclick=()=>{
