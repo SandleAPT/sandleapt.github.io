@@ -1,15 +1,16 @@
+import { explainReview } from './rvc-coach.js?v=20261207-1';
 // RVC bottom-sheet replay: non-interactive immutable game snapshots, no move is
 // applied to the live board. Browser-local progress is controlled by the caller.
-export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,completeReview,onNeedAnalysis}){
+export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>null,onReviewPosition,beginReview,completeReview,onNeedAnalysis}){
  const style=document.createElement('style');
  style.textContent=`
 .rvc-replay-shade[hidden]{display:none!important}
 .rvc-replay-shade{position:fixed;inset:0;z-index:100030;background:#030b18cc;display:flex;align-items:flex-end;justify-content:center}
-.rvc-replay-panel{width:min(100%,880px);max-height:96dvh;overflow-y:auto;background:linear-gradient(155deg,#163247,#101d31);color:#f2fff7;border:2px solid #77c6ba;border-bottom:0;border-radius:24px 24px 0 0;padding:16px 16px max(18px,env(safe-area-inset-bottom));box-shadow:0 -20px 55px #000b;animation:rvc-rise .36s ease-out}
+.rvc-replay-panel{width:min(100%,880px);height:94dvh;max-height:94dvh;overflow-y:auto;background:linear-gradient(155deg,#163247,#101d31);color:#f2fff7;border:2px solid #77c6ba;border-bottom:0;border-radius:24px 24px 0 0;padding:16px 16px max(18px,env(safe-area-inset-bottom));box-shadow:0 -20px 55px #000b;animation:rvc-rise .36s ease-out}
 @keyframes rvc-rise{from{transform:translateY(105%)}to{transform:translateY(0)}}
 .rvc-replay-header{display:flex;align-items:center;justify-content:space-between;gap:8px}.rvc-replay-header h2{font-size:20px;margin:0}.rvc-replay-close{border:1px solid #7998a3;background:#37516b;border-radius:50%;width:41px;height:41px;color:#fff;font-size:26px;cursor:pointer}
 .rvc-replay-help{font-size:12px;line-height:1.55;color:#b5d6d9;margin:6px 0 12px}
-.rvc-replay-stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(125px,.9fr);gap:12px;align-items:start}
+.rvc-replay-stage{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
 .rvc-replay-board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:3px solid #bfd5d1;border-radius:8px;overflow:hidden}
 .rvc-replay-cell{aspect-ratio:1;min-width:0;position:relative;display:grid;place-items:center;font:clamp(17px,5vw,43px)/1 'Segoe UI Symbol','DejaVu Sans',serif}
 .rvc-replay-cell.light{background:#eee3c9}.rvc-replay-cell.dark{background:#85a394}
@@ -20,10 +21,10 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
 .rvc-replay-eval.blunder,.rvc-replay-eval.collapse{color:#e82134}.rvc-replay-eval.mistake{color:#e76910}.rvc-replay-eval.great{color:#2586eb}.rvc-replay-eval.mate{color:#d58c00}
 .rvc-replay-eval.collapse{font-size:clamp(21px,4vw,50px)}
 .rvc-replay-robot{background:#1a3549;border:1px solid #658c98;border-radius:13px;padding:10px 8px;min-height:155px;display:flex;flex-direction:column;align-items:center;gap:7px}
-.rvc-replay-face{font-size:42px}.rvc-replay-speech{background:#e6faef;color:#173b33;border-radius:13px;padding:11px 10px;width:100%;font-size:12px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-line}
+.rvc-replay-face{font-size:42px}.rvc-replay-speech{background:#e6faef;color:#173b33;border-radius:13px;padding:11px 10px;width:100%;font-size:14px;line-height:1.75;overflow-wrap:anywhere;white-space:pre-line}
 .rvc-replay-status{font-size:13px;color:#d5e8ea;text-align:center;padding:9px 2px;min-height:30px}
-.rvc-replay-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}.rvc-replay-actions button{border:1px solid #8fd1ba;background:#245641;border-radius:10px;padding:11px;color:#f3fff8;font-size:13px;font-weight:800;cursor:pointer}.rvc-replay-actions button:disabled{opacity:.4;cursor:default}
-@media(max-width:430px){.rvc-replay-panel{padding:13px 8px max(14px,env(safe-area-inset-bottom))}.rvc-replay-stage{gap:7px;grid-template-columns:minmax(0,1.3fr) minmax(115px,.8fr)}.rvc-replay-face{font-size:31px}.rvc-replay-speech{font-size:11px;padding:7px}}
+.rvc-replay-actions{position:sticky;bottom:0;background:#14283c;padding:9px 0;z-index:3;display:flex;gap:7px;flex-wrap:wrap;justify-content:center}.rvc-replay-actions button{border:1px solid #8fd1ba;background:#245641;border-radius:10px;padding:11px;color:#f3fff8;font-size:13px;font-weight:800;cursor:pointer}.rvc-replay-actions button:disabled{opacity:.4;cursor:default}
+@media(max-width:560px){.rvc-replay-panel{height:96dvh;max-height:96dvh;padding:13px 12px max(14px,env(safe-area-inset-bottom))}.rvc-replay-stage{gap:10px;grid-template-columns:minmax(0,1fr)}.rvc-replay-board{max-width:min(100%,42dvh);margin:0 auto}.rvc-replay-robot{min-height:0;flex-direction:row;align-items:flex-start}.rvc-replay-face{font-size:30px;flex-shrink:0}.rvc-replay-speech{font-size:13px;padding:10px}}
 @media(prefers-reduced-motion:reduce){.rvc-replay-panel{animation:none}}
 `;
  document.head.append(style);
@@ -73,12 +74,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
   if(!state?.started)return '🤖 대국이 끝났어! 아래 RVC 버튼을 누르면 내가 최선의 수와 실수를 말풍선으로 설명할게!';
   if(state.position===0)return '🤖 처음 포지션이야. 다음을 누르면 첫 수부터 복습해 볼까?';
   const i=state.position-1,m=state.moves[i],r=report(i);
-  const best=getBest(i);
-  const bestText=best?.san?'\n⭐ Stockfish 추천: '+best.san:best?.pending?'\n🔍 Stockfish 최선 수 분석 중…':'\n⭐ 최선 수를 아직 확인할 수 없어.';
-  const loss=Number.isFinite(r.loss)?'\n평가 손실: '+(r.loss/100).toFixed(2)+'폰':'';
-  if(r.category==='blunder'||r.category==='collapse'||r.category==='mistake')
-    return '🤖 '+(m.color==='b'||(!m.color&&i%2)?'흑':'백')+' · '+m.san+' · '+r.title+'! '+r.description+loss+bestText;
-  return '🤖 '+m.san+' · '+r.symbol+' '+r.title+'! '+r.description+loss+bestText;
+  return explainReview({Chess,beforeFen:state.fens[i],afterFen:state.fens[i+1],move:m,report:r,beforeScore:getScore(i),afterScore:getScore(i+1)});
  };
  const render=()=>{
   if(!state||overlay.hidden)return;
@@ -122,14 +118,14 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
   state.position=Math.max(0,Math.min(moves.length,next));
   if(state.position===moves.length)state.reachedEnd=true;
   state.notice='';
-  render();
+  render();onReviewPosition?.(state.position);
  };
  nodes.start.onclick=()=>{
   if(!state||state.started)return;
   const access=beginReview?.(state.meta);
   if(access&&!access.ok){state.notice='🔒 '+access.message;render();return;}
   state.started=true;state.position=0;state.notice='🤖 첫 수부터 차근차근 복습해 보자!';
-  onNeedAnalysis?.();render();(nodes.next.disabled?find('rvcReplayClose'):nodes.next).focus();
+  onNeedAnalysis?.();onReviewPosition?.(0);render();(nodes.next.disabled?find('rvcReplayClose'):nodes.next).focus();
  };
  nodes.prev.onclick=()=>step(-1);nodes.next.onclick=()=>step(1);
  nodes.highlights.onclick=()=>{if(!state)return;state.highlights=!state.highlights;render();};
@@ -144,5 +140,5 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
  overlay.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();return;}if(e.key==='Tab'){const items=focusables(),first=items[0],last=items[items.length-1];if(!first){e.preventDefault();return;}if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
  document.addEventListener('focusin',e=>{if(!overlay.hidden&&!overlay.contains(e.target))find('rvcReplayClose').focus();});
- return {open,close,reset,isOpen:()=>!overlay.hidden,refresh:render};
+ return {open,close,reset,isOpen:()=>!overlay.hidden,position:()=>state?.started?state.position:null,refresh:render};
 }
