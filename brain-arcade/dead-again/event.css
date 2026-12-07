@@ -21,3 +21,6 @@
 
 /* Secret roly-poly shuffle: hide identity before moving */
 .roly-shuffling{position:relative;overflow:hidden;border-radius:12px}.roly-shuffling .roly-art-piece{animation:roly-shake .22s ease-in-out infinite alternate;filter:blur(1.5px)}.roly-shuffling .roly-art-piece:nth-child(even){animation-direction:alternate-reverse}.roly-curtain{margin:10px auto;padding:12px;text-align:center;color:#f3d79e;background:#3b304e;border:1px solid #ad8bd0;border-radius:10px;font-weight:bold;letter-spacing:.12em}@keyframes roly-shake{from{transform:translateX(-8px) rotate(-8deg)}to{transform:translateX(8px) rotate(8deg)}}@media(prefers-reduced-motion:reduce){.roly-shuffling .roly-art-piece{animation:none}}
+
+/* Keep revealed rabbit visibly flipped until that board is shuffled. */
+.roly-art-piece.roly-flipped{background:#544267;border-color:#dab879;outline:2px solid #c4a36b;outline-offset:-2px}.roly-art-row[data-roly-side=own]{margin-bottom:10px}.roly-art-row .brain-art{max-height:100px}

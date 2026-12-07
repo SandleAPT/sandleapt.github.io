@@ -31,3 +31,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.5.9
 - Roly-poly: both rabbit positions hidden; successful guess reveals briefly then automatically conceals and uniformly reshuffles that side, same attacker tries again. Miss passes the turn; five completed back-and-forth turns restore the original arrangement for final guess. No manual defense or position text. Five final discoveries still win.
+
+## v0.6.0
+- Roly-poly correction: show both boards. On hit, selected target rabbit stays revealed and only attacker's board is concealed/shuffled. On miss, both boards are concealed/shuffled before the turn changes. AI uses mirrored rules. A revealed rabbit cannot be selected again; same attacker continues after hit. Original arrangement after five exchanges remains.
