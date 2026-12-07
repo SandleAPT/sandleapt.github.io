@@ -22,6 +22,8 @@ function run(src,{baseline=false}={}){
  test('already losing queen offer no longer brilliant',()=>assert.equal(lost().report.category,'best'));
  test('defended knight with no tactical payoff is not brilliant',()=>assert.equal(grade(defended,'c2d4',sc('c2d4',0,['c2d4','e5d4','c3d4']),sc('e5d4',0,['e5d4','c3d4'])).report.category,'best'));
  test('smothered mate queen sacrifice remains brilliant',()=>{const r=valid().report;assert.equal(r.symbol,'!!');assert.equal(r.sacrifice.kind,'mate');assert.equal(r.sacrifice.accepted,'Rxg8');assert.equal(r.sacrifice.loss,9);});
+ test('legal rook sacrifice followed by knight fork and queen gain',()=>{const fen='5r1k/6R1/3q3N/8/8/8/8/K7 w - - 0 1',pv=['g7g8','f8g8','h6f7','h8h7','f7d6','g8g7'];const r=grade(fen,pv[0],sc(pv[0],10,pv),sc(pv[1],10,pv.slice(1)));assert.equal(r.report.category,'brilliant');assert.equal(r.report.sacrifice.kind,'material');assert.equal(r.report.sacrifice.payoff,'Nxd6');assert.match(r.explain(),/Nxd6/);});
+ test('black queen sacrifice is evaluated from black perspective',()=>{const fen='k7/8/8/8/8/4q2n/6PP/5R1K b - - 0 1',pv=['e3g1','f1g1','h3f2'];const r=grade(fen,pv[0],sc(pv[0],-9980,pv,{mate:-2}),sc(pv[1],-9990,pv.slice(1),{mate:-1})).report;assert.equal(r.category,'brilliant');assert.equal(r.sacrifice.kind,'mate');});
  test('coach explains real sacrifice and payoff',()=>{const t=valid().explain();assert.match(t,/Rxg8/);assert.match(t,/Nf7#/);assert.match(t,/9점/);assert.match(t,/체크메이트/);});
  test('missing PV fails closed',()=>assert.equal(valid({...b,pv:undefined},a).report.category,'great'));
  test('disagreeing first PV response fails closed',()=>assert.equal(valid({...b,pv:['e6g8','h8g8','h6f7']},a).report.category,'great'));
