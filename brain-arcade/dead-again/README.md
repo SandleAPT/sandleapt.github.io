@@ -19,3 +19,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.5.5
 - Temporary free replay (flag `freeReplay`): elimination and escape both offer a new run immediately, zero pieces; original 24h rule retained in code and restored by setting false. December schedule unchanged. Prison defeat opens a concealed red/blue choice; each door selects a different eligible exile game, fixed until selected, excludes previous prison game. Prison and door UI conceal exile until selection.
+
+## v0.5.6
+- Red door: +1 piece, if 5 escape immediately, otherwise elimination. Blue: random eligible exile match excluding previous prison. Human-only formula duel: AI removed; without confirmed live opponent not drawn. Separate presence and invitation service required for cross-device play.

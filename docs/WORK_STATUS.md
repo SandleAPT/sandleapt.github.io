@@ -2474,3 +2474,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261207-06 — 임시 무제한 재참가 및 비밀 문
 
 - GPT, review (수정 코어/모의 UI 6008건 검사, 실기기 미검증), 2026-12-07 KST. v0.5.5. freeReplay 임시 ON: 탈락/탈출 후 즉시 0피스 새 도전, 12월 일정 유지. 감옥 패배→빨강/파랑 비밀 문→직전 게임 제외한 서로 다른 유배 게임, 문 매핑 저장/새로고침 유지, 선택 전 유배지 UI 비공개. 기존 승리 복귀 및 피스/일반 게임 유지. 재현 node brain-arcade/dead-again/doors.test.cjs. 다음: Pages/실기기 검증, 정식 제한 복구는 freeReplay=false.
+
+### BRAIN-20261207-07 — 문 확정 및 AI 수식 제거
+
+- GPT, review, 2026-12-07 KST. v0.5.6. 빨강 +1 피스(5개 승리, 미만 탈락), 파랑 유배지, 이전 게임 제외. 수식 AI 제거, 온라인 미확인 시 추첨 제외. 실제 코어 4500건 및 문법 검사 통과. 상대 초대 서버 별도 필요. 기존 테스트 모드 및 기록 유지.
