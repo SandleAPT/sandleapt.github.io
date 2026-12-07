@@ -27,7 +27,7 @@ export function finalizeReviewInfo(info,best){
 export function replayReviewLine(Chess,fen,score,max=8){
  const game=new Chess(fen),moves=[];
  const root=score?.best;
- const codes=score?.pv?.[0]===root?score.pv:[root];
+ const codes=root&&score?.pv?.[0]===root?score.pv:root?[root]:[];
  for(const code of codes.slice(0,max)){
   if(game.isGameOver())break;
   const m=legalMove(game,code);if(!m)break;
