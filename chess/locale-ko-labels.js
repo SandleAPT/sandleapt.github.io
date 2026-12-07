@@ -993,5 +993,9 @@ export const KO_LABEL_ROWS=[
   "Pista 100",
   "曲 100",
   "Titel 100"
- ]
+ ],
+["놓친 수","Missed opportunity","Oportunidad perdida","見逃した手","Verpasste Chance"],
+["지는 길로 가는 교환","Losing exchange","Cambio desfavorable","負けにつながる交換","Verlustbringender Tausch"],
+["필요 없는 수","Unnecessary move","Jugada innecesaria","不要な手","Unnötiger Zug"],
+["불확실 / 필요 없는 수","Inaccuracy / Unnecessary move","Imprecisión / jugada innecesaria","不正確 / 不要な手","Ungenauigkeit / unnötiger Zug"]
 ];
