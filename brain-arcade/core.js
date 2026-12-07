@@ -11,6 +11,29 @@ const createCore = function createCore(){
  function options(a,count=4){let val=String(a),parts=val.split('/'),x=Number(parts[0]),d=parts.length===2?Number(parts[1]):1,set=new Set([val]);for(let j=1;set.size<count;j++){let n=x+(j%2?1:-1)*Math.ceil(j/2)*Math.max(1,Math.floor(Math.abs(x)*(count>4?.035:.07)));set.add(d!==1?frac(n,d):String(Number(n.toPrecision(12))))}return shuffle([...set])}
  function memoryDifficulty(level){const l=Math.max(1,Math.min(100,Math.floor(Number(level)||1))),stage=Math.floor((l-1)/4),step=(l-1)%4;return {digits:Math.min(24,3+stage),ms:4200+400*stage-125*step}}
  function difficulty(level){let l=Math.max(1,Math.min(100,Math.floor(Number(level)||1)));return {colors:Math.min(10,5+Math.floor((l-1)/2)),longChance:Math.min(.95,.30+(l-1)*.085),slideSize:Math.min(8,3+Math.floor((l-1)/3)),slideSteps:Math.min(180,20+l*7)}}
+ function cubeSudokuGroups(){
+ const id=(x,y,z)=>x+4*y+16*z,groups=[];
+ for(let axis=0;axis<3;axis++){const [a,b]=[0,1,2].filter(k=>k!==axis);
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){let line=[];for(let k=0;k<4;k++){let p=[0,0,0];p[axis]=k;p[a]=i;p[b]=j;line.push(id(...p))}groups.push(line)}
+ for(let plane=0;plane<4;plane++)for(let i=0;i<4;i+=2)for(let j=0;j<4;j+=2){let block=[];for(let u=0;u<2;u++)for(let v=0;v<2;v++){let p=[0,0,0];p[axis]=plane;p[a]=i+u;p[b]=j+v;block.push(id(...p))}groups.push(block)}
+ }return groups
+}
+ function cubeSudokuCount(values,limit=2){
+ if(!Array.isArray(values)||values.length!==64||values.some(v=>!Number.isInteger(v)||v<0||v>4))return 0;
+ let b=values.slice(),groups=cubeSudokuGroups(),memberships=Array.from({length:64},()=>[]),used=groups.map(()=>0),count=0;
+ groups.forEach((g,i)=>g.forEach(p=>memberships[p].push(i)));
+ for(let p=0;p<64;p++)if(b[p]){let bit=1<<(b[p]-1);if(memberships[p].some(g=>used[g]&bit))return 0;for(let g of memberships[p])used[g]|=bit}
+ function dfs(){if(count>=limit)return;let best=-1,mask=0,min=5;for(let p=0;p<64;p++)if(!b[p]){let m=15;for(let g of memberships[p])m&=~used[g];if(!m)return;let n=0;for(let k=0;k<4;k++)if(m&(1<<k))n++;if(n<min){min=n;best=p;mask=m;if(n===1)break}}
+ if(best<0){count++;return}for(let k=0;k<4;k++){let bit=1<<k;if(!(mask&bit))continue;b[best]=k+1;for(let g of memberships[best])used[g]|=bit;dfs();for(let g of memberships[best])used[g]&=~bit;b[best]=0;if(count>=limit)return}}
+ dfs();return count
+}
+ function cubeSudoku(clues=28){
+ const vals=shuffle([1,2,3,4]),axes=shuffle([[0,1,2,3],[0,2,1,3],[0,3,1,2]]).map(a=>{let out=a.slice();if(ri(2))[out[0],out[1]]=[out[1],out[0]];if(ri(2))[out[2],out[3]]=[out[3],out[2]];if(ri(2))out=out.slice(2).concat(out.slice(0,2));return out});
+ const sol=Array.from({length:64},(_,i)=>vals[axes[0][i%4]^axes[1][Math.floor(i/4)%4]^axes[2][Math.floor(i/16)]]),b=sol.slice();let count=64;
+ for(let i of shuffle(Array.from({length:64},(_,i)=>i))){if(count<=clues)break;let v=b[i];b[i]=0;if(cubeSudokuCount(b)===1)count--;else b[i]=v}
+ return {b,sol,n:4}
+}
+ function cubeSudokuConflicts(b){const wrong=new Set;for(const g of cubeSudokuGroups()){let seen=new Map;for(let i of g){let v=b[i];if(!v)continue;if(seen.has(v)){wrong.add(i);wrong.add(seen.get(v))}else seen.set(v,i)}}return [...wrong]}
  function sudokuDifficulty(mode){return [{n:4,clues:7},{n:9,clues:35},{n:9,clues:25},{n:4,clues:8}][mode]||{n:4,clues:7}}
  function mergeSpawnCount(moves,challenge){return challenge&&moves>0&&moves%12===0?2:1}
  function secretBox(level){
@@ -62,6 +85,6 @@ const createCore = function createCore(){
 }
  function colorTime(level){const l=Math.max(1,Math.min(100,Math.floor(Number(level)||1)));return Math.max(1500,6000-(l-1)*200)}
  function colorRemaining(deadline,now){return Math.max(0,deadline-now)}
- return {ri,rand,shuffle,sudoku,sudokuCount,slide,merge,pattern,math,options,frac,memoryDifficulty,difficulty,sudokuDifficulty,mergeSpawnCount,secretBox,secretAnswer,secretShuffle,colorTime,colorRemaining};
+ return {ri,rand,shuffle,sudoku,sudokuCount,cubeSudoku,cubeSudokuCount,cubeSudokuGroups,cubeSudokuConflicts,slide,merge,pattern,math,options,frac,memoryDifficulty,difficulty,sudokuDifficulty,mergeSpawnCount,secretBox,secretAnswer,secretShuffle,colorTime,colorRemaining};
 };
 if(typeof module!=='undefined')module.exports=createCore();else window.BrainCore=createCore();
