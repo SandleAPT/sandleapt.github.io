@@ -22,3 +22,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.5.6
 - Red door: +1 piece, if 5 escape immediately, otherwise elimination. Blue: random eligible exile match excluding previous prison. Human-only formula duel: AI removed; without confirmed live opponent not drawn. Separate presence and invitation service required for cross-device play.
+
+## v0.5.7
+- Magic cube replaces formula in prison/exile pools. Six faces with 16 two-digit numbers each; all numbers on each face share a rotation. Choose the unique bottom that makes four side faces upright. Top/bottom orientation irrelevant. One attempt; success seal animation, failure normal event flow. Legacy formula saved IDs migrate to magic. Existing pieces unchanged.
