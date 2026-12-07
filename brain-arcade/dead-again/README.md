@@ -10,3 +10,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.5.2
 - Rectangle counting: structured 3×3 board rendered as SVG, same values used by answer generator. Existing rules unchanged.
+
+## v0.5.3
+- Number net: full 3×3×3, 4×4×4, 5×5×5 cubes; 54/96/150 visible surface cells. Each cell 1..6, repeated values allowed, directly opposed cells sum to 7. Exact 3D positions rotate with face orientation; 5 rounds, rare ambiguous or inconsistent clues, prior piece reward unchanged. Test `node brain-arcade/dead-again/cube-net.test.cjs`.

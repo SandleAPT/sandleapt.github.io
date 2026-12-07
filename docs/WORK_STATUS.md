@@ -2462,3 +2462,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261207-03 — 네모 세기 숫자판 시각화
 
 - GPT, review (수정 코드 직접 검사 1520건 및 모의 DOM 정답 보상 확인, 실기기 미검증), 2026-12-07 KST. v0.5.2. 네모 세기 기존 3×3 숫자판을 SVG 격자로 표시, 목표 합 강조, 기존 직사각형 계산과 같은 데이터 사용. 다른 게임/피스/저장 유지. 재현 node brain-arcade/dead-again/rectangle.test.cjs. 다음 Pages 확인.
+
+### BRAIN-20261207-04 — 숫자 전개도 대형 정육면체
+
+- GPT, review (실제 코어/모의 UI 10503건 검사, 브라우저 미검증), 2026-12-07 KST. v0.5.3. 3×3×3→4×4×4→5×5×5, 6면 각각 숫자 격자, 1~6 반복/정반대 칸 합7, 실제 3D 좌표 회전, 초기/회전 단서, 4% 불확실 문제, 5라운드와 피스 보상 유지. 재현 node brain-arcade/dead-again/cube-net.test.cjs; node brain-arcade/dead-again/event.test.cjs. 다음: Pages/실기기 검증.
