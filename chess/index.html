@@ -319,7 +319,8 @@ import { initBattle } from './battle.js?v=eval-bar-20261207';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
-import { initRvcSheet } from './rvc-review.js?v=ko-labels-20261206';
+import { initRvcSheet } from './rvc-review.js?v=coach-20261207-1';
+import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=20261207-1';
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
@@ -781,17 +782,18 @@ function applyAnalysisLevel(){
  if(!battle?.isActive())startEngine();
  draw();
 }
-function schedule(){
+function schedule(reviewPosition=rvcSheetController?.position()) {
  // Do not analyze the entire match at premium/admin depth on mobile.
  pending=[];
  const focused=depth>=14;
- const indices=focused?[cursor,cursor-1,cursor+1].filter(i=>i>=0&&i<=moves.length):Array.from({length:moves.length+1},(_,i)=>i);
+ const focus=Number.isInteger(reviewPosition)?reviewPosition:cursor;
+ const indices=focused?[focus,focus-1,focus+1].filter(i=>i>=0&&i<=moves.length):Array.from({length:moves.length+1},(_,i)=>i);
  for(const i of [...new Set(indices)]){
   const fen=fenAt(i),cached=cache.get(fen+'#'+depth);
   if(cached)scores[i]=cached;
   else pending.push({fen,i});
  }
- pending.sort((a,b)=>Math.abs(a.i-cursor)-Math.abs(b.i-cursor));
+ pending.sort((a,b)=>Math.abs(a.i-focus)-Math.abs(b.i-focus));
  if(ready&&!busy)pump();
 }
 function pump(){
@@ -818,17 +820,13 @@ function startEngine(){
        if(line.startsWith('jiho-engine-error')){$('status').textContent='Stockfish 분석 다운로드 실패';ready=false;continue;}
        if(line.includes('readyok')){ready=true;$('status').textContent='● Stockfish 19 연결됨';schedule();}
        if(line.startsWith('info ')&&busy){
-         const d=line.match(/\bdepth (\d+)/),cp=line.match(/\bscore cp (-?\d+)/),mate=line.match(/\bscore mate (-?\d+)/),pv=line.match(/\bpv ([a-h][1-8][a-h][1-8][qrbn]?)/);
-         if(d&&(cp||mate)){
-           const sign=busy.fen.split(' ')[1]==='w'?1:-1,mateNum=mate?Number(mate[1])*sign:undefined;
-           const centipawns=mateNum===undefined?Number(cp[1])*sign:mateNum>0?10000-Math.abs(mateNum)*10:-10000+Math.abs(mateNum)*10;
-           busy.last={cp:centipawns,depth:Number(d[1]),best:pv?.[1]||'',mate:mateNum};
-         }
+         const parsed=parseReviewInfo(line,busy.fen);
+         if(parsed&&(!busy.last||parsed.depth>=busy.last.depth))busy.last=parsed;
        }
        if(line.startsWith('bestmove ')&&busy){
          const finished=busy;busy=null;
          if(finished.last){
-           finished.last.best=finished.last.best||line.split(' ')[1];
+           finished.last=finalizeReviewInfo(finished.last,line.split(/\s+/)[1]);
            cache.set(finished.fen+'#'+depth,finished.last);
            for(let i=0;i<=moves.length;i++)if(fenAt(i)===finished.fen)scores[i]=finished.last;
          }
@@ -965,6 +963,8 @@ function setupRvcSheet(){
   Chess,
   getSnapshot:()=>({flipped:lastReviewMeta?.flipped??flipped,moves:moves.map(m=>({...m})),fens:Array.from({length:moves.length+1},(_,i)=>fenAt(i))}),
   getReport:i=>reviewReport(i),
+  getScore:i=>scores[i]||null,
+  onReviewPosition:i=>{schedule(i);},
   getBest:i=>({san:bestMoveSan(new Chess(fenAt(i)),scores[i]?.best),pending:!scores[i]}),
   // Event matches have a special review pass: no Diamond requirement for
   // earning the limited-time ingredient bonus. Regular RVC still has its quota.
