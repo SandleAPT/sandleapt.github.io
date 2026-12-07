@@ -35,6 +35,60 @@ function goodSacrificeCandidate(beforeBoard,afterBoard,m,loss,best){
   const materialAfter=afterBoard.board().flat().filter(Boolean).reduce((n,p)=>n+(p.color===m.color?values[p.type]:-values[p.type]),0);
   return materialAfter>=materialBefore-1.1;
 }
+// Extra RVC labels use conservative, game-specific heuristics, not official engine grades.
+const uciOf=m=>m.from+m.to+(m.promotion||'');
+const sideScore=(s,color)=>color==='w'?s.cp:-s.cp;
+const ownMate=(s,color)=>Number.isFinite(s.mate)&&(color==='w'?s.mate>0:s.mate<0);
+function materialBalance(g,color){
+ return g.board().flat().filter(Boolean).reduce((n,p)=>n+(p.color===color?values[p.type]:-values[p.type]),0);
+}
+function legalLine(g,score){
+ const moves=[],root=score?.best;
+ const pv=root&&score?.pv?.[0]===root?score.pv:root?[root]:[];
+ for(const code of pv.slice(0,8)){
+  if(g.isGameOver())break;
+  const m=g.moves({verbose:true}).find(x=>uciOf(x)===code);
+  if(!m)break;
+  g.move({from:m.from,to:m.to,promotion:m.promotion});moves.push(m);
+ }
+ return {moves,game:g};
+}
+function specialGrade(i,m,before,after,loss,exact,makeBoard){
+ if(exact||loss<60||Math.min(before.depth,after.depth)<8||!before.best)return null;
+ try{
+  const prev=makeBoard(i),actual=prev.moves({verbose:true}).find(x=>uciOf(x)===m.uci);
+  const recommended=prev.moves({verbose:true}).find(x=>uciOf(x)===before.best);
+  if(!actual||!recommended)return null;
+  const color=actual.color,base=materialBalance(prev,color);
+  const alternative=legalLine(makeBoard(i),before);
+  const reply=legalLine(makeBoard(i+1),after);
+  const next=makeBoard(i+1);
+  // A capture followed by the engine's legal recapture on the same square,
+  // with a substantial evaluation drop into a losing position.
+  const recapture=reply.moves[0];
+  if(actual.captured&&recapture?.captured&&recapture.to===actual.to&&
+     loss>=120&&sideScore(before,color)>=-100&&sideScore(after,color)<=-150){
+   return {symbol:'??',title:'지는 길로 가는 교환',category:'losing-exchange',description:'이 교환 뒤 상대의 추천 되잡기가 가능하고, 엔진 평가가 불리한 형세로 바뀌었어.'};
+  }
+  // Losing a previously reported forced mate is a missed opportunity.
+  if(ownMate(before,color)&&!ownMate(after,color)){
+   return {symbol:'X',title:'놓친 수',category:'missed',description:'이전 위치의 엔진 추천 메이트 기회를 놓쳤어.'};
+  }
+  // Require legal continuations on both branches and a concrete net material
+  // gain in the recommended branch. Do not relabel simply hanging a piece.
+  const better=materialBalance(alternative.game,color)-base,played=materialBalance(reply.game,color)-base;
+  if(loss>=120&&alternative.moves.length>=3&&reply.moves.length>=1&&better>=2.5&&played>=-1.1&&better-played>=2.5&&
+     alternative.moves.some(x=>x.color===color&&x.captured&&values[x.captured]>=3)){
+   return {symbol:'X',title:'놓친 수',category:'missed',description:'추천 수순에는 중요한 기물을 얻는 기회가 있었지만 실제 수순에서는 놓쳤어.'};
+  }
+  // Quiet non-forcing move that gives up a small amount of evaluation.
+  // This does not claim every quiet move is unnecessary.
+  if(loss<120&&!actual.captured&&!actual.promotion&&!actual.flags.includes('k')&&!actual.flags.includes('q')&&!next.isCheck()){
+   return {symbol:'?!',title:'필요 없는 수',category:'unnecessary',description:'체크·기물 획득·승격 없이 다른 추천 수보다 형세를 조금 잃었어. 지금은 더 효과적인 수가 있었어.'};
+  }
+ }catch{/* Unavailable or invalid evidence: keep the original grade. */}
+ return null;
+}
 export function moveReport(i,moves,scores,makeBoard){
   const m=moves[i],before=scores[i],after=scores[i+1];
   // Checkmate is a rules-based fact, independent of Stockfish availability.
@@ -54,10 +108,14 @@ export function moveReport(i,moves,scores,makeBoard){
   let symbol='👍',title='좋은 수',category='good';
   const exact=sameMove(before.best,m.uci);
   if(exposesForcedMate(before,after,m.color)){symbol='???';title='체스를 포기한 수';category='collapse';}
-  else if(loss>=250){symbol='??';title='블런더';category='blunder';}
-  else if(loss>=120){symbol='?';title='실수';category='mistake';}
-  else if(loss>=60){symbol='?!';title='불확실';category='inaccuracy';}
-  else if(exact&&loss<=15&&Math.min(before.depth,after.depth)>=8){
+  else {
+    const special=specialGrade(i,m,before,after,loss,exact,makeBoard);
+    if(special)return {...special,loss,best:before.best||null,depth:Math.min(before.depth,after.depth),exact};
+  }
+  if(category!=='collapse'&&loss>=250){symbol='??';title='블런더';category='blunder';}
+  else if(category!=='collapse'&&loss>=120){symbol='?';title='실수';category='mistake';}
+  else if(category!=='collapse'&&loss>=60){symbol='?!';title='불확실';category='inaccuracy';}
+  else if(category!=='collapse'&&exact&&loss<=15&&Math.min(before.depth,after.depth)>=8){
     const prev=makeBoard(i),next=makeBoard(i+1);
     if(goodSacrificeCandidate(prev,next,m,loss,true)){
       // A second qualifying offer by the same side within the last two moves
