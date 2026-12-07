@@ -33,6 +33,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   const resignButton = document.getElementById('battleResign');
   let worker = null;
   let active = false;
+  let reviewPaused=false,reviewPractice=false;
   let ready = false;
   let thinking = false;
   let player = 'w';
@@ -242,7 +243,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     tryPlay();
   }
   function playPracticeMove() {
-    if(!active || !practiceFallback || thinking || isGameOver() || getTurn()===player)return;
+    if(!active || reviewPaused || !practiceFallback || thinking || isGameOver() || getTurn()===player)return;
     const fen=getFen(),id=generation;
     thinking=true;
     label('🤖 연습용 AI가 생각 중… (Stockfish 아님)');
@@ -254,7 +255,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     },400);
   }
   function tryPlay() {
-    if(!active || !ready || thinking) return;
+    if(!active || reviewPaused || !ready || thinking) return;
     if(practiceFallback){if(checkFinish())return;playPracticeMove();return;}
     if(!worker)return;
     if(checkFinish())return;
@@ -310,6 +311,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       return;
     }
     destroyWorker();
+    reviewPaused=false;reviewPractice=false;
     active = true;
     gameId = 'battle-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
     resultRecorded = false;
@@ -326,6 +328,10 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     label(activeBot?'🤖 '+activeBot.name+' 상대 준비 중…':(assessmentMode?'🎯 Coach 평가 · ':'🤖 ')+elo+' Elo 상대 준비 중…');
     refresh();
     showDialog(false);
+    launchWorker(elo);
+  }
+  // Restart only the opponent engine, not the match or its metadata.
+  function launchWorker(elo){
     const id = ++generation;
     try {
       worker = new Worker('./stockfish-19-lite-single.js?v=installed-19-lite-1');
@@ -372,8 +378,22 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       active = false;destroyWorker();refresh();onStop?.();label('엔진 실행 실패: ' + String(e));
     }
   }
+  function pauseForReview(){
+    if(!isAdmin()||!active||resultRecorded||reviewPaused||!ready||thinking||getTurn()!==player||isGameOver())return false;
+    reviewPractice=practiceFallback;reviewPaused=true;destroyWorker();
+    label('관리자 RVC 복습 중 · 대국 일시 정지');return true;
+  }
+  function resumeAfterReview(){
+    if(!reviewPaused)return false;
+    const practice=reviewPractice;reviewPaused=false;reviewPractice=false;
+    if(!active||resultRecorded||isGameOver())return false;
+    if(aliensPreviewMatch&&!isAdmin()){stop();return false;}
+    if(practice){practiceFallback=true;ready=true;tryPlay();}
+    else launchWorker(rating());
+    return true;
+  }
   function resign(){
-    if(!active||resultRecorded)return;
+    if(!active||resultRecorded||reviewPaused)return;
     if(!window.confirm('정말 기권할까? 기권하면 패배로 기록되고 Elo가 조금 내려갈 수 있어.'))return;
     // A never-started match cannot be used to farm completed-game achievements.
     const played=Number(getPlyCount?.()||0)>0;
@@ -402,6 +422,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   }
   function stop() {
     const wasActive = active;
+    reviewPaused=false;reviewPractice=false;
     active = false;
     destroyWorker();
     refresh();
@@ -428,7 +449,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     updateAssessmentBadge();
   }
   function afterMove() {if(active){if(!checkFinish()){updateCoachCheckpoint();tryPlay();}}}
-  function isLocked() {return active && (thinking || !ready || getTurn() !== player);}
+  function isLocked() {return active && (reviewPaused || thinking || !ready || getTurn() !== player);}
   function isActive() {return active;}
   openButton.onclick = () => showDialog(true);
   if(coachBtn)coachBtn.onclick=()=>chooseMode(true);
@@ -472,5 +493,5 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   ratingSet(1200);
   chooseMode(false);
   refresh();
-  return {start,stop,resign,afterMove,isLocked,isActive,showDialog};
+  return {start,stop,resign,afterMove,isLocked,isActive,showDialog,pauseForReview,resumeAfterReview,isReviewPaused:()=>reviewPaused};
 }
