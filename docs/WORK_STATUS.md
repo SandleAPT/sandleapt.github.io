@@ -2494,3 +2494,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261207-11 — 오뚝이 섞기 대상 정정
 
 - GPT, review (모의 UI 20건 및 문법 검사 통과, 실기기 미검증), 2026-12-07 17:12 KST. v0.6.0. 명중한 상대 토끼 공개 유지/공격자 판만 은폐 섞기, 오답은 양측 판 은폐 섞기 후 차례 전환. AI 대칭 적용, 양쪽 판 표시, 공개 말 재선택 차단, 최초 배치/5왕복/5발견 유지. 재현 node brain-arcade/dead-again/roly-shuffle.test.cjs. 다른 게임과 저장 유지.
+
+### BRAIN-20261207-12 — 오뚝이 방어 선택 정정
+
+- GPT, review (모의 UI 33건 및 문법 검사, 실기기 미검증), 2026-12-07 KST. v0.6.1. AI 명중 시 위치 비공개/내 말 5개 직접 선택 대기, 방어 정답은 내 판만 섞기/오답은 양쪽 섞기, 이후 다음 왕복. 기존 공격 규칙/5왕복/최초 배치/5발견 및 저장 유지. 재현 node brain-arcade/dead-again/roly-shuffle.test.cjs.

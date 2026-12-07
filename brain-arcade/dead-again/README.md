@@ -34,3 +34,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.6.0
 - Roly-poly correction: show both boards. On hit, selected target rabbit stays revealed and only attacker's board is concealed/shuffled. On miss, both boards are concealed/shuffled before the turn changes. AI uses mirrored rules. A revealed rabbit cannot be selected again; same attacker continues after hit. Original arrangement after five exchanges remains.
+
+## v0.6.1
+- On AI hit, hide the chosen index and wait for the human to choose one of their own five pieces. Correct defense shuffles only the human board; incorrect defense shuffles both. After the defense and shuffle the next exchange begins. No automatic AI retry or revealed own position before the choice.
