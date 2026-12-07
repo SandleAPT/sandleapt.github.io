@@ -2450,3 +2450,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261206-10 — 컬러 트릭 제한시간
 
 - GPT, done (수정 코어 504건 직접 검사 및 JS 문법 통과, 브라우저/Pages 별도), 2026-12-06 18:36:00 KST. v0.4.1. 문제별 6초→레벨당 0.2초 감소→최소 1.5초, 카운트다운/진행바, 시간초과 정답 공개 및 레벨 유지, 늦은 클릭 차단, 홈/재시작 타이머 정리. 기존 저장 및 다른 게임 유지. 재현 node brain-arcade/color-timer.test.cjs; node --check brain-arcade/game.js. 다음: Pages/실기기 조작 확인.
+
+### BRAIN-20261207-01 — DEAD AGAIN 12월 이벤트
+
+- GPT, review (초기 구현 및 핵심 함수 검사 1275건, UI 문법 검사; 실기기/Pages 미검증), 2026-12-07 KST. v0.5.0. 10종 방송 소재 각색 퀴즈, 5개 창작 게임 1인용 초기 버전, 피스 5개, 감옥/유배지/24시간 제한 로컬 저장. 택배 유배지 전용, 감옥 4개, 유배지 3개 중 직전 게임 제외. 복잡 수식 범위 제한, 택배/오뚝이 AI 모델, 초거대 미로 201~399. 다음: 실제 UI 및 Pages 확인, 사용자 피드백으로 세부 규칙 확장. 재현 node brain-arcade/dead-again/event.test.cjs. 기존 게임 코드/저장 유지.
