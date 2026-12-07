@@ -5,7 +5,7 @@ const createEvent=function createEvent(){
  const mainNames=['네모 세기','무거운 13','돼지 저금통','경매 빙고','히든 워드','수식의 탑','HIT, STAY','그라데이션','포인트 오목','수식 신호등'];
  const DAY=86400000,starts=Date.parse('2026-12-01T00:00:00+09:00'),ends=Date.parse('2027-01-01T00:00:00+09:00');
  function initial(){return {phase:'main',pieces:0,game:null,last:null,until:0,round:0,wins:0}}
- function normalize(s,now){if(!s||!['main','prison','exile','escaped','cooldown'].includes(s.phase)||!Number.isInteger(s.pieces)||s.pieces<0||s.pieces>5)return initial();if(s.phase==='cooldown'&&now>=s.until)return initial();return s}
+ function normalize(s,now){if(!s||!['main','prison','exile','escaped','cooldown'].includes(s.phase)||!Number.isInteger(s.pieces)||s.pieces<0||s.pieces>5)return initial();if(s.phase==='cooldown'&&(!Number.isFinite(s.until)||now>=s.until))return initial();const allowed=s.phase==='main'?Array.from({length:10},(_,i)=>i):s.phase==='prison'?prison:s.phase==='exile'?exile.filter(x=>x!==s.last):[];if(s.game!==null&&!allowed.includes(s.game))s={...s,game:null};return s}
  function choose(s){if(s.phase==='main')return rand(0,9);if(s.phase==='prison')return pick(prison);if(s.phase==='exile')return pick(exile.filter(x=>x!==s.last));return null}
  function outcome(s,win,now){if(!['main','prison','exile'].includes(s.phase)||s.game===null)return s;let n={...s,game:null,round:0};if(win){if(s.phase==='main'||s.game==='net')n.pieces=Math.min(5,n.pieces+1);n.wins++;n.phase=n.pieces===5?'escaped':'main';n.last=null}else if(s.phase==='main'){n.phase='prison'}else if(s.phase==='prison'){n.phase='exile';n.last=s.game}else{n.phase='cooldown';n.until=now+DAY}return n}
  function quiz(type){let q,a,opts,detail='',x=rand(2,9),y=rand(2,9),z=rand(2,8);

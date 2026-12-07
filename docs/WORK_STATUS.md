@@ -2454,3 +2454,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261207-01 — DEAD AGAIN 12월 이벤트
 
 - GPT, review (초기 구현 및 핵심 함수 검사 1275건, UI 문법 검사; 실기기/Pages 미검증), 2026-12-07 KST. v0.5.0. 10종 방송 소재 각색 퀴즈, 5개 창작 게임 1인용 초기 버전, 피스 5개, 감옥/유배지/24시간 제한 로컬 저장. 택배 유배지 전용, 감옥 4개, 유배지 3개 중 직전 게임 제외. 복잡 수식 범위 제한, 택배/오뚝이 AI 모델, 초거대 미로 201~399. 다음: 실제 UI 및 Pages 확인, 사용자 피드백으로 세부 규칙 확장. 재현 node brain-arcade/dead-again/event.test.cjs. 기존 게임 코드/저장 유지.
+
+### BRAIN-20261207-02 — DEAD AGAIN 안정화
+
+- GPT, review, 2026-12-07 KST. v0.5.1. 새로고침 동일 게임 유형 유지, 미로 포인터 캡처 유지 및 캔버스 재설정 최소화, 전개도 기준 앞면/원래 정답 참조, 이벤트 종료 후 결과 차단. 실제 수정 코어 408건 검사(399² 미로 및 모의 DOM 메인 퀴즈 흐름 포함), 문법 통과. 실기기 및 Pages 별도. 초기 커밋 9e42a7ea5816f667da47a13bbcb87068351ebb7e.
