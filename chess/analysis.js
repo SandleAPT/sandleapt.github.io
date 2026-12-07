@@ -54,7 +54,7 @@ function legalLine(g,score){
  return {moves,game:g};
 }
 function specialGrade(i,m,before,after,loss,exact,makeBoard){
- if(exact||loss<60||Math.min(before.depth,after.depth)<8||!before.best)return null;
+ if(exact||loss<60||!before.best)return null;
  try{
   const prev=makeBoard(i),actual=prev.moves({verbose:true}).find(x=>uciOf(x)===m.uci);
   const recommended=prev.moves({verbose:true}).find(x=>uciOf(x)===before.best);
