@@ -2486,3 +2486,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261207-09 — 양쪽 게임 시각화 및 오뚝이 토끼 변신
 
 - GPT, review (실제 코어/모의 DOM 2715건 검사, 실기기 미검증), 2026-12-07 KST. v0.5.8. 공통 visuals.js SVG, 일반 홈 8종 아이콘/기억 카드/수열 카드, 이벤트 9종 추가 문제 그림과 택배 이미지, 오뚝이 정답 토끼/오답 오뚝이 및 계속 버튼으로 확인 후 다음 단계, 기존 5왕복/5발견/점수 유지. 재현 node brain-arcade/visuals.test.cjs. 다음 Pages/실기기 검증.
+
+### BRAIN-20261207-10 — 오뚝이 비밀 섞기
+
+- GPT, review (실제 UI 모의 검사 19건 및 문법 통과, 실기기 미검증), 2026-12-07 KST. v0.5.9. 양측 위치 텍스트 삭제, 명중 후 750ms 공개→650ms 은폐 섞기→같은 공격자 재도전, 실패 시 차례 전환, 5왕복/최초 배치/5발견 유지. 다른 게임/저장 유지. 재현 node brain-arcade/dead-again/roly-shuffle.test.cjs. 다음 Pages/실기기 확인.

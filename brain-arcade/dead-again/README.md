@@ -28,3 +28,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.5.8
 - Visual pass: shared SVG art, nine main-match problem diagrams using generated values, parcel illustration, roly-poly rabbit reveal and explicit continue for both sides and final guess; other rules unchanged.
+
+## v0.5.9
+- Roly-poly: both rabbit positions hidden; successful guess reveals briefly then automatically conceals and uniformly reshuffles that side, same attacker tries again. Miss passes the turn; five completed back-and-forth turns restore the original arrangement for final guess. No manual defense or position text. Five final discoveries still win.
