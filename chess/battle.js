@@ -369,7 +369,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       };
       worker.postMessage('uci');
     } catch(e) {
-      active = false;destroyWorker();refresh();label('엔진 실행 실패: ' + String(e));
+      active = false;destroyWorker();refresh();onStop?.();label('엔진 실행 실패: ' + String(e));
     }
   }
   function resign(){
