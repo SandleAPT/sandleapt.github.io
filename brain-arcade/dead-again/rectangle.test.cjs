@@ -1,0 +1,3 @@
+const E=require('./event-core.js');
+function verify(E){let count=0;const assert=v=>{if(!v)throw Error('check '+count);count++};for(let j=0;j<300;j++){const q=E.quiz(0),b=q.board;assert(b.size===3&&b.cells.length===9);assert(b.cells.every(v=>Number.isInteger(v)&&v>=1&&v<=5));let found=0;for(let h=1;h<=3;h++)for(let w=1;w<=3;w++)for(let r=0;r<=3-h;r++)for(let c=0;c<=3-w;c++){let sum=0;for(let i=0;i<h*w;i++)sum+=b.cells[(r+Math.floor(i/w))*3+c+i%w];if(sum===b.target)found++}assert(String(found)===q.a);assert(q.opts.includes(q.a));assert(q.q.includes(String(b.target)))}for(let t=1;t<10;t++){let q=E.quiz(t);assert(q.board===null);assert(q.opts.includes(q.a))}return count}
+console.log('PASS',verify(E));

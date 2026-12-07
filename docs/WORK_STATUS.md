@@ -2458,3 +2458,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261207-02 — DEAD AGAIN 안정화
 
 - GPT, review, 2026-12-07 KST. v0.5.1. 새로고침 동일 게임 유형 유지, 미로 포인터 캡처 유지 및 캔버스 재설정 최소화, 전개도 기준 앞면/원래 정답 참조, 이벤트 종료 후 결과 차단. 실제 수정 코어 408건 검사(399² 미로 및 모의 DOM 메인 퀴즈 흐름 포함), 문법 통과. 실기기 및 Pages 별도. 초기 커밋 9e42a7ea5816f667da47a13bbcb87068351ebb7e.
+
+### BRAIN-20261207-03 — 네모 세기 숫자판 시각화
+
+- GPT, review (수정 코드 직접 검사 1520건 및 모의 DOM 정답 보상 확인, 실기기 미검증), 2026-12-07 KST. v0.5.2. 네모 세기 기존 3×3 숫자판을 SVG 격자로 표시, 목표 합 강조, 기존 직사각형 계산과 같은 데이터 사용. 다른 게임/피스/저장 유지. 재현 node brain-arcade/dead-again/rectangle.test.cjs. 다음 Pages 확인.

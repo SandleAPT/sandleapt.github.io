@@ -7,3 +7,6 @@ State: main correct +1 piece, 5 escape; main failure -> prison (net, maze, roly,
 Number net: standard opposite sum 7, enumerate valid solutions, 4% uncertain cases, five puzzles, rotated net. Maze 201..399 cells per side, 4 disconnected entrances, canvas zoom/pan, ten rounds. Not claim world record. Roly-poly: 5 pieces each, AI, 5 exchanges and 5 correct final discoveries; missed final loses. Formula: bounded complex numeric operation builder, finite sums/integrals and integer exponent/factorial, not arbitrary CAS; AI modeled knowledge, challenge after up to 8 turns, no undefined answer. Parcel: single player versus 3 simulated opponents, 5 rounds, penalty for wrong note/false review/target, highest incl tie loses; no real online play. Existing game save independent.
 
 Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/dead-again/event.js. Actual browser/device still requires verification.
+
+## v0.5.2
+- Rectangle counting: structured 3×3 board rendered as SVG, same values used by answer generator. Existing rules unchanged.
