@@ -16,3 +16,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.5.4
 - Maze resized: prison 15–33, exile 21–39, +2 per round. High-contrast dark walls on light floor, fit with margin, larger labelled markers and zoom-to-start. Ten rounds and wrong entrance loss unchanged.
+
+## v0.5.5
+- Temporary free replay (flag `freeReplay`): elimination and escape both offer a new run immediately, zero pieces; original 24h rule retained in code and restored by setting false. December schedule unchanged. Prison defeat opens a concealed red/blue choice; each door selects a different eligible exile game, fixed until selected, excludes previous prison game. Prison and door UI conceal exile until selection.

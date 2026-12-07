@@ -2470,3 +2470,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261207-05 — 입구 찾기 가독성/난이도 완화
 
 - GPT, review (수정 코어 및 모의 캔버스 187451건 검사, 브라우저 미검증), 2026-12-07 16:07:00 KST. v0.5.4. 감옥 15~33, 유배 21~39, 10라운드 유지. 밝은 길/진한 벽, 시작점/입구 확대, 여백 포함 전체 보기, 확대/드래그 유지. 재현 node brain-arcade/dead-again/maze-balance.test.cjs. 다른 게임/피스 저장 유지. 다음 Pages 및 실기기 확인.
+
+### BRAIN-20261207-06 — 임시 무제한 재참가 및 비밀 문
+
+- GPT, review (수정 코어/모의 UI 6008건 검사, 실기기 미검증), 2026-12-07 KST. v0.5.5. freeReplay 임시 ON: 탈락/탈출 후 즉시 0피스 새 도전, 12월 일정 유지. 감옥 패배→빨강/파랑 비밀 문→직전 게임 제외한 서로 다른 유배 게임, 문 매핑 저장/새로고침 유지, 선택 전 유배지 UI 비공개. 기존 승리 복귀 및 피스/일반 게임 유지. 재현 node brain-arcade/dead-again/doors.test.cjs. 다음: Pages/실기기 검증, 정식 제한 복구는 freeReplay=false.

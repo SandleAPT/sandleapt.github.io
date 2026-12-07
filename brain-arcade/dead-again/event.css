@@ -10,3 +10,6 @@
 
 /* Maze readability v0.5.4 */
 .maze-wrap canvas{height:clamp(280px,68vh,640px);background:#f9f5eb;border:2px solid #b99c6d;cursor:grab}.maze-wrap canvas:active{cursor:grabbing}
+
+/* Hidden route: red and blue doors */
+.secret-doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,5vw,30px);max-width:470px;margin:25px auto}.secret-doors .door{position:relative;min-height:190px;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 10px 14px;border:5px solid #3e3531;border-radius:9px;box-shadow:inset 0 0 0 2px #ffffff24,0 8px 20px #0008;color:#fff}.secret-doors .red-door{background:linear-gradient(135deg,#a43e45,#5d1a25)}.secret-doors .blue-door{background:linear-gradient(135deg,#3872a5,#17385d)}.door-mark{font-size:clamp(38px,12vw,65px);font-weight:800;color:#fff9;line-height:1}.door-knob{position:absolute;right:12%;top:53%;width:13px;height:13px;border-radius:50%;background:#e5bd6d;border:2px solid #8d713d}.secret-doors .door:active{transform:scale(.98)}.secret-doors .door strong{font-size:16px;letter-spacing:1px}
