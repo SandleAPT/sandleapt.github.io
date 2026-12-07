@@ -2506,3 +2506,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261207-14 — 오뚝이 오답만 기회 차감
 
 - GPT, review, 2026-12-07 KST. v0.6.3. 공격/방어 오답만 기회 차감, 정답 유지, 공격 순서 독립 관리. 실제 코드 모의 UI 30건 및 문법 통과. 기존 섞기/최초 배치/5발견 유지. 실기기 미검증. 재현 node brain-arcade/dead-again/roly-shuffle.test.cjs.
+
+### BRAIN-20261207-15 — 오뚝이 결과 대기 시간
+
+- GPT, review, 2026-12-07 KST. v0.6.4. 사람 공격/방어 결과 5초, 봇 정답 3초/오답 5초, AI 토끼 위치 비공개 및 방어 선택 지연, 대기 진행바, 중복 클릭 차단. 기존 기회/섞기/최초 배치 유지. 실제 코드 모의 UI 58건(시간값 포함) 및 문법 검사 통과, 실기기 미검증. 재현 node brain-arcade/dead-again/roly-shuffle.test.cjs.

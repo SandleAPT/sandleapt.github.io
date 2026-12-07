@@ -43,3 +43,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.6.3
 - Only wrong attack or blind defense guesses consume one of five shared chances. Correct guesses preserve chances; defender-only shuffle and turn alternation remain. Five errors restore initial layout; five final discoveries win.
+
+## v0.6.4
+- Roly-poly result pacing: human attack/defense 5s, bot hit 3s, bot miss 5s, 0.55s bot defense thinking and 0.65s shuffle animation. Bot hit hides position and unlocks own-deck choice after 3s. Result screen displays a rest progress bar. Chance and shuffle rules unchanged.

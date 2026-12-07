@@ -24,3 +24,6 @@
 
 /* Keep revealed rabbit visibly flipped until that board is shuffled. */
 .roly-art-piece.roly-flipped{background:#544267;border-color:#dab879;outline:2px solid #c4a36b;outline-offset:-2px}.roly-art-row[data-roly-side=own]{margin-bottom:10px}.roly-art-row .brain-art{max-height:100px}
+
+/* Roly-poly result pacing */
+.roly-rest{margin:12px auto;padding:10px 12px;background:#332b43;border:1px solid #a58ac7;border-radius:10px;color:#ead9ff;text-align:center;font-size:14px}.roly-rest-track{height:6px;border-radius:99px;background:#c9b8e33b;overflow:hidden;margin-top:8px}.roly-rest-track i{display:block;height:100%;width:100%;background:#d7b4fa;transform-origin:left;animation:roly-rest-clock var(--rest-ms,5000ms) linear both}@keyframes roly-rest-clock{from{transform:scaleX(1)}to{transform:scaleX(0)}}@media(prefers-reduced-motion:reduce){.roly-rest-track i{animation:none}}
