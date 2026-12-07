@@ -105,10 +105,16 @@ export function explainReview({Chess,beforeFen,afterFen,move,report,beforeScore,
     parts.push('실제 수 뒤 엔진 예상: '+formatLine(reply.moves));
    }else parts.push('상대의 구체적인 응수 수순은 아직 확인되지 않았어.');
   }else if(['brilliant','chain'].includes(r.category)){
-   const o=offer(Chess,beforeFen,actual);
-   parts.push(o?'멋지다! '+o.square+'의 '+objectName(o.piece)+' '+o.reply+'로 잡을 수 있게 내줬지만 평가가 유지되는 희생 후보야.':'평가가 유지되는 희생 후보야. 구체적인 희생 효과는 더 깊은 분석이 필요해.');
-   if(reply.moves.length)parts.push('이어서 엔진은 '+formatLine(reply.moves)+'를 예상해. '+moveEffect(reply.moves[0]));
-   else parts.push('희생 이후의 응수는 아직 확인되지 않았어.');
+   const proof=r.sacrifice;
+   if(proof){
+    parts.push('멋지다! '+proof.square+'의 '+objectName(names[proof.piece])+' 내주고, 상대가 '+proof.accepted+'로 잡으면 기물 손익이 '+proof.loss+'점 나빠져. 하지만 추천 수순에서 '+(proof.kind==='mate'?'체크메이트를 만들 수 있어!':'뒤이어 '+proof.payoff+'로 기물을 획득해 희생을 보상해.') );
+    if(reply.moves.length){parts.push('희생을 받아들인 예상 수순: '+formatLine(reply.moves));if(reply.game.isCheckmate())parts.push(mateDetails(reply.game,reply.moves.at(-1)));}
+   }else{
+    const o=offer(Chess,beforeFen,actual);
+    parts.push(o?'이 수는 '+o.square+'의 '+objectName(o.piece)+' '+o.reply+'로 잡을 수 있게 내주는 희생 후보야.':'희생 후보야.');
+    parts.push('구체적인 희생의 보상은 아직 확인되지 않았어.');
+    if(reply.moves.length)parts.push('엔진 예상: '+formatLine(reply.moves));
+   }
   }else{
    parts.push(moveEffect({...actual,check:after.isCheck()}));
    if(r.category==='book')parts.push('등록된 오프닝 수순이야.');

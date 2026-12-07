@@ -24,17 +24,6 @@ function exposesForcedMate(before,after,color){
   const enemyWinning=mate=>Number.isFinite(mate)&&(color==='w'?mate<0:mate>0);
   return enemyWinning(after.mate)&&!enemyWinning(before.mate);
 }
-function goodSacrificeCandidate(beforeBoard,afterBoard,m,loss,best){
-  if(!best||loss>15||!m||!['n','b','r','q'].includes(afterBoard.get(m.to)?.type))return false;
-  // Offering an important piece to a legal capture without worsening engine evaluation.
-  const victim=afterBoard.get(m.to);
-  const possible=afterBoard.moves({verbose:true});
-  const canCapture=possible.some(move=>move.to===m.to&&!!move.captured&&values[move.piece]<=values[victim.type]);
-  if(!canCapture)return false;
-  const materialBefore=beforeBoard.board().flat().filter(Boolean).reduce((n,p)=>n+(p.color===m.color?values[p.type]:-values[p.type]),0);
-  const materialAfter=afterBoard.board().flat().filter(Boolean).reduce((n,p)=>n+(p.color===m.color?values[p.type]:-values[p.type]),0);
-  return materialAfter>=materialBefore-1.1;
-}
 // Extra RVC labels use conservative, game-specific heuristics, not official engine grades.
 const uciOf=m=>m.from+m.to+(m.promotion||'');
 const sideScore=(s,color)=>color==='w'?s.cp:-s.cp;
@@ -52,6 +41,50 @@ function legalLine(g,score){
   g.move({from:m.from,to:m.to,promotion:m.promotion});moves.push(m);
  }
  return {moves,game:g};
+}
+// Require an actual, newly offered material sacrifice and independently legal
+// engine continuations. A mere attack, equal trade or already lost game is
+// insufficient. This deliberately prefers false negatives to fake !! grades.
+function verifiedSacrifice(i,m,before,after,loss,makeBoard){
+ if(loss>15||Math.min(before.depth,after.depth)<8||
+    !Number.isFinite(before.cp)||!Number.isFinite(after.cp)||
+    sideScore(before,m.color)<-100||sideScore(after,m.color)<-75)return null;
+ try{
+  const prev=makeBoard(i),next=makeBoard(i+1),color=m.color;
+  const actual=prev.moves({verbose:true}).find(x=>uciOf(x)===m.uci);
+  if(!actual||actual.promotion||!['n','b','r','q'].includes(actual.piece))return null;
+  const victim=next.get(actual.to);
+  if(victim?.color!==color||victim.type!==actual.piece)return null;
+  if(before.pv?.[0]!==m.uci||after.pv?.[0]!==after.best||
+     !after.best||before.pv?.[1]!==after.best)return null;
+  const accepted=next.moves({verbose:true}).find(x=>uciOf(x)===after.best);
+  if(!accepted?.captured||accepted.to!==actual.to||accepted.captured!==victim.type)return null;
+  const base=materialBalance(prev,color);
+  next.move({from:accepted.from,to:accepted.to,promotion:accepted.promotion});
+  const deficit=base-materialBalance(next,color);
+  if(deficit<1.8)return null; // equal exchanges and already compensated captures
+  const response=next.moves({verbose:true}).find(x=>uciOf(x)===after.pv[1]);
+  if(!response||before.pv[2]!==after.pv[1])return null;
+  next.move({from:response.from,to:response.to,promotion:response.promotion});
+  if(base-materialBalance(next,color)<1.5)return null; // routine immediate recovery
+  const continuation=legalLine(makeBoard(i+1),after);
+  // Reject incomplete or malformed PVs rather than invent a tactical payoff.
+  const expected=Math.min(8,after.pv.length);
+  if(continuation.moves.length<expected&&!continuation.game.isCheckmate())return null;
+  const forcedMate=ownMate(before,color)&&ownMate(after,color)&&continuation.game.isCheckmate()&&continuation.game.turn()!==color;
+  if(forcedMate){
+   // A gratuitous sacrifice instead of an available mate in one is not brilliant.
+   if(prev.moves().some(san=>san.endsWith('#')))return null;
+   return {kind:'mate',square:actual.to,piece:victim.type,accepted:accepted.san,loss:Math.round(deficit*10)/10,line:continuation.moves.map(x=>x.san)};
+  }
+  if(ownMate(before,color)||ownMate(after,color)||sideScore(before,color)>500||sideScore(after,color)>500&&sideScore(before,color)>350)return null;
+  // A non-mating sacrifice must show a later concrete material gain, including
+  // an opponent reply after that gain. Quiet positional offers remain unverified.
+  const payoff=continuation.moves.slice(3).find(x=>x.color===color&&x.captured&&values[x.captured]>=3);
+  if(continuation.moves.length<5||continuation.moves.at(-1).color===color||!payoff||
+     materialBalance(continuation.game,color)-base<1.5)return null;
+  return {kind:'material',square:actual.to,piece:victim.type,accepted:accepted.san,loss:Math.round(deficit*10)/10,line:continuation.moves.map(x=>x.san),payoff:payoff.san};
+ }catch{return null;}
 }
 function specialGrade(i,m,before,after,loss,exact,makeBoard){
  if(exact||loss<60||!before.best)return null;
@@ -107,6 +140,7 @@ export function moveReport(i,moves,scores,makeBoard){
   const loss=lossScore(before,after,m.color);
   let symbol='👍',title='좋은 수',category='good';
   const exact=sameMove(before.best,m.uci);
+  let sacrifice=null;
   if(exposesForcedMate(before,after,m.color)){symbol='???';title='체스를 포기한 수';category='collapse';}
   else {
     const special=specialGrade(i,m,before,after,loss,exact,makeBoard);
@@ -116,8 +150,8 @@ export function moveReport(i,moves,scores,makeBoard){
   else if(category!=='collapse'&&loss>=120){symbol='?';title='실수';category='mistake';}
   else if(category!=='collapse'&&loss>=60){symbol='?!';title='불확실';category='inaccuracy';}
   else if(category!=='collapse'&&exact&&loss<=15&&Math.min(before.depth,after.depth)>=8){
-    const prev=makeBoard(i),next=makeBoard(i+1);
-    if(goodSacrificeCandidate(prev,next,m,loss,true)){
+    sacrifice=verifiedSacrifice(i,m,before,after,loss,makeBoard);
+    if(sacrifice){
       // A second qualifying offer by the same side within the last two moves
       // upgrades the visual marker. This is a custom heuristic, not a Stockfish label.
       let consecutive=false;
@@ -131,8 +165,8 @@ export function moveReport(i,moves,scores,makeBoard){
     }else{symbol='⭐️';title='최선의 수';category='best';}
   }
   let description='';
-  if(category==='chain')description='연이어 중요한 기물을 내주는 희생 후보야. 게임 자체 규칙으로 표시한 !!!이며, 깊은 분석으로 확인이 필요해.';
-  else if(category==='brilliant')description='상대가 잡을 수 있는 중요한 기물을 내주지만 엔진 평가는 유지되는 희생 후보야. 깊은 분석으로 재검증해 봐!';
+  if(category==='chain')description='연속해서 실제 기물 희생과 전술적 보상이 추천 수순에서 확인됐어. 자체 판정이며 더 깊은 분석에 따라 달라질 수 있어.';
+  else if(category==='brilliant')description='기물 손해를 감수하지만 합법적인 추천 수순에서 메이트 또는 전술적 기물 이득이 확인된 희생이야. 자체 판정이며 더 깊은 분석에 따라 달라질 수 있어.';
   else if(category==='best')description='엔진의 최선 수와 일치하고 형세 손실이 거의 없어.';
   else if(category==='great')description='엔진의 최선 수와 일치하고, 체크나 기물 교환 등 구체적인 효과가 있어.';
   else if(category==='good')description=exact?'최선 수와 일치했지만 분석 깊이가 아직 충분하지 않아 좋은 수로 표시했어.':'형세를 크게 잃지 않은 수야.';
@@ -140,7 +174,7 @@ export function moveReport(i,moves,scores,makeBoard){
   else if(category==='mistake')description='이 수로 형세가 눈에 띄게 나빠졌어. 이전 위치에서 다른 수를 찾아보자.';
   else if(category==='collapse')description='이 수를 둔 뒤 상대에게 새로 강제 체크메이트 수순이 생겼어. 퀸을 잃는 등의 단순 기물 손실과는 구별해.';
   else description='큰 형세 손실이 발생했어. 체크와 기물 위협을 다시 살펴봐.';
-  return {symbol,title,category,description,loss,best:before.best||null,depth:Math.min(before.depth,after.depth),exact};
+  return {symbol,title,category,description,loss,best:before.best||null,depth:Math.min(before.depth,after.depth),exact,...(sacrifice?{sacrifice}:{})};
 }
 export function accuracyFor(color,moves,scores,makeBoard){
  const reports=moves.map((m,i)=>m.color===color?moveReport(i,moves,scores,makeBoard):null).filter(Boolean);
