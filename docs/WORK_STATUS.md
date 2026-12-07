@@ -2502,3 +2502,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261207-13 — 오뚝이 공격/방어 및 기회 정정
 
 - GPT, review (모의 UI 28건 및 문법 검사, 실기기 미검증), 2026-12-07 19:56 KST. v0.6.2. 공격 중 섞기 없음, 공격 오답은 그대로 기회 종료, 명중 시 방어자(봇/플레이어) 위치 비공개 자기 말 선택, 방어 정답 방어자 덱만/오답 양쪽 섞기, 총 5회 교대 기회, 최초 배치 및 5발견 유지. 재현 node brain-arcade/dead-again/roly-shuffle.test.cjs.
+
+### BRAIN-20261207-14 — 오뚝이 오답만 기회 차감
+
+- GPT, review, 2026-12-07 KST. v0.6.3. 공격/방어 오답만 기회 차감, 정답 유지, 공격 순서 독립 관리. 실제 코드 모의 UI 30건 및 문법 통과. 기존 섞기/최초 배치/5발견 유지. 실기기 미검증. 재현 node brain-arcade/dead-again/roly-shuffle.test.cjs.

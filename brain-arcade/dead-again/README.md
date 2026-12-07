@@ -40,3 +40,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.6.2
 - Five total alternating attack opportunities (not five exchanges). Attack alone never shuffles; a miss completes the opportunity unchanged. A hit triggers a blind defense guess by the defender, bot or human. Defense hit shuffles defender's deck only; defense miss shuffles both. End opportunity once, switch attacker. After five, restore original layout for final guess; five final discoveries win as before.
+
+## v0.6.3
+- Only wrong attack or blind defense guesses consume one of five shared chances. Correct guesses preserve chances; defender-only shuffle and turn alternation remain. Five errors restore initial layout; five final discoveries win.
