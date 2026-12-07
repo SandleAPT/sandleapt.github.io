@@ -6,7 +6,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
  style.textContent=`
 .rvc-replay-shade[hidden]{display:none!important}
 .rvc-replay-shade{position:fixed;inset:0;z-index:100030;background:#030b18cc;display:flex;align-items:flex-end;justify-content:center}
-.rvc-replay-panel{width:min(100%,880px);height:94dvh;max-height:94dvh;overflow-y:auto;background:linear-gradient(155deg,#163247,#101d31);color:#f2fff7;border:2px solid #77c6ba;border-bottom:0;border-radius:24px 24px 0 0;padding:16px 16px max(18px,env(safe-area-inset-bottom));box-shadow:0 -20px 55px #000b;animation:rvc-rise .36s ease-out}
+.rvc-replay-panel{width:min(100%,880px);box-sizing:border-box;height:94dvh;max-height:94dvh;overflow-y:auto;background:linear-gradient(155deg,#163247,#101d31);color:#f2fff7;border:2px solid #77c6ba;border-bottom:0;border-radius:24px 24px 0 0;padding:16px 16px max(18px,env(safe-area-inset-bottom));box-shadow:0 -20px 55px #000b;animation:rvc-rise .36s ease-out}
 @keyframes rvc-rise{from{transform:translateY(105%)}to{transform:translateY(0)}}
 .rvc-replay-header{display:flex;align-items:center;justify-content:space-between;gap:8px}.rvc-replay-header h2{font-size:20px;margin:0}.rvc-replay-close{border:1px solid #7998a3;background:#37516b;border-radius:50%;width:41px;height:41px;color:#fff;font-size:26px;cursor:pointer}
 .rvc-replay-help{font-size:12px;line-height:1.55;color:#b5d6d9;margin:6px 0 12px}
@@ -118,7 +118,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
   state.position=Math.max(0,Math.min(moves.length,next));
   if(state.position===moves.length)state.reachedEnd=true;
   state.notice='';
-  render();onReviewPosition?.(state.position);
+  onReviewPosition?.(state.position);render();
  };
  nodes.start.onclick=()=>{
   if(!state||state.started)return;
