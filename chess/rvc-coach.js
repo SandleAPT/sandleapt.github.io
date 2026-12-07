@@ -42,7 +42,7 @@ function material(g,color){return g.board().flat().filter(Boolean).reduce((a,p)=
 function moveEffect(m){
  if(!m)return '';
  if(m.mate)return m.san+'로 체크메이트해.';
- if(m.promotion)return m.san+'로 폰을 '+names[m.promotion]+(m.promotion==='q'||m.promotion==='b'?'으로':'로')+' 승격해'+(m.captured?' 상대 기물도 잡아.':'.');
+ if(m.promotion)return m.san+'로 폰을 '+names[m.promotion]+(m.promotion==='n'?'로':'으로')+' 승격해'+(m.captured?' 상대 기물도 잡아.':'.');
  if(m.captured)return m.san+'로 '+(m.flags?.includes('e')?'앙파상으로 상대 ':m.to+'의 ')+objectName(names[m.captured])+' 잡아'+(m.check?' 체크까지 해.':'.');
  if(m.check)return m.san+'로 상대 킹에게 체크를 걸어.';
  if(m.flags?.includes('k')||m.flags?.includes('q'))return m.san+'로 캐슬링해 킹과 룩을 동시에 옮겨.';
@@ -69,7 +69,7 @@ function mateDetails(game,move){
   const target=String.fromCharCode(file)+rank;
   if(game.get(target)?.color===losing)blocked.push(target);
  }
- return '체크메이트! '+move.san+' 뒤 '+(checkers?checkers+'이(가) ':'')+(sq?sq+'의 ':'')+colorName(losing)+' 킹을 체크하고 있어.'+(blocked.length?' '+blocked.join(', ')+' 칸은 자기 기물로 막혀 있어.':'')+' 킹이 피하거나, 체크하는 기물을 잡거나, 공격을 막는 합법적인 수가 하나도 없어.';
+ return '체크메이트! '+move.san+' 뒤 '+(checkers?checkers+'의 공격으로 ':'')+(sq?sq+'의 ':'')+colorName(losing)+' 킹을 체크하고 있어.'+(blocked.length?' '+blocked.join(', ')+' 칸은 자기 기물로 막혀 있어.':'')+' 킹이 피하거나, 체크하는 기물을 잡거나, 공격을 막는 합법적인 수가 하나도 없어.';
 }
 export function explainReview({Chess,beforeFen,afterFen,move,report,beforeScore,afterScore}){
  try{
