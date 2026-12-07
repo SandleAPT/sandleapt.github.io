@@ -1,4 +1,4 @@
-import { explainReview } from './rvc-coach.js?v=20261207-1';
+import { explainReview } from './rvc-coach.js?v=grades-20261207-1';
 // RVC bottom-sheet replay: non-interactive immutable game snapshots, no move is
 // applied to the live board. Browser-local progress is controlled by the caller.
 export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>null,onReviewPosition,beginReview,completeReview,onNeedAnalysis}){
@@ -18,7 +18,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
 .rvc-replay-piece.white{color:#fffefa;text-shadow:0 1px 3px #142437,1px 0 #293649,-1px 0 #293649}
 .rvc-replay-piece.black{color:#15202b;text-shadow:0 1px 1px #fff8}
 .rvc-replay-eval{position:absolute;right:1px;top:1px;font:900 clamp(10px,2.3vw,16px)/1 system-ui;color:#075c58;text-shadow:0 1px #fff;z-index:2}
-.rvc-replay-eval.blunder,.rvc-replay-eval.collapse{color:#e82134}.rvc-replay-eval.mistake{color:#e76910}.rvc-replay-eval.great{color:#2586eb}.rvc-replay-eval.mate{color:#d58c00}
+.rvc-replay-eval.blunder,.rvc-replay-eval.collapse,.rvc-replay-eval.losing-exchange{color:#e82134}.rvc-replay-eval.missed{color:#dc730c}.rvc-replay-eval.unnecessary{color:#ba8500}.rvc-replay-eval.mistake{color:#e76910}.rvc-replay-eval.great{color:#2586eb}.rvc-replay-eval.mate{color:#d58c00}
 .rvc-replay-eval.collapse{font-size:clamp(21px,4vw,50px)}
 .rvc-replay-robot{background:#1a3549;border:1px solid #658c98;border-radius:13px;padding:10px 8px;min-height:155px;display:flex;flex-direction:column;align-items:center;gap:7px}
 .rvc-replay-face{font-size:42px}.rvc-replay-speech{background:#e6faef;color:#173b33;border-radius:13px;padding:11px 10px;width:100%;font-size:14px;line-height:1.75;overflow-wrap:anywhere;white-space:pre-line}
@@ -68,7 +68,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
   const move=state.moves[i],r=report(i);
   // Until Stockfish finishes, keep unknown moves visible instead of skipping
   // a blunder that has not yet received its engine grade.
-  return ['pending','blunder','mistake','inaccuracy','brilliant','chain','collapse','mate','great'].includes(r.category)||move.san.includes('#')||move.san.includes('+');
+  return ['pending','blunder','mistake','inaccuracy','brilliant','chain','collapse','mate','great','missed','losing-exchange','unnecessary'].includes(r.category)||move.san.includes('#')||move.san.includes('+');
  };
  const bubble=()=>{
   if(!state?.started)return '🤖 대국이 끝났어! 아래 RVC 버튼을 누르면 내가 최선의 수와 실수를 말풍선으로 설명할게!';
