@@ -37,6 +37,17 @@ function run(src){
  test('main gates ordinary live reviews and analysis worker',()=>{const h=src['index.html'];assert.ok(h.includes('const rvcAllowed=()=>ongoingBattle()?accountIsAdmin()'));assert.ok(h.includes('!accountIsAdmin()||!battle.pauseForReview()'));assert.ok(h.includes('ongoingBattle()&&!(liveReview&&accountIsAdmin()&&battle?.isReviewPaused())'));assert.ok(h.includes('onClose:meta=>{if(meta?.live){liveReview=false;stopAnalysisEngine();battle?.resumeAfterReview();draw();}}'));assert.ok(h.includes('rvcSheetController?.reset();lastReviewMeta=null;'));});
  test('review sheet guards open, render, step, start and rewards',()=>{const s=src['rvc-review.js'];assert.ok((s.match(/!canOpen\(/g)||[]).length>=5);assert.ok(s.includes('const eligibleBonus=!state.meta.live'));assert.ok(s.includes('state.meta.live||!canOpen(state.meta)'));assert.ok(s.includes('onClose?.(meta)'));});
  test('live review has no purchase charge or event reward',()=>{const h=src['index.html'];assert.ok(h.includes("beginReview:meta=>meta?.live?"));assert.ok(h.includes('if(meta?.live||!meta?.event||!meta.official'));assert.ok(h.includes('meta.accountId===(member()?.id||null)'));});
+ test('actual review sheet denies ordinary live open and closes on permission loss',()=>{
+  const nodes=new Map();let admin=false,opened=0,closed=0,charged=0,reward=0;
+  const node=()=>({hidden:false,disabled:false,children:[],style:{},classList:{add(){}},tagName:'DIV',tabIndex:0,isConnected:true,
+   append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a;},addEventListener(){},focus(){},querySelector(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id);},querySelectorAll(){return []}});
+  const document={head:node(),body:node(),activeElement:node(),createElement:()=>node(),createDocumentFragment:()=>node(),addEventListener(){}};
+  const g=new Chess(),fens=[g.fen()];const m=g.move('e4');fens.push(g.fen());
+  const init=new Function('explainReview','document',clean(src['rvc-review.js'])+';return initRvcSheet;')(coach.explainReview,document);
+  const ui=init({Chess,getSnapshot:()=>({flipped:false,moves:[{...m,uci:m.lan}],fens}),getReport:()=>({category:'pending',symbol:'…',title:'분석 대기'}),getBest:()=>null,canOpen:meta=>!meta?.live||admin,onClose:()=>closed++,onNeedAnalysis:()=>opened++,beginReview:meta=>{if(!meta.live)charged++;return {ok:true};},completeReview:()=>{reward++;return {ok:true};}});
+  const meta={live:true,accountId:'admin',event:true,official:true,result:'w',player:'w',botId:'green-drot'};
+  assert.equal(ui.open(meta),false);admin=true;assert.equal(ui.open(meta),true);nodes.get('#rvcReplayStart').onclick();assert.equal(opened,1);nodes.get('#rvcReplayNext').onclick();assert.equal(nodes.get('#rvcReplayFinish').hidden,true);nodes.get('#rvcReplayFinish').onclick();assert.equal(reward,0);assert.equal(charged,0);admin=false;ui.refresh();assert.equal(ui.isOpen(),false);assert.equal(closed,1);assert.equal(ui.open(meta),false);assert.equal(ui.open({live:false,accountId:'user'}),true);
+ });
  return {passed:results.length,tests:results};
 }
 module.exports={run,names};
