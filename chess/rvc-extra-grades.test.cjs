@@ -26,6 +26,7 @@ function run(src){
  test('capture and recapture turn an equal position into a loss',()=>{assert.equal(losing().report.category,'losing-exchange');assert.equal(losing().report.symbol,'??');});
  test('losing exchange coach names actual reply',()=>{assert.match(losing().explain(),/되잡기/);assert.match(losing().explain(),/Rxd5/);});
  test('already losing or harmless exchange retains regular grade',()=>{assert.equal(runMove(exchange,'d1d5',sc('d1f3',-300),sc('d8d5',-700)).report.category,'blunder');assert.equal(runMove(exchange,'d1d5',sc('d1f3',40),sc('d8d5',20)).report.category,'good');});
+ test('missed concrete material gain uses X rather than ordinary blunder',()=>{const r=runMove(hanging,'d1e2',sc('d1d8',800,['d1d8','g8h7','d8d3']),sc('g8h7',200));assert.equal(r.report.category,'missed');assert.match(r.explain(),/Qxd8/);});
  test('ordinary hanging queen remains blunder',()=>assert.equal(runMove(hanging,'d1d4',sc('d1d8',500),sc('d8d4',-500)).report.category,'blunder'));
  test('invalid recapture does not generate exchange grade',()=>assert.equal(runMove(exchange,'d1d5',sc('d1f3',0),sc('a8a1',-400)).report.category,'blunder'));
  test('forced mate against player takes precedence over missed opportunity',()=>{const g=new Chess();g.move('f3');g.move('e5');const r=runMove(g.fen(),'g2g4',sc('g1h3',0),sc('d8h4',-9990,['d8h4'],{mate:-1})).report;assert.equal(r.category,'collapse');assert.equal(r.symbol,'???');});
