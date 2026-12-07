@@ -3,6 +3,7 @@
 const names={p:'폰',n:'나이트',b:'비숍',r:'룩',q:'퀸',k:'킹'};
 const values={p:1,n:3,b:3,r:5,q:9,k:0};
 const colorName=c=>c==='w'?'백':'흑';
+const objectName=name=>name+((name.charCodeAt(name.length-1)-0xac00)%28===0?'를':'을');
 const uci=m=>m.from+m.to+(m.promotion||'');
 function legalMove(g,code){
  if(typeof code!=='string'||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(code))return null;
@@ -41,11 +42,11 @@ function material(g,color){return g.board().flat().filter(Boolean).reduce((a,p)=
 function moveEffect(m){
  if(!m)return '';
  if(m.mate)return m.san+'로 체크메이트해.';
- if(m.captured)return m.san+'로 '+m.to+'의 '+names[m.captured]+'을(를) 잡아'+(m.check?' 체크까지 해.':'.');
+ if(m.promotion)return m.san+'로 폰을 '+names[m.promotion]+(m.promotion==='q'||m.promotion==='b'?'으로':'로')+' 승격해'+(m.captured?' 상대 기물도 잡아.':'.');
+ if(m.captured)return m.san+'로 '+(m.flags?.includes('e')?'앙파상으로 상대 ':m.to+'의 ')+objectName(names[m.captured])+' 잡아'+(m.check?' 체크까지 해.':'.');
  if(m.check)return m.san+'로 상대 킹에게 체크를 걸어.';
- if(m.flags?.includes('k')||m.flags?.includes('q'))return m.san+'로 캐슬링해 킹을 옮기고 룩을 연결할 준비를 해.';
- if(m.promotion)return m.san+'로 폰을 '+names[m.promotion]+'으로 승격해.';
- return m.san+'로 '+names[m.piece]+'을(를) '+m.to+' 칸에 옮겨.';
+ if(m.flags?.includes('k')||m.flags?.includes('q'))return m.san+'로 캐슬링해 킹과 룩을 동시에 옮겨.';
+ return m.san+'로 '+objectName(names[m.piece])+' '+m.to+' 칸에 옮겨.';
 }
 function offer(Chess,fen,move){
  if(!move||!['q','r','b','n'].includes(move.piece))return null;
@@ -59,7 +60,16 @@ function mateFor(score,color){const m=score?.mate;return Number.isFinite(m)&&m!=
 function mateDetails(game,move){
  const losing=game.turn(),king=game.board().flat().find(p=>p?.color===losing&&p.type==='k');
  const sq=king?.square;
- return '체크메이트! '+move.san+'로 '+(sq?sq+'의 ':'')+colorName(losing)+' 킹을 체크했어. 킹이 피하거나, 체크하는 기물을 잡거나, 공격을 막는 합법적인 수가 하나도 없어.';
+ const attackers=sq&&typeof game.attackers==='function'?game.attackers(sq,losing==='w'?'b':'w'):[];
+ const checkers=attackers.map(a=>a+'의 '+names[game.get(a)?.type]).join(', ');
+ const blocked=[];
+ if(sq)for(let df=-1;df<=1;df++)for(let dr=-1;dr<=1;dr++){
+  if(!df&&!dr)continue;const file=sq.charCodeAt(0)+df,rank=Number(sq[1])+dr;
+  if(file<97||file>104||rank<1||rank>8)continue;
+  const target=String.fromCharCode(file)+rank;
+  if(game.get(target)?.color===losing)blocked.push(target);
+ }
+ return '체크메이트! '+move.san+' 뒤 '+(checkers?checkers+'이(가) ':'')+(sq?sq+'의 ':'')+colorName(losing)+' 킹을 체크하고 있어.'+(blocked.length?' '+blocked.join(', ')+' 칸은 자기 기물로 막혀 있어.':'')+' 킹이 피하거나, 체크하는 기물을 잡거나, 공격을 막는 합법적인 수가 하나도 없어.';
 }
 export function explainReview({Chess,beforeFen,afterFen,move,report,beforeScore,afterScore}){
  try{
@@ -85,7 +95,7 @@ export function explainReview({Chess,beforeFen,afterFen,move,report,beforeScore,
    if(reply.moves.length){
     parts.push('상대의 추천 응수: '+moveEffect(reply.moves[0]));
     const capture=reply.moves.find(m=>m.color!==color&&m.captured&&values[m.captured]>=3);
-    if(capture&&capture!==reply.moves[0])parts.push('이어 '+capture.san+'로 '+names[capture.captured]+'을(를) 잡는 수가 보여.');
+    if(capture&&capture!==reply.moves[0])parts.push('이어 '+capture.san+'로 '+objectName(names[capture.captured])+' 잡는 수가 보여.');
     const initial=material(after,color),end=material(reply.game,color);
     if(end<initial)parts.push('표시한 수순에서는 기물 손익이 '+(initial-end)+'점 더 나빠져.');
     if(reply.game.isCheckmate())parts.push(mateDetails(reply.game,reply.moves.at(-1)));
@@ -93,7 +103,7 @@ export function explainReview({Chess,beforeFen,afterFen,move,report,beforeScore,
    }else parts.push('상대의 구체적인 응수 수순은 아직 확인되지 않았어.');
   }else if(['brilliant','chain'].includes(r.category)){
    const o=offer(Chess,beforeFen,actual);
-   parts.push(o?'멋지다! '+o.square+'의 '+o.piece+'을(를) '+o.reply+'로 잡을 수 있게 내줬지만 평가가 유지되는 희생 후보야.':'평가가 유지되는 희생 후보야. 구체적인 희생 효과는 더 깊은 분석이 필요해.');
+   parts.push(o?'멋지다! '+o.square+'의 '+objectName(o.piece)+' '+o.reply+'로 잡을 수 있게 내줬지만 평가가 유지되는 희생 후보야.':'평가가 유지되는 희생 후보야. 구체적인 희생 효과는 더 깊은 분석이 필요해.');
    if(reply.moves.length)parts.push('이어서 엔진은 '+formatLine(reply.moves)+'를 예상해. '+moveEffect(reply.moves[0]));
    else parts.push('희생 이후의 응수는 아직 확인되지 않았어.');
   }else{
@@ -105,7 +115,7 @@ export function explainReview({Chess,beforeFen,afterFen,move,report,beforeScore,
   if(different){
    parts.push('대신 '+moveEffect(bestMove));
    const o=offer(Chess,beforeFen,bestMove);
-   if(o&&bad)parts.push('놓친 희생 후보: '+o.square+'의 '+o.piece+'을(를) 내주면 상대가 '+o.reply+'로 잡을 수 있어. 이 수가 엔진 추천이지만 탁월수 확정은 추가 분석이 필요해.');
+   if(o&&bad)parts.push('놓친 희생 후보: '+o.square+'의 '+objectName(o.piece)+' 내주면 상대가 '+o.reply+'로 잡을 수 있어. 이 수가 엔진 추천이지만 탁월수 확정은 추가 분석이 필요해.');
    if(best.moves.length>1){
     parts.push('추천 수순: '+formatLine(best.moves));
     const payoff=best.moves.slice(2).find(m=>m.color===color&&(m.mate||m.captured&&values[m.captured]>=3||m.check));
