@@ -3,7 +3,7 @@ import {LOCALE_ROWS} from './full-locales.js?v=global-ui-6';
 import {EXTRA_LOCALE_ROWS} from './locale-extra.js?v=full-language-1';
 import {DYNAMIC_LOCALE_ROWS} from './locale-dynamic.js?v=locale-dynamic-1';
 import {AUDIT_LOCALE_ROWS} from './locale-audit.js?v=scenario-studio-20261205-1';
-import {KO_LABEL_ROWS} from './locale-ko-labels.js?v=20261206-1';
+import {KO_LABEL_ROWS} from './locale-ko-labels.js?v=20261207-grades';
 const PREFIX='jiho-chess-language-v1:';
 export const LANGUAGES=[
  {code:'en',label:'En · English',html:'en'},
