@@ -12,19 +12,19 @@ const createEvent=function createEvent(){
  function outcome(s,win,now){if(!['main','prison','exile'].includes(s.phase)||s.game===null)return s;let n={...s,game:null,round:0};if(win){if(s.phase==='main'||s.game==='net')n.pieces=Math.min(5,n.pieces+1);n.wins++;n.phase=n.pieces===5?'escaped':'main';n.last=null}else if(s.phase==='main'){n.phase='prison'}else if(s.phase==='prison'){n.phase='doors';n.last=s.game}else{n.phase='cooldown';n.until=now+DAY}return n}
  function openDoor(s,index,now=Date.now(),online=false){if(s.phase!=='doors'||![0,1].includes(index))return s;const {doors,...rest}=s;if(index===0){const pieces=Math.min(5,s.pieces+1);return {...rest,pieces,phase:pieces===5?'escaped':'cooldown',until:pieces===5?0:now+DAY,game:null,round:0}}return {...rest,phase:'exile',game:choose({...rest,phase:'exile'},online),round:0}}
  function replay(s,now){if(s.phase==='escaped'||s.phase==='cooldown'&&(freeReplay||now>=s.until))return initial();return s}
- function quiz(type){let q,a,opts,detail='',board=null,x=rand(2,9),y=rand(2,9),z=rand(2,8);
+ function quiz(type){let q,a,opts,detail='',board=null,visual=null,x=rand(2,9),y=rand(2,9),z=rand(2,8);
  switch(type){
  case 0:{let b=Array.from({length:9},()=>rand(1,5)),target=rand(5,11),count=0;for(let r=0;r<3;r++)for(let c=0;c<3;c++)for(let R=r;R<3;R++)for(let C=c;C<3;C++){let sum=0;for(let i=r;i<=R;i++)for(let j=c;j<=C;j++)sum+=b[i*3+j];if(sum===target)count++}board={size:3,cells:b,target};q='아래 숫자판에서 칸의 합이 '+target+'인 직사각형은 몇 개? (한 칸도 포함)';a=count;break}
- case 1:{let b=shuffle([rand(3,6),rand(8,9),rand(10,12)]),w=rand(5,6);q='받침대 무게 A='+b[0]+', B='+b[1]+', C='+b[2]+'. '+w+'를 더해 합이 13 미만인 받침대는?';a=['A','B','C'][b.findIndex(v=>v+w<13)];opts=['A','B','C','없음'];break}
- case 2:{let b=rand(2,7),w=rand(2,7),add=rand(1,4),out=rand(1,b);q='저금통에 검정 '+b+'개, 흰 '+w+'개. 검정 '+out+'개를 빼고 흰 '+add+'개를 추가했다. 전체 동전 수는?';a=b+w-out+add;break}
- case 3:{let b=Array.from({length:9},()=>rand(0,1)),lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];a=lines.filter(l=>l.every(i=>b[i])).length;q='●만으로 완성된 가로·세로·대각선 빙고 줄 수는?\n'+[0,3,6].map(i=>b.slice(i,i+3).map(v=>v?'●':'○').join('  ')).join('\n');break}
- case 4:{let set=[['사과','바나나','포도','연필'],['바다','강','호수','시계'],['피아노','기타','바이올린','구름'],['삼각형','사각형','원','책상']],v=pick(set);q='앞의 세 단어와 공통 범주가 다른 것은? '+v.slice(0,3).join(' · ');a=v[3];opts=shuffle(v);break}
- case 5:q='수식 블록 '+x+' / +'+y+' / ×'+z+'를 위에서 아래로 읽을 때 결과는? (곱셈 우선)';a=x+y*z;break;
- case 6:{let limit=rand(8,12),b=shuffle([limit-1,limit+1,limit-3,limit-2]);q='한계 '+limit+'. 한계를 넘지 않고 가장 가까운 카드 합은?';a=limit-1;opts=b;break}
- case 7:{let b=shuffle([x,x+z,x+2*z,x+3*z]);q='숫자 큐브 '+b.join(' · ')+'를 오름차순으로 정렬할 때 세 번째 값은?';a=x+2*z;opts=b;break}
- case 8:{let b=shuffle([x,x+1,x+2,x+3]);q='네 지점에 A '+b[0]+', B '+b[1]+', C '+b[2]+', D '+b[3]+'점을 걸었다. 가장 큰 포인트가 놓인 지점은?';a='ABCD'[b.indexOf(Math.max(...b))];opts=['A','B','C','D'];break}
- case 9:{let t=x+y,known=shuffle([x,y]);q='수식 신호등: □ + '+known[0]+' = '+t+'. 빈칸은?';a=known[1];break}
- }if(!opts){let set=new Set([a]);for(let i=1;set.size<4;i++){set.add(a+i);if(a-i>=0&&set.size<4)set.add(a-i)}opts=[...set]}return {title:mainNames[type],q,a:String(a),opts:shuffle(opts.map(String)),detail,board}}
+ case 1:{let b=shuffle([rand(3,6),rand(8,9),rand(10,12)]),w=rand(5,6);q='받침대 무게 A='+b[0]+', B='+b[1]+', C='+b[2]+'. '+w+'를 더해 합이 13 미만인 받침대는?';visual={weights:b,add:w};a=['A','B','C'][b.findIndex(v=>v+w<13)];opts=['A','B','C','없음'];break}
+ case 2:{let b=rand(2,7),w=rand(2,7),add=rand(1,4),out=rand(1,b);q='저금통에 검정 '+b+'개, 흰 '+w+'개. 검정 '+out+'개를 빼고 흰 '+add+'개를 추가했다. 전체 동전 수는?';visual={black:b,white:w,out,add};a=b+w-out+add;break}
+ case 3:{let b=Array.from({length:9},()=>rand(0,1)),lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];visual={cells:b};a=lines.filter(l=>l.every(i=>b[i])).length;q='●만으로 완성된 가로·세로·대각선 빙고 줄 수는?\n'+[0,3,6].map(i=>b.slice(i,i+3).map(v=>v?'●':'○').join('  ')).join('\n');break}
+ case 4:{let set=[['사과','바나나','포도','연필'],['바다','강','호수','시계'],['피아노','기타','바이올린','구름'],['삼각형','사각형','원','책상']],v=pick(set);q='앞의 세 단어와 공통 범주가 다른 것은? '+v.slice(0,3).join(' · ');visual={words:v.slice(0,3)};a=v[3];opts=shuffle(v);break}
+ case 5:visual={blocks:[x,'+'+y,'×'+z]};q='수식 블록 '+x+' / +'+y+' / ×'+z+'를 위에서 아래로 읽을 때 결과는? (곱셈 우선)';a=x+y*z;break;
+ case 6:{let limit=rand(8,12),b=shuffle([limit-1,limit+1,limit-3,limit-2]);q='한계 '+limit+'. 한계를 넘지 않고 가장 가까운 카드 합은?';visual={cards:b,limit};a=limit-1;opts=b;break}
+ case 7:{let b=shuffle([x,x+z,x+2*z,x+3*z]);q='숫자 큐브 '+b.join(' · ')+'를 오름차순으로 정렬할 때 세 번째 값은?';visual={values:b};a=x+2*z;opts=b;break}
+ case 8:{let b=shuffle([x,x+1,x+2,x+3]);q='네 지점에 A '+b[0]+', B '+b[1]+', C '+b[2]+', D '+b[3]+'점을 걸었다. 가장 큰 포인트가 놓인 지점은?';visual={points:b};a='ABCD'[b.indexOf(Math.max(...b))];opts=['A','B','C','D'];break}
+ case 9:{let t=x+y,known=shuffle([x,y]);q='수식 신호등: □ + '+known[0]+' = '+t+'. 빈칸은?';visual={known:known[0],total:t};a=known[1];break}
+ }if(!opts){let set=new Set([a]);for(let i=1;set.size<4;i++){set.add(a+i);if(a-i>=0&&set.size<4)set.add(a-i)}opts=[...set]}return {title:mainNames[type],q,a:String(a),opts:shuffle(opts.map(String)),detail,board,visual}}
  const nets=[[[1,1],[0,1],[1,0],[1,2],[1,3],[2,1]],[[1,1],[0,1],[0,0],[2,1],[2,2],[3,1]]];
  const neg=v=>v.map(x=>-x),key=v=>v.join(',');
  function frames(net){let m=new Map,queue=[0];m.set(0,{n:[0,0,1],r:[1,0,0],u:[0,1,0]});while(queue.length){let i=queue.shift(),p=net[i],o=m.get(i);for(let j=0;j<6;j++){if(m.has(j))continue;let dx=net[j][1]-p[1],dy=net[j][0]-p[0];if(Math.abs(dx)+Math.abs(dy)!==1)continue;let v=dx===1?{n:o.r,r:neg(o.n),u:o.u}:dx===-1?{n:neg(o.r),r:o.n,u:o.u}:dy===-1?{n:o.u,r:o.r,u:neg(o.n)}:{n:neg(o.u),r:o.r,u:o.n};m.set(j,v);queue.push(j)}}return net.map((_,i)=>m.get(i))}

@@ -2482,3 +2482,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261207-08 — 마법육면체
 
 - GPT, review (실제 코어/모의 UI 10108건 검사, 실기기 미검증), 2026-12-07 KST. v0.5.7. 수식 찾기 대신 마법육면체, 6면 16개 숫자씩, 면별 회전, 옆면 4개 직립 유일 바닥면, 한 번 제출/봉인 애니메이션/패배 전이, 기존 formula ID 이관 및 직전 매치 제외 유지. 재현 node brain-arcade/dead-again/magic.test.cjs. 다음 Pages/실기기 검증.
+
+### BRAIN-20261207-09 — 양쪽 게임 시각화 및 오뚝이 토끼 변신
+
+- GPT, review (실제 코어/모의 DOM 2715건 검사, 실기기 미검증), 2026-12-07 KST. v0.5.8. 공통 visuals.js SVG, 일반 홈 8종 아이콘/기억 카드/수열 카드, 이벤트 9종 추가 문제 그림과 택배 이미지, 오뚝이 정답 토끼/오답 오뚝이 및 계속 버튼으로 확인 후 다음 단계, 기존 5왕복/5발견/점수 유지. 재현 node brain-arcade/visuals.test.cjs. 다음 Pages/실기기 검증.
