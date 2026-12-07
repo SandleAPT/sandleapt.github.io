@@ -498,7 +498,7 @@ let rvcEnabled=false;
 let rvcReviewReady=false;
 let rvcAuthorizedGame=false;
 const ongoingBattle=()=>!!battle?.isActive()&&!gameOverWithHistory(current());
-const rvcAllowed=()=>ongoingBattle()?accountIsAdmin():!!(lastReviewMeta||gameOverWithHistory(current())||rvcReviewReady);
+const rvcAllowed=()=>ongoingBattle()?accountIsAdmin():!!(lastReviewMeta||gameOverWithHistory(current()));
 const stopAnalysisEngine=()=>{if(engine){engine.terminate();engine=null;}ready=false;busy=null;pending=[];};
 const rvcVisible=()=>!!(accountIsAdmin()&&getAdminTools().rvcLive);
 let customFen=null;
