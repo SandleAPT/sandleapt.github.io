@@ -46,3 +46,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.6.4
 - Roly-poly result pacing: human attack/defense 5s, bot hit 3s, bot miss 5s, 0.55s bot defense thinking and 0.65s shuffle animation. Bot hit hides position and unlocks own-deck choice after 3s. Result screen displays a rest progress bar. Chance and shuffle rules unchanged.
+
+## v0.6.6
+- Roly-poly correction: each correct attack or defense consumes one shared chance immediately; wrong guesses consume none. Count clamps at zero; finish pending defense and restore original arrangement at zero. Existing waits, shuffle rules and five final discoveries remain.

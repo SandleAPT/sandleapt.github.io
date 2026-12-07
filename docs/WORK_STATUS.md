@@ -2514,3 +2514,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261207-16 — 실제 연결형 3D 스도쿠
 
 - GPT, review, 2026-12-07 KST. v0.6.5. 기존 6개 독립 4×4 면은 별도 모드로 유지, 실제 4×4×4 연결 스도쿠 추가. 96개 그룹 제약, 3축 4단면 동기화, 중복 표시, 유일해. 일반 스도쿠 포함 코어 2105건 및 JS 문법 검사 통과. 실제 UI/기기 별도 확인. 재현 node brain-arcade/cube-sudoku.test.cjs. 이벤트 변경 없음.
+
+### BRAIN-20261207-17 — 오뚝이 정답만 기회 차감
+
+- GPT, review, 2026-12-07 KST. v0.6.6. 정답 공격/방어만 공유 기회 차감, 오답 유지, 0에서 현재 방어 완료 후 최초 배치 복귀. 시간 및 섞기 규칙과 연결형 스도쿠 유지. 실제 코드 모의 UI 56건 및 문법 검사 통과, 실기기 미검증. 재현 node brain-arcade/dead-again/roly-shuffle.test.cjs.
