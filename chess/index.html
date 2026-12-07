@@ -317,11 +317,11 @@ try {
 import { initSettings } from './settings.js?v=ko-labels-20261206';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
 import { initStory2027 } from './story-2027-ui.js?v=20261206-save-1';
-import { initBattle } from './battle.js?v=eval-bar-20261207';
+import { initBattle } from './battle.js?v=admin-live-rvc-20261207';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
-import { initRvcSheet } from './rvc-review.js?v=brilliant-verified-20261207';
+import { initRvcSheet } from './rvc-review.js?v=admin-live-rvc-20261207';
 import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=brilliant-verified-20261207';
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
@@ -492,12 +492,14 @@ let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=n
 let settingsController=null;
 let battle=null;
 let storyEngineActive=false;
-let rvcSheetController=null,lastReviewMeta=null;
+let rvcSheetController=null,lastReviewMeta=null,liveReview=false;
 let promotionPending=null;
 let rvcEnabled=false;
 let rvcReviewReady=false;
 let rvcAuthorizedGame=false;
-const rvcAllowed=()=>!!((accountIsAdmin()&&getAdminTools().rvcLive)||rvcReviewReady||gameOverWithHistory(current()));
+const ongoingBattle=()=>!!battle?.isActive()&&!gameOverWithHistory(current());
+const rvcAllowed=()=>ongoingBattle()?accountIsAdmin():!!(lastReviewMeta||gameOverWithHistory(current())||rvcReviewReady);
+const stopAnalysisEngine=()=>{if(engine){engine.terminate();engine=null;}ready=false;busy=null;pending=[];};
 const rvcVisible=()=>!!(accountIsAdmin()&&getAdminTools().rvcLive);
 let customFen=null;
 let standardDepth=6;
@@ -543,7 +545,17 @@ function grade(i){
  const report=reviewReport(i);
  return [report.symbol,report.title,report.category];
 }
-$('rvcPostgameOpen').onclick=()=>{if(moves.length&&(lastReviewMeta||gameOverWithHistory(current())))rvcSheetController?.open(lastReviewMeta||{accountId:member()?.id||null,flipped});};
+$('rvcPostgameOpen').onclick=()=>{
+ if(!moves.length||!rvcAllowed())return;
+ if(ongoingBattle()){
+  if(!accountIsAdmin()||!battle.pauseForReview()){$('message').textContent='상대가 수를 두고 내 차례가 되면 관리자 RVC를 열 수 있어.';return;}
+  liveReview=true;stopAnalysisEngine();
+  const opened=rvcSheetController?.open({live:true,accountId:member()?.id||null,flipped});
+  if(!opened){liveReview=false;battle.resumeAfterReview();}
+  return;
+ }
+ rvcSheetController?.open(lastReviewMeta||{accountId:member()?.id||null,flipped});
+};
 function updateAnalysisDetails(){
  const container=$('moveDetails');
  const summary=$('accuracySummary');
@@ -656,12 +668,12 @@ function draw(){
  $('turn').textContent=g.isCheckmate()?'체크메이트! '+(g.turn()==='w'?'흑':'백')+' 승리':repeated?'🤝 삼중 반복 · 무승부':g.isDraw()?'무승부':(g.turn()==='w'?'백':'흑')+' 차례'+(g.isCheck()?' · 체크!':'');
  $('back').disabled=(cursor===0&&!accountIsAdmin())||!!battle?.isActive();$('next').disabled=cursor===moves.length||!!battle?.isActive();
  $('opening').textContent=cursor?openingAt(cursor):'시작 포지션';
- const s=scores[cursor];
+ const s=ongoingBattle()&&!accountIsAdmin()?null:scores[cursor];
  updateEvaluationBar({bar:$('evaluationBar'),whiteBar:$('whiteBar'),blackBar:$('blackBar'),top:$('boardTopSide'),bottom:$('boardBottomSide')},s,flipped,!!battle?.isActive(),g.isGameOver()||repeated);
  $('score').textContent=evalString(s);$('depthInfo').textContent=s?'분석 깊이 '+s.depth:'분석 대기';
  $('advantage').textContent=!s?'엔진 평가 대기':s.cp>70?'백 우세':s.cp< -70?'흑 우세':'균형 잡힌 형세';
  const postgameButton=$('rvcPostgameOpen');
- if(postgameButton){postgameButton.hidden=!moves.length||!(lastReviewMeta||gameOverWithHistory(current()));postgameButton.textContent='🔍 대국 종료 · RVC 리뷰 시작';}
+ if(postgameButton){postgameButton.hidden=!moves.length||!rvcAllowed();postgameButton.textContent=ongoingBattle()?'🔍 관리자 · 대국 중 RVC':'🔍 대국 종료 · RVC 리뷰 시작';}
  $('rvcAnalysisExtra').hidden=!rvcVisible();
  $('rvcLegend').hidden=!rvcVisible();
  const list=$('moves');list.replaceChildren();
@@ -785,6 +797,7 @@ function applyAnalysisLevel(){
  draw();
 }
 function schedule(reviewPosition=rvcSheetController?.position()) {
+ if(ongoingBattle()&&!(liveReview&&accountIsAdmin()&&battle?.isReviewPaused()))return;
  // Do not analyze the entire match at premium/admin depth on mobile.
  pending=[];
  const focused=depth>=14;
@@ -809,14 +822,16 @@ function pump(){
  $('status').textContent='● Stockfish 분석 중';
 }
 function startEngine(){
- if(storyEngineActive)return;
+ if(storyEngineActive||ongoingBattle()&&!(liveReview&&accountIsAdmin()&&battle?.isReviewPaused()))return;
  if(engine)engine.terminate();engine=null;ready=false;busy=null;pending=[];
  $('status').textContent='Stockfish 19 엔진 로딩 중…';
  try{
    engine=new Worker('./stockfish-19-lite-single.js?v=installed-19-lite-1');
+   const instance=engine;
    engine.onerror=()=>{$('status').textContent='분석 엔진 로드 실패 · 네트워크 확인';ready=false;};
    engine.onmessageerror=()=>{$('status').textContent='분석 엔진 메시지 오류';};
    engine.onmessage=e=>{
+     if(engine!==instance)return;
      const lines=String(e.data).split('\n');
      for(const line of lines){
        if(line.startsWith('jiho-engine-error')){$('status').textContent='Stockfish 분석 다운로드 실패';ready=false;continue;}
@@ -964,15 +979,17 @@ function setupRvcSheet(){
  return initRvcSheet({
   Chess,
   getSnapshot:()=>({flipped:lastReviewMeta?.flipped??flipped,moves:moves.map(m=>({...m})),fens:Array.from({length:moves.length+1},(_,i)=>fenAt(i))}),
+  canOpen:meta=>!!moves.length&&rvcAllowed()&&(meta?.live?ongoingBattle()&&accountIsAdmin()&&liveReview&&battle?.isReviewPaused()&&meta.accountId===(member()?.id||null):!ongoingBattle()),
+  onClose:meta=>{if(meta?.live){liveReview=false;stopAnalysisEngine();battle?.resumeAfterReview();draw();}},
   getReport:i=>reviewReport(i),
   getScore:i=>scores[i]||null,
   onReviewPosition:i=>{schedule(i);},
   getBest:i=>({san:bestMoveSan(new Chess(fenAt(i)),scores[i]?.best),pending:!scores[i]}),
   // Event matches have a special review pass: no Diamond requirement for
   // earning the limited-time ingredient bonus. Regular RVC still has its quota.
-  beginReview:meta=>meta?.event?{ok:true,event:true}:accountIsAdmin()?{ok:true}:startPostgameRvc(),
+  beginReview:meta=>meta?.live?(accountIsAdmin()&&liveReview&&battle?.isReviewPaused()?{ok:true}:{ok:false,message:'관리자 전용 기능이야.'}):ongoingBattle()?{ok:false,message:'대국 종료 후 복습해 줘.'}:meta?.event?{ok:true,event:true}:accountIsAdmin()?{ok:true}:startPostgameRvc(),
   completeReview:meta=>{
-   if(!meta?.event||!meta.official||meta.accountId!==member()?.id)
+   if(meta?.live||!meta?.event||!meta.official||meta.accountId!==member()?.id)
     return {ok:false,message:'이 대국은 이벤트 재료 2배 보상 대상이 아니야.'};
    const answer=awardWinterReviewBonus(meta.accountId,meta);
    if(answer.ok){$('winterMessage').textContent=answer.message;renderWinterEvent();}
@@ -1049,7 +1066,7 @@ battle=initBattle({
   closePromotion();$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
- onStop:()=>{if(cursor>0)rvcReviewReady=true;selected=null;draw();if(!engine)startEngine();},
+ onStop:()=>{if(liveReview)rvcSheetController?.reset();if(cursor>0)rvcReviewReady=true;selected=null;draw();if(!engine)startEngine();},
  onFinished:data=>{rvcReviewReady=true;recordFinishedBattle(data);draw();},
  onReviewReady:data=>queueRvcSheet(data),
  onEventGameFinished:data=>{
