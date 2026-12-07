@@ -82,13 +82,16 @@ export function explainReview({Chess,beforeFen,afterFen,move,report,beforeScore,
   if(after.isCheckmate())return '🤖 '+mateDetails(after,actual)+'\n'+side+'의 승리야!';
   if(after.isStalemate())return '🤖 '+actual.san+' 뒤에는 '+enemy+'이 체크 상태는 아니지만 둘 수 있는 합법적인 수가 없어. 스테일메이트로 무승부야.';
   const r=report||{},parts=['🤖 '+side+'의 '+actual.san+'! '+(r.symbol||'')+' '+(r.title||'')];
-  const bad=['blunder','collapse','mistake','inaccuracy'].includes(r.category);
+  const bad=['blunder','collapse','mistake','inaccuracy','missed','losing-exchange','unnecessary'].includes(r.category);
   const lost=mateFor(beforeScore,color),now=mateFor(afterScore,color);
   const best=replayReviewLine(Chess,beforeFen,beforeScore);
   const reply=replayReviewLine(Chess,afterFen,afterScore);
   const bestMove=best.moves[0],different=bestMove&&uci(bestMove)!==uci(actual);
   if(r.category==='pending'){parts.push('아직 이 수 전후의 평가를 비교하고 있어. '+moveEffect({...actual,check:after.isCheck()})+' 정확한 이유는 분석 후 알려줄게.');return parts.join('\n');}
   if(bad){
+   if(r.category==='losing-exchange')parts.push('이 교환은 조심해야 했어! 상대의 되잡기 이후 형세가 불리해졌어. 교환하기 전에는 되잡기와 다음 수까지 계산해야 해.');
+   if(r.category==='missed')parts.push('기회가 있었어! 추천 수순과 실제 수순을 비교해 보자.');
+   if(r.category==='unnecessary')parts.push('지금 이 조용한 수보다 더 효과적인 수가 있었어. 체크와 기물 위협, 엔진 추천을 먼저 비교해 봐.');
    if(now!==null&&now<0&&(lost===null||lost>=0))parts.push('앗, 이 수 때문에 상대에게 '+Math.abs(now)+'수 메이트가 생겼어!');
    else if(lost!==null&&lost>0&&(now===null||now<0))parts.push('아깝다! 이전에는 '+lost+'수 메이트 기회가 있었는데 이 수로 놓쳤어.');
    else parts.push('아깝다! '+(Number.isFinite(r.loss)?'엔진 평가상 '+(r.loss/100).toFixed(2)+'폰만큼 형세를 잃었어.':'형세가 나빠졌어.'));
