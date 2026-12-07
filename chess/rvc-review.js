@@ -1,7 +1,7 @@
 import { explainReview } from './rvc-coach.js?v=brilliant-verified-20261207';
 // RVC bottom-sheet replay: non-interactive immutable game snapshots, no move is
 // applied to the live board. Browser-local progress is controlled by the caller.
-export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>null,onReviewPosition,beginReview,completeReview,onNeedAnalysis}){
+export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>null,onReviewPosition,beginReview,completeReview,onNeedAnalysis,canOpen=()=>true,onClose}){
  const style=document.createElement('style');
  style.textContent=`
 .rvc-replay-shade[hidden]{display:none!important}
@@ -49,8 +49,9 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
  const blocked=new Map();
  const release=()=>{for(const [el,value] of blocked)el.inert=value;blocked.clear();};
  const focusables=()=>Array.from(overlay.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')).filter(el=>!el.disabled&&el.tabIndex>=0&&el.getClientRects().length);
- const identity=(snap,meta)=>JSON.stringify([meta?.accountId??null,meta?.gameId??null,snap.fens]);
+ const identity=(snap,meta)=>JSON.stringify([meta?.accountId??null,meta?.gameId??null,!!meta?.live,snap.fens]);
  const open=meta=>{
+  if(!canOpen(meta))return false;
   const snap=getSnapshot();if(!snap?.moves?.length)return false;
   const id=identity(snap,meta);
   if(!overlay.hidden&&state?.id===id)return true;
@@ -61,7 +62,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
   for(const el of document.body.children)if(el!==overlay&&!['SCRIPT','STYLE'].includes(el.tagName)){blocked.set(el,el.inert);el.inert=true;}
   render();find('rvcReplayClose').focus();return true;
  };
- const close=()=>{if(overlay.hidden)return;if(state?.started)saved={...state};overlay.hidden=true;state=null;release();if(previousFocus?.isConnected)previousFocus.focus();previousFocus=null;};
+ const close=()=>{if(overlay.hidden)return;const meta=state?.meta;if(state?.started)saved={...state};overlay.hidden=true;state=null;release();if(previousFocus?.isConnected)previousFocus.focus();previousFocus=null;onClose?.(meta);};
  const reset=()=>{close();saved=null;};
  const report=i=>getReport(i);
  const important=i=>{
@@ -71,6 +72,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
   return ['pending','blunder','mistake','inaccuracy','brilliant','chain','collapse','mate','great','missed','losing-exchange','unnecessary'].includes(r.category)||move.san.includes('#')||move.san.includes('+');
  };
  const bubble=()=>{
+  if(!state?.started&&state?.meta?.live)return '🤖 대국 일시 정지! 지금까지 둔 수를 복습하고, 닫으면 대국을 이어서 할 수 있어.';
   if(!state?.started)return '🤖 대국이 끝났어! 아래 RVC 버튼을 누르면 내가 최선의 수와 실수를 말풍선으로 설명할게!';
   if(state.position===0)return '🤖 처음 포지션이야. 다음을 누르면 첫 수부터 복습해 볼까?';
   const i=state.position-1,m=state.moves[i],r=report(i);
@@ -78,6 +80,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
  };
  const render=()=>{
   if(!state||overlay.hidden)return;
+  if(!canOpen(state.meta)){close();return;}
   const {moves,fens,position,started}=state;
   const last=position?moves[position-1]:null;
   const board=new Chess(fens[position]);
@@ -97,12 +100,12 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
   }
   nodes.board.replaceChildren(fragment);
   nodes.help.textContent=started?'RVC · 대국 복습 · '+position+'/'+moves.length+'수 · '+(last?.san||'시작 위치')
-    :state.meta.event&&state.meta.official&&!state.meta.resigned&&state.meta.result===state.meta.player&&['green-drot','angry-piga','pigarina','red-rover'].includes(state.meta.botId)
+    :state.meta.live?'관리자 전용 · 진행 중인 대국 복습':state.meta.event&&state.meta.official&&!state.meta.resigned&&state.meta.result===state.meta.player&&['green-drot','angry-piga','pigarina','red-rover'].includes(state.meta.botId)
       ?'❄️ 이벤트 승리! 마지막 체스판이야. RVC로 끝까지 복습한 뒤 🎁 복습 완료를 누르면 이번 대국의 재료가 ×2!'
       :'대국 종료! 마지막 수의 체스판을 보고 있어. RVC 복습 시작을 눌러 줘.';
   nodes.speech.textContent=bubble();
   nodes.status.textContent=state.notice||(started?'◀ 이전 · 다음 ▶ 으로 복습해. 하이라이트를 켜면 중요한 수만 이동해.':'🤖 대국 마지막 장면을 확인해 봐!');
-  const eligibleBonus=state.meta.event&&state.meta.official&&!state.meta.resigned&&state.meta.result===state.meta.player&&['green-drot','angry-piga','pigarina','red-rover'].includes(state.meta.botId);
+  const eligibleBonus=!state.meta.live&&state.meta.event&&state.meta.official&&!state.meta.resigned&&state.meta.result===state.meta.player&&['green-drot','angry-piga','pigarina','red-rover'].includes(state.meta.botId);
   nodes.start.hidden=started;nodes.prev.hidden=!started;nodes.next.hidden=!started;nodes.highlights.hidden=!started;nodes.finish.hidden=!started||!eligibleBonus;
   nodes.prev.disabled=!started||position===0;nodes.next.disabled=!started||position>=moves.length;
   nodes.highlights.textContent='✨ 하이라이트만 보기: '+(state.highlights?'ON':'OFF');
@@ -111,6 +114,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
  };
  const step=direction=>{
   if(!state?.started)return;
+  if(!canOpen(state.meta)){close();return;}
   const {moves}=state;let next=state.position+direction;
   if(state.highlights){
    while(next>0&&next<moves.length&&!important(next-1))next+=direction;
@@ -122,6 +126,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
  };
  nodes.start.onclick=()=>{
   if(!state||state.started)return;
+  if(!canOpen(state.meta)){close();return;}
   const access=beginReview?.(state.meta);
   if(access&&!access.ok){state.notice='🔒 '+access.message;render();return;}
   state.started=true;state.position=0;state.notice='🤖 첫 수부터 차근차근 복습해 보자!';
@@ -130,7 +135,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
  nodes.prev.onclick=()=>step(-1);nodes.next.onclick=()=>step(1);
  nodes.highlights.onclick=()=>{if(!state)return;state.highlights=!state.highlights;render();};
  nodes.finish.onclick=()=>{
-  if(!state?.started||!state.reachedEnd||state.finished)return;
+  if(!state?.started||!state.reachedEnd||state.finished||state.meta.live||!canOpen(state.meta))return;
   const bonus=completeReview?.(state.meta);
   state.finished=!!bonus?.ok||bonus?.already===true;
   state.notice=bonus?.message||'복습 완료!';
