@@ -37,3 +37,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.6.1
 - On AI hit, hide the chosen index and wait for the human to choose one of their own five pieces. Correct defense shuffles only the human board; incorrect defense shuffles both. After the defense and shuffle the next exchange begins. No automatic AI retry or revealed own position before the choice.
+
+## v0.6.2
+- Five total alternating attack opportunities (not five exchanges). Attack alone never shuffles; a miss completes the opportunity unchanged. A hit triggers a blind defense guess by the defender, bot or human. Defense hit shuffles defender's deck only; defense miss shuffles both. End opportunity once, switch attacker. After five, restore original layout for final guess; five final discoveries win as before.
