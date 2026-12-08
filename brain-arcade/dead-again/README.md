@@ -55,3 +55,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.6.8
 - Fix last-defense feedback: actual chance deduction returned by rolySpend and retained with reveal; correct defense at zero displays no additional deduction. Both bot/human branches finish defense and existing waits/shuffles before original-layout guess. Regression: `node brain-arcade/dead-again/roly-zero-defense.test.cjs`; no persistence or rule changes.
+
+## v0.6.9
+- Hide AI rabbit-hit slot number and highlight, including the activity log; keep only the hit announcement until human defense. AI miss still displays its chosen slot. No rule, timing or save changes.
