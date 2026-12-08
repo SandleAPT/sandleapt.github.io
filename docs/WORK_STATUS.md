@@ -2522,3 +2522,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261208-01 — 오뚝이 AI 선택 위치 표시
 
 - GPT, review, 2026-12-08 KST. v0.6.7. AI 선택 번호와 중립 점선 강조, 내 말 그림은 그대로 유지, 토끼 발견 여부 별도 표시. 방어 선택까지 번호 유지하고 선택 후 해제. 기존 기회/대기/섞기 유지. 실제 코드 모의 UI 60건 및 문법 검사 통과. 실기기 미검증. 재현 node brain-arcade/dead-again/roly-shuffle.test.cjs.
+
+### BRAIN-20261208-02 — 오뚝이 0회 마지막 방어 표시 수정
+
+- GPT, review, 2026-12-08 KST. v0.6.8. f019ffaaa4a1ee88a5407f21ab62920a10f496d8 및 최신 main에서 오류 재현. rolySpend 실제 차감 0/1 반환, 양측 방어 결과에 저장하여 0회 정답 추가 차감 없음 표시. 규칙, 타이머, 저장 스키마/키 유지. 기존 60건 + 신규 175건 가상 시계/모의 DOM 검사 및 문법 통과. 실기기 미검증. 재현 node brain-arcade/dead-again/roly-zero-defense.test.cjs; node brain-arcade/dead-again/roly-shuffle.test.cjs.

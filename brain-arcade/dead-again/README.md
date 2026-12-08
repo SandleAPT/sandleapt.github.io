@@ -52,3 +52,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.6.7
 - Roly-poly: show AI-selected slot number and neutral dashed outline on own board, without flipping the selected piece. Show overall hit/miss separately. Keep highlight during defense selection and clear on resolution. Note: a hit plus the selected index logically identifies the rabbit; this is intentional per requested information display. Other rules unchanged.
+
+## v0.6.8
+- Fix last-defense feedback: actual chance deduction returned by rolySpend and retained with reveal; correct defense at zero displays no additional deduction. Both bot/human branches finish defense and existing waits/shuffles before original-layout guess. Regression: `node brain-arcade/dead-again/roly-zero-defense.test.cjs`; no persistence or rule changes.
