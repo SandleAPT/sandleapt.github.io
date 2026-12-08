@@ -49,3 +49,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.6.6
 - Roly-poly correction: each correct attack or defense consumes one shared chance immediately; wrong guesses consume none. Count clamps at zero; finish pending defense and restore original arrangement at zero. Existing waits, shuffle rules and five final discoveries remain.
+
+## v0.6.7
+- Roly-poly: show AI-selected slot number and neutral dashed outline on own board, without flipping the selected piece. Show overall hit/miss separately. Keep highlight during defense selection and clear on resolution. Note: a hit plus the selected index logically identifies the rabbit; this is intentional per requested information display. Other rules unchanged.

@@ -27,3 +27,6 @@
 
 /* Roly-poly result pacing */
 .roly-rest{margin:12px auto;padding:10px 12px;background:#332b43;border:1px solid #a58ac7;border-radius:10px;color:#ead9ff;text-align:center;font-size:14px}.roly-rest-track{height:6px;border-radius:99px;background:#c9b8e33b;overflow:hidden;margin-top:8px}.roly-rest-track i{display:block;height:100%;width:100%;background:#d7b4fa;transform-origin:left;animation:roly-rest-clock var(--rest-ms,5000ms) linear both}@keyframes roly-rest-clock{from{transform:scaleX(1)}to{transform:scaleX(0)}}@media(prefers-reduced-motion:reduce){.roly-rest-track i{animation:none}}
+
+/* Show AI's chosen slot without flipping the hidden piece. */
+.roly-ai-choice{margin:12px 0;padding:10px;border:1px solid #a58ac7;background:#30283e;color:#f2e5ff;border-radius:10px;text-align:center}.roly-art-piece.roly-ai-picked{outline:2px dashed #e3c277;outline-offset:-3px;background:#433651}.roly-art-piece.roly-ai-picked small{color:#ffe1a1;font-weight:800}
