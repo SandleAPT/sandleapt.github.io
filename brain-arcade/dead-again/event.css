@@ -30,3 +30,5 @@
 
 /* Show AI's chosen slot without flipping the hidden piece. */
 .roly-ai-choice{margin:12px 0;padding:10px;border:1px solid #a58ac7;background:#30283e;color:#f2e5ff;border-radius:10px;text-align:center}.roly-art-piece.roly-ai-picked{outline:2px dashed #e3c277;outline-offset:-3px;background:#433651}.roly-art-piece.roly-ai-picked small{color:#ffe1a1;font-weight:800}
+
+.roly-race{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.roly-race>div{background:#322b43;border:1px solid #a58ac7;border-radius:10px;padding:10px;text-align:center}.roly-race strong{display:block;font-size:24px;color:#f0d69e}.roly-race small{display:block;font-size:11px;color:#e1d4ee;margin-top:5px}.roly-phase{font-weight:600}

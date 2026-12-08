@@ -58,3 +58,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.6.9
 - Hide AI rabbit-hit slot number and highlight, including the activity log; keep only the hit announcement until human defense. AI miss still displays its chosen slot. No rule, timing or save changes.
+
+## v0.7.0
+- Roly-poly redesigned: opponent-deck attack never spends/shuffles; defender blindly selects own deck. Defense hit captures both positions before decrement, then shuffles both; miss shuffles defender only. Five snapshots feed one memory race, human order 1,2,3,4,5; bot 1,3,2,4,5; each miss retries same record, first five correct wins. AI memory hit probability 15%. Original wait timings and storage schema retained. Older zero-defense behavior superseded; consolidated regression `node brain-arcade/dead-again/roly-shuffle.test.cjs`.
