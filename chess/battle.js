@@ -1,5 +1,5 @@
 import {ALIENS,aliensSeason,aliensAccess,isAliens,aliensSearchCommand,chooseAliensMove} from './aliens-event.js?v=20261205-2';
-export const GLITCH_JERRY=Object.freeze({id:'story-glitch-jerry',name:'Glitch Jerry',title:'Glitch-Error',elo:5000,icon:'👾'});
+export const GLITCH_JERRY=Object.freeze({id:'story-glitch-jerry',name:'Glitch Jerry',title:'Glitch-Error',elo:3785,icon:'👾'});
 const isGlitch=bot=>bot?.id===GLITCH_JERRY.id;
 export const GLITCH_SEARCH='go movetime 6500';
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
@@ -90,7 +90,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   function rating() { return targetRating; }
   function ratingSet(value) {
     const number = Number(value);
-    const clamped = Math.max(250, Math.min(botMode ? (isGlitch(selectedBot)?5000:3995) : 2950, Number.isFinite(number) ? number : 1200));
+    const clamped = Math.max(250, Math.min(botMode ? Math.max(3000,selectedBot?.elo||0) : 2950, Number.isFinite(number) ? number : 1200));
     // Slider uses 50-point steps; numeric input may accept any integer rating.
     targetRating = Math.round(clamped);
     ratingInput.value = String(Math.round(clamped / 50) * 50);
@@ -107,9 +107,9 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   }
   function updateBotInfo(){
     if(!botInfo||!selectedBot)return;
-    if(isGlitch(selectedBot)){botInfo.textContent='👾 Glitch-Error · ELO 5000 (게임 설정) · 최대 강도 Stockfish · 최선수 전용';return;}
+    if(isGlitch(selectedBot)){botInfo.textContent='👾 Glitch-Error · ELO '+selectedBot.elo+' (게임 설정) · 최대 강도 Stockfish · 최선수 전용';return;}
     botInfo.textContent=selectedBot.premium
-      ?'💎 Premium 보스 · 설정 레이팅 3995 · 제한 없는 Stockfish 19 Lite로 도전해!'
+      ?'💎 Premium 보스 · 설정 레이팅 '+selectedBot.elo+' · 제한 없는 Stockfish 19 Lite로 도전해!'
       :selectedBot.elo>=3000
         ?'🤖 3000 Elo 목표 · 엔진 제한을 해제한 강력한 봇이야. 실제 측정 Elo는 아니야.'
         :'🎯 목표 난이도 '+selectedBot.elo+' Elo · Stockfish 기반 게임 봇이야.';
@@ -125,7 +125,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     aliensMode=!!eliteMode;
     if(leavingGlitch)ratingSet(1200);
     if(eventMode&&selectedEventBot)ratingSet(selectedEventBot.elo);
-    if(botMode&&selectedBot&&!selectedBot.premium)ratingSet(selectedBot.elo);
+    if(botMode&&selectedBot)ratingSet(selectedBot.elo);
     if(assessmentMode){
       ratingSet(getAssessmentElo());
       ratingInput.disabled=true;
@@ -174,7 +174,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       if(boss){selectedBot=boss;chooseMode(false,true);}
     }
     if(open&&!active&&initialMode==='glitch'&&canChallengeGlitch()){
-      chooseMode(false,true);selectedBot=GLITCH_JERRY;ratingSet(5000);
+      chooseMode(false,true);selectedBot=GLITCH_JERRY;ratingSet(GLITCH_JERRY.elo);
       if(botChooser)botChooser.hidden=false;if(botInput)botInput.hidden=true;
       if(modeLabel)modeLabel.textContent='👾 Glitch-Error · Chess, with Glitch Jerry';
       updateBotInfo();
@@ -225,7 +225,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(!['w','b','draw'].includes(result))return false;
     resultRecorded=true;
     const wasPractice=practiceFallback;
-    if(!practiceFallback&&isGlitch(activeBot)&&result===player&&isCheckmate?.())onBossCheckmate?.({gameId,botId:activeBot.id,elo:5000,player,result});
+    if(!practiceFallback&&isGlitch(activeBot)&&result===player&&isCheckmate?.())onBossCheckmate?.({gameId,botId:activeBot.id,elo:activeBot.elo,player,result});
     if(!practiceFallback&&!isAliens(activeBot)&&!isGlitch(activeBot)){
       if(activeBot?.id==='brilliant-iromeris-jerry'&&result===player&&isCheckmate?.()){
         onBossCheckmate?.({gameId,botId:activeBot.id,elo:activeBot.elo,player,result});
@@ -502,7 +502,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   if(botInput)botInput.onchange=()=>{
     if(active)return;
     selectedBot=bots.find(bot=>bot.id===botInput.value)||bots[0]||null;
-    if(selectedBot&&!selectedBot.premium)ratingSet(selectedBot.elo);
+    if(selectedBot)ratingSet(selectedBot.elo);
     updateBotInfo();
   };
   closeButton.onclick = () => showDialog(false);
