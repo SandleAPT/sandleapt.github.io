@@ -1,5 +1,5 @@
 import {ALIENS,aliensSeason,aliensAccess,isAliens,aliensSearchCommand,chooseAliensMove} from './aliens-event.js?v=20261205-2';
-export const GLITCH_JERRY=Object.freeze({id:'story-glitch-jerry',name:'Glitch Jerry',title:'Glitch-Error',elo:3785,icon:'👾'});
+export const GLITCH_JERRY=Object.freeze({id:'story-glitch-jerry',name:'Glitch Jerry',title:'Glitch-Error',elo:3785,displayElo:10000,icon:'👾'});
 const isGlitch=bot=>bot?.id===GLITCH_JERRY.id;
 export const GLITCH_SEARCH='go movetime 6500';
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
@@ -95,7 +95,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     targetRating = Math.round(clamped);
     ratingInput.value = String(Math.round(clamped / 50) * 50);
     ratingNumber.value = String(Math.round(clamped));
-    ratingText.textContent = Math.round(clamped) + ' Elo';
+    ratingText.textContent = (botMode&&isGlitch(selectedBot)?selectedBot.displayElo:Math.round(clamped)) + ' Elo';
   }
   function currentBot(){return selectedAliens()?ALIENS:eventMode?selectedEventBot:botMode?selectedBot:null;}
   function updateAliensSeason(){
@@ -107,7 +107,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   }
   function updateBotInfo(){
     if(!botInfo||!selectedBot)return;
-    if(isGlitch(selectedBot)){botInfo.textContent='👾 Glitch-Error · ELO '+selectedBot.elo+' (게임 설정) · 최대 강도 Stockfish · 최선수 전용';return;}
+    if(isGlitch(selectedBot)){botInfo.textContent='👾 Glitch-Error · ELO '+selectedBot.displayElo+' (보스 표시) · 최대 강도 Stockfish · 최선수 전용';return;}
     botInfo.textContent=selectedBot.premium
       ?'💎 Premium 보스 · 설정 레이팅 '+selectedBot.elo+' · 제한 없는 Stockfish 19 Lite로 도전해!'
       :selectedBot.elo>=3000
