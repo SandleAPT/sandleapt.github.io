@@ -75,3 +75,6 @@
 
 ## v0.7.0
 - 오뚝이 5개 기록 덱 기억력 대결로 개편.
+
+## v0.7.5
+- CREATION (크리에이션): AI and experimental direct WebRTC friend mode (manual offer/answer codes; STUN only, no TURN). 20s rounds, 350ms minimum pass interval. Holder loses at timeout unless CREATE active; active holder loses at 3s of continuous possession after activation/receipt, ties prioritize 3s risk. Each player's CREATE available again round+2. Scores per session; normal win reward. Host authoritative online. Real peer connectivity not verified. Existing games/event/save key unchanged.
