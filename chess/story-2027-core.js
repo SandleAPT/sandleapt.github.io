@@ -72,6 +72,57 @@ export function battleGoalEvent(stage,result){
  if(stage==='jerry'&&result?.kind==='boss'&&result.botId===JERRY_GOAL_BOT&&result.checkmate===true&&result.won===true)return 'jerry-win';
  return null;
 }
+
+ // Editable standalone routes; stage indices are chapter indices.
+ const chapter=(title,text,objective,fen,rule,solution=null)=>Object.freeze({title,text,objective,fen,rule,solution});
+ export const EXTRA_ROUTES=Object.freeze({
+ beginner:Object.freeze({
+  ending:'에필로그 · 첫 번째 별',endingText:'그레이더스의 흔적을 찾던 너는 체스 아카데미의 작은 문을 열었다. 제리는 미소 지었다. “처음의 한 수가 오늘의 너를 만들었군.” 원소의 별이 빛나고, 너는 새로운 여행을 시작한다. 입문 스토리 COMPLETE!',
+  chapters:Object.freeze([
+   chapter('첫 번째 체스 · 초록빛 광장','낯선 세계의 광장에서 그린 코어가 나타났다. “한 걸음부터 시작하자! 가운데 길을 열어 봐.”','백의 e폰을 두 칸 전진시켜 중앙을 차지해.', 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1','uci','e2e4'),
+   chapter('두 번째 체스 · 원소의 다리','다리를 건너려면 상대 폰을 잡아 길을 열어야 한다. 스튜댄츠가 대각선의 비밀을 알려 준다.','e4의 백 폰으로 d5의 흑 폰을 잡아.', '4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1','uci','e4d5'),
+   chapter('세 번째 체스 · 왕의 쉼터','코치가 말했다. “용기만큼 중요한 것이 왕의 안전이야. 두 기물이 함께 움직이는 특별한 수를 찾아봐.”','백의 킹사이드 캐슬링을 해 봐.', '4k3/8/8/8/8/8/8/4K2R w K - 0 1','uci','e1g1'),
+   chapter('네 번째 체스 · 별빛의 문','제리가 지키는 별빛의 문에 도착했다. “한 수로 체스의 여행을 마무리해 보렴.”','백으로 한 수 체크메이트를 만들어.', '7k/8/5KQ1/8/8/8/8/8 w - - 0 1','mate1')
+  ])}),
+ grandmaster:Object.freeze({
+  ending:'에필로그 · 64개의 별',endingText:'마지막 문이 열리고 우주 체스판의 64개 별이 빛났다. 제리는 고개를 끄덕였다. “위대한 마스터는 모든 수를 아는 사람이 아니라, 보이지 않는 가능성을 발견하는 사람이지.” 그레이더스의 흔적이 사라지고 두 세계가 연결되었다. GRANDMASTER STORY COMPLETE!',
+  chapters:Object.freeze([
+   chapter('첫 번째 체스 · 균열의 수호자','크렐의 균열 너머에서 두 개의 원소가 같은 순간에 빛난다. 플리크는 두 목표를 한 번에 겨누라고 한다.','나이트로 흑 킹과 퀸을 동시에 공격하는 포크를 만들어.', '3q3k/8/8/4N3/8/8/8/6K1 w - - 0 1','uci','e5f7'),
+   chapter('두 번째 체스 · 뒤집힌 법칙','마스터 그레이머가 속삭였다. “가장 강한 기물이 언제나 가장 좋은 선택은 아니야.”','폰을 나이트로 승격해 즉시 체크를 만들어.', '8/4P1k1/8/5K2/8/8/8/8 w - - 0 1','uci','e7e8n'),
+   chapter('세 번째 체스 · 미래의 갈림길','GM 스모이가 미래의 모든 갈림길을 보여 준다. 어느 길을 선택하든 승리가 보장되어야 한다.','상대의 모든 응수에 대해 두 수 이내 강제 체크메이트를 찾아.', '7k/8/5K2/5Q2/8/8/8/8 w - - 0 1','mate2'),
+   chapter('네 번째 체스 · 이로메리스의 마지막 별','제리가 최후의 시험을 제시했다. “내가 어떤 수로 응수하든, 세 수 안에 끝낼 수 있겠니?”','상대의 모든 응수에 대해 세 수 이내 강제 체크메이트를 찾아.', '7k/8/8/4K3/3Q4/8/8/8 w - - 0 1','mate3')
+  ])})
+ });
+ export function extraRoute(choice){return EXTRA_ROUTES[choice?.route]||null;}
+ // Every defence must permit a mate within the remaining white moves.
+ export function matePossible(game,n){
+  if(n<1)return false;
+  return game.moves({verbose:true}).some(m=>{
+   game.move(m);let ok;
+   try{ok=mateAfterMove(game,n);}finally{game.undo();}
+   return ok;
+  });
+ }
+ export function mateAfterMove(game,n){
+  if(game.isCheckmate())return true;
+  if(n<=1)return false;
+  const replies=game.moves({verbose:true});
+  return replies.length>0&&replies.every(reply=>{
+   game.move(reply);let ok;
+   try{ok=matePossible(game,n-1);}finally{game.undo();}
+   return ok;
+  });
+ }
+ export function toughestReply(game,n){
+  const replies=game.moves({verbose:true});let best=null,score=-1;
+  for(const reply of replies){
+   game.move(reply);let needed=1;
+   try{while(needed<n&&!matePossible(game,needed))needed++;}finally{game.undo();}
+   if(needed>score){best=reply;score=needed;}
+  }
+  return best;
+ }
+
 export const PRISONERS_GAMBIT=Object.freeze(['g1f3','d7d5','b2b3','c7c5','e2e4']);
 // The newest script explicitly covers basic/intermediate; advanced keeps the
 // previously selected standard route but awaits its own chapter confirmation.
@@ -81,17 +132,23 @@ export function beginStory(choice){
 }
 export function normalizeStory(raw){
  const c=chooseStory(raw?.choice?.level,raw?.choice?.crelPlayed);if(!c)return null;
- const stages=['prologue','move','first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete','pending'];
+ const stages=['prologue','move','first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete','pending','routeScene','routePuzzle','routeEnding','routeComplete'];
  let stage=stages.includes(raw.stage)?raw.stage:'prologue';
  if(['first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete'].includes(stage)&&!firstChessAvailable(c))stage='pending';
+ const extra=extraRoute(c);
+ if(extra&&stage==='pending'){stage='routeScene';return {choice:c,stage,index:0};}
+ if(!extra&&['routeScene','routePuzzle','routeEnding','routeComplete'].includes(stage))stage='pending';
  if(stage==='complete')stage='second'; // Migrate the old first-chess completion checkpoint.
- const limit=stage==='first'?FIRST_CHESS.panels.length:stage==='second'?SECOND_CHESS.panels.length:stage==='third'?THIRD_CHESS.panels.length:stage==='fourth'?FOURTH_CHESS.panels.length:PROLOGUE.panels.length;
+ const limit=stage==='routeScene'||stage==='routePuzzle'?extra.chapters.length:stage==='first'?FIRST_CHESS.panels.length:stage==='second'?SECOND_CHESS.panels.length:stage==='third'?THIRD_CHESS.panels.length:stage==='fourth'?FOURTH_CHESS.panels.length:PROLOGUE.panels.length;
  return {choice:c,stage,index:Math.max(0,Math.min(limit-1,Number.isInteger(raw.index)?raw.index:0))};
 }
 export function advanceStory(state,event){
  const s=normalizeStory(state);if(!s)return null;
  if(event==='next'&&s.stage==='prologue')return s.index+1<PROLOGUE.panels.length?{...s,index:s.index+1}:{...s,stage:'move',index:0};
- if(event==='legal-move'&&s.stage==='move')return {...s,stage:firstChessAvailable(s.choice)?'first':'pending',index:0};
+ if(event==='legal-move'&&s.stage==='move')return {...s,stage:extraRoute(s.choice)?'routeScene':firstChessAvailable(s.choice)?'first':'pending',index:0};
+ if(event==='next'&&s.stage==='routeScene')return {...s,stage:'routePuzzle'};
+ if(event==='route-win'&&s.stage==='routePuzzle')return s.index+1<extraRoute(s.choice).chapters.length?{...s,stage:'routeScene',index:s.index+1}:{...s,stage:'routeEnding',index:0};
+ if(event==='next'&&s.stage==='routeEnding')return {...s,stage:'routeComplete',index:0};
  if(event==='next'&&s.stage==='first')return s.index+1<FIRST_CHESS.panels.length?{...s,index:s.index+1}:{...s,stage:'token',index:0};
  if(event==='stockfish-unlocked'&&s.stage==='token')return {...s,stage:'second',index:0};
  if(event==='next'&&s.stage==='second')return {...s,stage:'gambit',index:0};
