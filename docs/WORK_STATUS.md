@@ -2554,3 +2554,5 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261209-05 — 크리에이션 추가
 
 - GPT, review, 2026-12-09 KST. v0.7.5. 9번째 홈 게임, AI/실험적 WebRTC 친구 코드 대전, 20초/350ms 패스 제한/CREATE 3초 연속 보유 위험/1라운드 쿨타임. 기회 및 타이머 코어 21건/문법 검사 통과. 실제 모바일/온라인 연결 미검증, STUN만 사용하여 일부 네트워크 연결 실패 가능. 기존 저장 및 이벤트 유지.
+
+- v0.7.5 후속: 시간 갱신 시 상태 변화 없으면 숫자와 진행바만 업데이트하여 터치 버튼 DOM 유지. 모의 UI로 메뉴/타이머/CREATE 위험/중복 정산/쿨타임/해제 검사 통과.
