@@ -64,12 +64,15 @@ export const FOURTH_CHESS=Object.freeze({
  ]),
  objective:'이로메리스 제리를 이기기'
 });
+export const GLITCH_JERRY_ID='story-glitch-jerry';
+export const GLITCH_CHESS=Object.freeze({title:'다섯 번째 체스 · 글리치 제리',panels:Object.freeze(['Glitch-Error','Chess, with “Glitch Jerry”','뭐? 글리치 제리?','Yeah, you will be loser.']),objective:'Glitch Jerry · ELO 5000 — 체크메이트로 승리하기'});
 export const COACH_GOAL_ELO=1200;
 export const JERRY_GOAL_BOT='brilliant-iromeris-jerry';
 // Only actual completed match callbacks can satisfy these objectives.
 export function battleGoalEvent(stage,result){
  if(stage==='coach'&&result?.kind==='coach'&&result.completed===true&&result.mode==='coach'&&Number.isFinite(result.elo)&&result.elo>=COACH_GOAL_ELO)return 'coach-qualified';
  if(stage==='jerry'&&result?.kind==='boss'&&result.botId===JERRY_GOAL_BOT&&result.checkmate===true&&result.won===true)return 'jerry-win';
+ if(stage==='glitch'&&result?.kind==='boss'&&result.botId===GLITCH_JERRY_ID&&result.checkmate===true&&result.won===true)return 'glitch-win';
  return null;
 }
 
@@ -93,6 +96,13 @@ export function battleGoalEvent(stage,result){
    chapter('네 번째 체스 · 이로메리스의 마지막 별','제리가 최후의 시험을 제시했다. “내가 어떤 수로 응수하든, 세 수 안에 끝낼 수 있겠니?”','상대의 모든 응수에 대해 세 수 이내 강제 체크메이트를 찾아.', '7k/8/8/4K3/3Q4/8/8/8 w - - 0 1','mate3')
   ])})
  });
+ const AFTER_GLITCH=Object.freeze([
+  chapter('여섯 번째 체스 · 오류의 조각','제리가 남긴 오류가 체스판 위를 떠돌았다. 코치가 그 조각들을 정리할 수 있는 한 수를 알려 달라고 한다.','백으로 뒷줄 체크메이트를 완성해.', '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1','mate1'),
+  chapter('일곱 번째 체스 · 역전된 세계','체스판이 뒤집히고 두 세계의 문이 겹쳤다. 플리크가 말했다. “모든 응수를 읽어야 문이 안정돼.”','백으로 두 수 이내 강제 체크메이트를 찾아.', '7k/8/8/5K2/4Q3/8/8/8 w - - 0 1','mate2'),
+  chapter('여덟 번째 체스 · 마지막 비트','글리치 제리의 목소리가 다시 들린다. “One last chess.” 마지막 원소의 빛이 왕의 길을 비춘다.','백으로 세 수 이내 강제 체크메이트를 찾아.', '6k1/8/8/4K3/4R3/8/8/8 w - - 0 1','mate3')
+ ]);
+ export const FINAL_STORY=Object.freeze({ending:'에필로그 · 오류를 넘어',endingText:'마지막 체스가 끝났다. 글리치 제리는 웃으며 손을 내밀었다. “Good game.” 체스와 CREL, 두 세계의 문이 열리고 64개의 별이 제자리로 돌아왔다. 너는 여덟 번째 체스를 끝까지 해냈다. STORY COMPLETE!'});
+ export function tailChapter(index){return AFTER_GLITCH[index]||null;}
  export function extraRoute(choice){return EXTRA_ROUTES[choice?.route]||null;}
  // Every defence must permit a mate within the remaining white moves.
  export function matePossible(game,n){
@@ -124,22 +134,23 @@ export function battleGoalEvent(stage,result){
  }
 
 export const PRISONERS_GAMBIT=Object.freeze(['g1f3','d7d5','b2b3','c7c5','e2e4']);
-// The newest script explicitly covers basic/intermediate; advanced keeps the
-// previously selected standard route but awaits its own chapter confirmation.
-export const firstChessAvailable=choice=>choice?.route==='standard'&&['basic','intermediate'].includes(choice.level);
+// All three standard difficulties share the existing four-chapter path.
+export const firstChessAvailable=choice=>choice?.route==='standard'&&['basic','intermediate','advanced'].includes(choice.level);
 export function beginStory(choice){
  const c=chooseStory(choice?.level,choice?.crelPlayed);return c?{choice:c,stage:'prologue',index:0}:null;
 }
 export function normalizeStory(raw){
  const c=chooseStory(raw?.choice?.level,raw?.choice?.crelPlayed);if(!c)return null;
- const stages=['prologue','move','first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete','pending','routeScene','routePuzzle','routeEnding','routeComplete'];
+ const stages=['prologue','move','first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete','pending','routeScene','routePuzzle','routeEnding','routeComplete','glitchScene','glitch','tailScene','tailPuzzle','finalEnding','finalComplete'];
  let stage=stages.includes(raw.stage)?raw.stage:'prologue';
  if(['first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete'].includes(stage)&&!firstChessAvailable(c))stage='pending';
  const extra=extraRoute(c);
+ if(stage==='routeEnding'||stage==='routeComplete')return {choice:c,stage:'glitchScene',index:0};
+ if(stage==='pending'&&firstChessAvailable(c))return {choice:c,stage:'first',index:0};
  if(extra&&stage==='pending'){stage='routeScene';return {choice:c,stage,index:0};}
  if(!extra&&['routeScene','routePuzzle','routeEnding','routeComplete'].includes(stage))stage='pending';
  if(stage==='complete')stage='second'; // Migrate the old first-chess completion checkpoint.
- const limit=stage==='routeScene'||stage==='routePuzzle'?extra.chapters.length:stage==='first'?FIRST_CHESS.panels.length:stage==='second'?SECOND_CHESS.panels.length:stage==='third'?THIRD_CHESS.panels.length:stage==='fourth'?FOURTH_CHESS.panels.length:PROLOGUE.panels.length;
+ const limit=stage==='glitchScene'?GLITCH_CHESS.panels.length:stage==='tailScene'||stage==='tailPuzzle'?AFTER_GLITCH.length:stage==='routeScene'||stage==='routePuzzle'?extra.chapters.length:stage==='first'?FIRST_CHESS.panels.length:stage==='second'?SECOND_CHESS.panels.length:stage==='third'?THIRD_CHESS.panels.length:stage==='fourth'?FOURTH_CHESS.panels.length:PROLOGUE.panels.length;
  return {choice:c,stage,index:Math.max(0,Math.min(limit-1,Number.isInteger(raw.index)?raw.index:0))};
 }
 export function advanceStory(state,event){
@@ -147,8 +158,13 @@ export function advanceStory(state,event){
  if(event==='next'&&s.stage==='prologue')return s.index+1<PROLOGUE.panels.length?{...s,index:s.index+1}:{...s,stage:'move',index:0};
  if(event==='legal-move'&&s.stage==='move')return {...s,stage:extraRoute(s.choice)?'routeScene':firstChessAvailable(s.choice)?'first':'pending',index:0};
  if(event==='next'&&s.stage==='routeScene')return {...s,stage:'routePuzzle'};
- if(event==='route-win'&&s.stage==='routePuzzle')return s.index+1<extraRoute(s.choice).chapters.length?{...s,stage:'routeScene',index:s.index+1}:{...s,stage:'routeEnding',index:0};
- if(event==='next'&&s.stage==='routeEnding')return {...s,stage:'routeComplete',index:0};
+ if(event==='route-win'&&s.stage==='routePuzzle')return s.index+1<extraRoute(s.choice).chapters.length?{...s,stage:'routeScene',index:s.index+1}:{...s,stage:'glitchScene',index:0};
+ if(event==='next'&&s.stage==='fourthDone')return {...s,stage:'glitchScene',index:0};
+ if(event==='next'&&s.stage==='glitchScene')return s.index+1<GLITCH_CHESS.panels.length?{...s,index:s.index+1}:{...s,stage:'glitch',index:0};
+ if(event==='glitch-win'&&s.stage==='glitch')return {...s,stage:'tailScene',index:0};
+ if(event==='next'&&s.stage==='tailScene')return {...s,stage:'tailPuzzle'};
+ if(event==='route-win'&&s.stage==='tailPuzzle')return s.index+1<AFTER_GLITCH.length?{...s,stage:'tailScene',index:s.index+1}:{...s,stage:'finalEnding',index:0};
+ if(event==='next'&&s.stage==='finalEnding')return {...s,stage:'finalComplete',index:0};
  if(event==='next'&&s.stage==='first')return s.index+1<FIRST_CHESS.panels.length?{...s,index:s.index+1}:{...s,stage:'token',index:0};
  if(event==='stockfish-unlocked'&&s.stage==='token')return {...s,stage:'second',index:0};
  if(event==='next'&&s.stage==='second')return {...s,stage:'gambit',index:0};
