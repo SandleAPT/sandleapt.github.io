@@ -2556,3 +2556,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 - GPT, review, 2026-12-09 KST. v0.7.5. 9번째 홈 게임, AI/실험적 WebRTC 친구 코드 대전, 20초/350ms 패스 제한/CREATE 3초 연속 보유 위험/1라운드 쿨타임. 기회 및 타이머 코어 21건/문법 검사 통과. 실제 모바일/온라인 연결 미검증, STUN만 사용하여 일부 네트워크 연결 실패 가능. 기존 저장 및 이벤트 유지.
 
 - v0.7.5 후속: 시간 갱신 시 상태 변화 없으면 숫자와 진행바만 업데이트하여 터치 버튼 DOM 유지. 모의 UI로 메뉴/타이머/CREATE 위험/중복 정산/쿨타임/해제 검사 통과.
+
+### BRAIN-20261210-01 — 크리에이션 온라인 지연/정산 보완
+
+- GPT, review, 2026-12-10 08:40:00 KST. v0.7.6. 방장 수신 시각 오류 2건 재현, 양측 250ms 판정 버퍼/시계 동기화/행동 seq·공 소유 세대/상태 버전/3초 응답 중단/미완료 무효/단조 보상. 코어 35건, 기존 21건, 모의 채널 19건 통과. 실제 두 기기 WebRTC 미검증. 재현 node brain-arcade/creation-online.test.cjs; node brain-arcade/creation.test.cjs. 다음 실제 기기 연결/지연 검증. 변경 creation.js, creation-online.test.cjs, index.html, README.md, WORK_STATUS.md.

@@ -78,3 +78,6 @@
 
 ## v0.7.5
 - CREATION (크리에이션): AI and experimental direct WebRTC friend mode (manual offer/answer codes; STUN only, no TURN). 20s rounds, 350ms minimum pass interval. Holder loses at timeout unless CREATE active; active holder loses at 3s of continuous possession after activation/receipt, ties prioritize 3s risk. Each player's CREATE available again round+2. Scores per session; normal win reward. Host authoritative online. Real peer connectivity not verified. Existing games/event/save key unchanged.
+
+## v0.7.6
+- Creation online protocol 2: shared 250ms authoritative reorder window, guest ping/pong clock estimate, timestamps bounded by receipt, pass ownership generation, action sequence/ack and monotonic snapshots, 3s heartbeat timeout, disconnect invalidates unfinished rounds without reward. Clock projected between snapshots; final result remains host-authoritative. Fixed window limits compensation; trusted peers, no anti-cheat or distributed atomic reward guarantee. Both browsers must update. AI rules and saves unchanged. Tests: `node brain-arcade/creation-online.test.cjs` (virtual time and mocked RTC, not real network).
