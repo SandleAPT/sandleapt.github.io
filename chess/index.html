@@ -121,6 +121,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 [hidden]#rvcAnalysisExtra,[hidden]#rvcLegend{display:none!important}
 [hidden]#story2027Open,#story2027Dialog [hidden]{display:none!important}
 #story2027Dialog::backdrop{background:#080b17cc}
+#story2027Dialog.story-glitch{border-color:#cf75ff!important;background:linear-gradient(135deg,#160d25,#231235,#122739)!important;box-shadow:0 0 25px #ac67ed66}#story2027Dialog.story-glitch .story-scene h2{color:#f2c7ff;text-shadow:2px 0 #54d5e5,-2px 0 #d4509a}
 .story-scene{padding:14px 0}.story-scene h2{font-size:20px;color:#decaff}.story-scene button{margin-bottom:8px}
 #story2027Board,.story-challenge-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:420px;aspect-ratio:1;border:2px solid #a28bc8;border-radius:7px;overflow:hidden;margin:12px auto}
 #story2027Board .story-square,.story-challenge-board .story-square{margin:0;padding:0;aspect-ratio:1;border:0;border-radius:0;min-width:0;font:clamp(22px,7vw,40px)/1 'Segoe UI Symbol','DejaVu Sans',serif}
@@ -324,8 +325,8 @@ try {
 }
 import { initSettings } from './settings.js?v=story-admin-20261209-2';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
-import { initStory2027 } from './story-2027-ui.js?v=20261209-routes2';
-import { initBattle } from './battle.js?v=story-goals-20261209';
+import { initStory2027 } from './story-2027-ui.js?v=20261209-glitch8';
+import { initBattle } from './battle.js?v=story-glitch8-20261209';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
@@ -1089,9 +1090,10 @@ battle=initBattle({
  getTurn:()=>current().turn(),
  getOutcome:()=>current().isCheckmate()?(current().turn()==='w'?'b':'w'):gameOverWithHistory(current())?'draw':null,
  isCheckmate:()=>current().isCheckmate(),
+ canChallengeGlitch:()=>storyController?.battleGoal()?.stage==='glitch',
  onBossCheckmate:result=>{
    const id=member()?.id;
-   if(unlockGlitchByMate(id,result.gameId)){
+   if(result.botId==='brilliant-iromeris-jerry'&&unlockGlitchByMate(id,result.gameId)){
      $('message').textContent='🏆 3995 Elo 이로메리스 제리 체크메이트! 👾 글리치 모드 해금! 설정에서 켜고 GodMyGL 쿠폰을 사용해 봐.';
    }
    creditStoryGoal(result.gameId,{kind:'boss',botId:result.botId,won:result.result===result.player,checkmate:current().isCheckmate()});
