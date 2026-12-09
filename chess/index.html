@@ -848,7 +848,7 @@ function applyAnalysisLevel(){
  const nextDepth=accountIsAdmin()&&flags.power==='admin'?20:Math.min(maxAnalysisDepth(),standardDepth);
  if(nextDepth===depth){draw();return;}
  depth=nextDepth;scores={};
- if(!battle?.isActive())startEngine();
+ if(!ongoingBattle()||(liveReview&&accountIsAdmin()&&battle?.isReviewPaused()))startEngine();
  draw();
 }
 function schedule(reviewPosition=rvcSheetController?.position()) {
