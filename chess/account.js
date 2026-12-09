@@ -3,7 +3,7 @@ import {githubAuthEnabled,githubStartLogin,githubRestoreSession,githubLogout} fr
 import {getEloRecord} from './elo-rating.js';
 import {uploadLimitForTier,availableAvatarIds,avatarArt,resolveAvatar,uploadedAvatars,canAppendAvatar} from './profile-avatars.js?v=admin-20261204-1';
 import {redeemGlitchPack} from './glitch-mode.js';
-import {redeemWinterCoachCoupon} from './winter-event.js';
+import {redeemWinterCoachCoupon,getWinterProgress} from './winter-event.js';
 import {tokenWallet,tokenOwns,redeemPurchaseToken,grantAchievementToken} from './purchase-tokens.js';
 import {languageFor,setLanguage,optionsInto,translate} from './user-language.js?v=language-coverage-20261203-4';
 // This is NOT secure authentication, payment processing, or shared server storage.
@@ -25,8 +25,10 @@ export const premiumTier=()=>{
  return u.premium||tokenOwns(u.id,'premium')?1:0;
 };
 export const premiumTierName=()=>['일반','Premium','Platinum Premium','Diamond Premium','관리자 Premium'][premiumTier()];
-export const maxAnalysisDepth=()=>[6,8,12,15,20][premiumTier()];
-export const availableAnalysisDepths=()=>[6,8,12,15,20][premiumTier()]>=20?[6,8,10,12,13,15,17,20]:[6,8,10,12,13,15].filter(x=>x<=maxAnalysisDepth());
+// Permanent account-local reward, including clears made before this update.
+export const hasWinterCoachUpgrade=()=>!!member()?.id&&getWinterProgress(member().id).completed===true;
+export const maxAnalysisDepth=()=>Math.max([6,8,12,15,20][premiumTier()],hasWinterCoachUpgrade()?10:0);
+export const availableAnalysisDepths=()=>[6,8,10,12,13,15,17,20].filter(x=>x<=maxAnalysisDepth());
 export const avatarLimit=()=>uploadLimitForTier(premiumTier());
 const ownsAvatarPack=()=>!!member()&&(!!member().avatarPackPurchased||isAdmin());
 const avatarChoices=()=>availableAvatarIds(premiumTier(),ownsAvatarPack());
