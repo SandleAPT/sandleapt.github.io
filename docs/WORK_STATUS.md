@@ -2538,3 +2538,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261209-01 — 오뚝이 기회 오답만 차감
 
 - GPT, review, 2026-12-09 KST. v0.7.1. 자기 덱 방어 오답만 기회 차감 및 차감 직전 양쪽 위치 기록. 정답 기회 유지. 공격 및 섞기/기억 대결 순서/대기/저장 유지. 이전 버전 실패 재현 및 새 규칙 모의 DOM 223건/문법 검사 통과. 실기기 미검증.
+
+### BRAIN-20261209-02 — HIT, STAY 카드 대결 개편
+
+- GPT, review, 2026-12-09 KST. v0.7.2. 방송 규칙 참고(https://www.puzzlthink.com/ko/hit-stay), 베팅 없는 한 라운드 이벤트판. 35장/5~12/초기 3장 1장 공개/AI 4인/HIT 반복/STAY/−1 복귀/초과·동점 판정. 기존 퀴즈 API 호환, 이벤트 피스 및 저장 유지. 신규 검사 3020건, 오뚝이 회귀 223건 및 문법 검사 통과, 실기기 미검증. 재현 node brain-arcade/dead-again/hit-stay.test.cjs.

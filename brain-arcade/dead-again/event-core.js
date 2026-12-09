@@ -12,6 +12,20 @@ const createEvent=function createEvent(){
  function outcome(s,win,now){if(!['main','prison','exile'].includes(s.phase)||s.game===null)return s;let n={...s,game:null,round:0};if(win){if(s.phase==='main'||s.game==='net')n.pieces=Math.min(5,n.pieces+1);n.wins++;n.phase=n.pieces===5?'escaped':'main';n.last=null}else if(s.phase==='main'){n.phase='prison'}else if(s.phase==='prison'){n.phase='doors';n.last=s.game}else{n.phase='cooldown';n.until=now+DAY}return n}
  function openDoor(s,index,now=Date.now(),online=false){if(s.phase!=='doors'||![0,1].includes(index))return s;const {doors,...rest}=s;if(index===0){const pieces=Math.min(5,s.pieces+1);return {...rest,pieces,phase:pieces===5?'escaped':'cooldown',until:pieces===5?0:now+DAY,game:null,round:0}}return {...rest,phase:'exile',game:choose({...rest,phase:'exile'},online),round:0}}
  function replay(s,now){if(s.phase==='escaped'||s.phase==='cooldown'&&(freeReplay||now>=s.until))return initial();return s}
+ function hitDeck(){return [...Array.from({length:7},(_,i)=>Array(7-i).fill(i+1)).flat(),...Array(7).fill(-1)]}
+ function hitSum(hand){return hand.reduce((a,b)=>a+b,0)}
+ function hitRank(hand,limit){const total=hitSum(hand);return [total<=limit?0:1,Math.abs(limit-total),-hand.length]}
+ function hitCompare(a,b,limit){const x=hitRank(a,limit),y=hitRank(b,limit);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0}
+ function hitWinners(hands,limit){let best=0;for(let i=1;i<hands.length;i++)if(hitCompare(hands[i],hands[best],limit)<0)best=i;return hands.map((_,i)=>i).filter(i=>hitCompare(hands[i],hands[best],limit)===0)}
+ function hitRound(){const deck=shuffle(hitDeck()),limit=rand(5,12),hands=Array.from({length:5},()=>[]);for(let j=0;j<3;j++)for(let i=0;i<5;i++)hands[i].push(deck.pop());return {deck,limit,hands,shown:[-1,...hands.slice(1).map(h=>h.indexOf(h.slice().sort((a,b)=>a-b)[1]))],stayed:Array(5).fill(false),stage:'show',winners:[],log:[]}}
+ function hitShouldDraw(hand,limit){const gap=limit-hitSum(hand);return gap>=3||gap<0}
+ function hitStep(r,action,index){
+ if(r.stage==='show'){if(action!=='show'||!Number.isInteger(index)||index<0||index>2)return false;r.shown[0]=index;r.stage='play';return true}
+ if(r.stage!=='play'||!['hit','stay'].includes(action)||r.stayed[0])return false;
+ if(action==='hit'&&r.deck.length){const v=r.deck.pop();r.hands[0].push(v);r.log.push('나 · HIT '+v)}else{r.stayed[0]=true;r.log.push('나 · STAY')}
+ do{for(let i=1;i<5&&r.deck.length;i++){if(r.stayed[i])continue;if(hitShouldDraw(r.hands[i],r.limit)){const v=r.deck.pop();r.hands[i].push(v);r.log.push('AI '+i+' · HIT '+v)}else{r.stayed[i]=true;r.log.push('AI '+i+' · STAY')}}}while(r.stayed[0]&&r.deck.length&&!r.stayed.every(Boolean));
+ if(!r.deck.length||r.stayed.every(Boolean)){r.stage='result';r.winners=hitWinners(r.hands,r.limit)}return true
+}
  function quiz(type){let q,a,opts,detail='',board=null,visual=null,x=rand(2,9),y=rand(2,9),z=rand(2,8);
  switch(type){
  case 0:{let b=Array.from({length:9},()=>rand(1,5)),target=rand(5,11),count=0;for(let r=0;r<3;r++)for(let c=0;c<3;c++)for(let R=r;R<3;R++)for(let C=c;C<3;C++){let sum=0;for(let i=r;i<=R;i++)for(let j=c;j<=C;j++)sum+=b[i*3+j];if(sum===target)count++}board={size:3,cells:b,target};q='아래 숫자판에서 칸의 합이 '+target+'인 직사각형은 몇 개? (한 칸도 포함)';a=count;break}
@@ -58,6 +72,6 @@ const createEvent=function createEvent(){
  // Parcel expression parser: bounded numeric operations and parentheses, no code execution.
  function calc(input){let s=String(input).replace(/\s/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');if(s.length>100||!s)return null;let p=0;function primary(){let v;if(s[p]==='('){p++;v=sum();if(s[p++]!==')')throw Error()}else{let m=s.slice(p).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);if(!m)throw Error();p+=m[0].length;v=+m[0]}while(s[p]==='!'){p++;v=fact(v);if(v===null)throw Error()}return v}function pow(){let a=primary();if(s[p]==='^'){p++;let b=unary();if(Math.abs(b)>12)throw Error();a=a**b}return a}function unary(){if(s[p]==='-'||s[p]==='+'){let op=s[p++];return (op==='-'?-1:1)*unary()}return pow()}function prod(){let a=unary();while(s[p]==='*'||s[p]==='/'){let o=s[p++],b=unary();a=o==='*'?a*b:a/b}return a}function sum(){let a=prod();while(s[p]==='+'||s[p]==='-'){let o=s[p++],b=prod();a=o==='+'?a+b:a-b}return a}try{let v=sum();return p===s.length&&Number.isFinite(v)&&Math.abs(v)<=1e80?v:null}catch{return null}}
  function parcel(){let a=rand(3,15),b=rand(2,9),c=rand(2,10),v=a*b+c,wrong=rand(0,2)===0;return {expr:a+'×'+b+'+'+c,answer:v,note:v+(wrong?pick([-2,-1,1,2]):0),target:rand(18,99),ai:[0,0,0]}}
- return {rand,pick,shuffle,prison,exile,names,mainNames,DAY,starts,ends,freeReplay,initial,normalize,eligible,choose,outcome,openDoor,replay,quiz,dice,diceCandidates,orient,magicCube,magicBottoms,cubeGeometry,rollCube,maze,mazeSize,mazeFit,cx,valid,operand,ops,apply,expression,equal,parseAnswer,answerText,calc,parcel};
+ return {hitDeck,hitSum,hitRank,hitCompare,hitWinners,hitRound,hitStep,rand,pick,shuffle,prison,exile,names,mainNames,DAY,starts,ends,freeReplay,initial,normalize,eligible,choose,outcome,openDoor,replay,quiz,dice,diceCandidates,orient,magicCube,magicBottoms,cubeGeometry,rollCube,maze,mazeSize,mazeFit,cx,valid,operand,ops,apply,expression,equal,parseAnswer,answerText,calc,parcel};
 };
 if(typeof module!=='undefined')module.exports=createEvent();else window.DeadAgain=createEvent();

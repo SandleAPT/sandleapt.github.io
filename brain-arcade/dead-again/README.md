@@ -64,3 +64,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.7.1
 - Only wrong own-deck defense guesses consume a shared chance and record both pre-shuffle rabbit positions; correct guesses retain the chance. Existing hit=both shuffle, miss=defender-only shuffle, attack rules, memory race, timings and storage unchanged.
+
+## v0.7.2
+- HIT, STAY main match now uses a 35-card deck, 5–12 limit, 3 initial cards, choose one to reveal, repeated HIT/STAY against 4 AI, visible drawn cards and showdown. No wagering, one-round event adaptation; exact ties share first place. All-bust nearest above and more-cards tie-break supported. Legacy numeric quiz API kept for compatibility; live match no longer uses it. Save key unchanged.
