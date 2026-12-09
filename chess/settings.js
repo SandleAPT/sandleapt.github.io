@@ -1,7 +1,7 @@
 // JIHO CHESS LAB settings & original procedural soundtrack.
 // Static GitHub Pages implementation: saved games and feedback are device-local.
 // External GitHub issue submission is separate and requires a GitHub account.
-import { member, openAccount, isAdmin as accountIsAdmin, setAdmin as accountSetAdmin, switchToAdminProfile, leaveAdminProfile } from './account.js?v=account-cloudsave-20261203-5';
+import { member, openAccount, isAdmin as accountIsAdmin, setAdmin as accountSetAdmin, switchToAdminProfile, leaveAdminProfile } from './account.js?v=account-full-language-20261203-6';
 const STORAGE = 'jiho-chess-settings-v1';
 const GAME = 'jiho-chess-saved-game-v1';
 const AUTOSAVE = 'jiho-chess-autosave-v1-';
