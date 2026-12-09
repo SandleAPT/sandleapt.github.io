@@ -44,6 +44,34 @@ export const SECOND_CHESS=Object.freeze({
  panels:Object.freeze(['체스만 두니까 지루하네… 잠깐, 나와 지금 딱 맞는 갬빗을 두면 재미있을 것 같은데?']),
  objective:'프리즈너스 갬빗으로 스톡피쉬를 이기기'
 });
+export const THIRD_CHESS=Object.freeze({
+ title:'세 번째 체스 · 탈옥 실패',
+ panels:Object.freeze([
+  '후후… 체스 두는 척하며 탈출로를 마련했지… 야, 셋 세면 가는 거야! 하나, 둘… 야! 왜 가!',
+  '이로써 탈출구는 다시 막혔다. 그리고 동료는 사형수가 되었고… 탈출구를 다시 마련해야 되네…'
+ ]),
+ objective:'자신의 엘로를 코치에게 평가받아 1200 이상이 되기'
+});
+export const FOURTH_CHESS=Object.freeze({
+ title:'네 번째 체스 · 탈옥, 성공…?',
+ panels:Object.freeze([
+  '경찰에게 인정받았다고 이야기하고 싶지만 경찰이 훨씬 잘하긴 하군… 그렇다면! 그냥 뛰어!!!',
+  '어이쿠… 문까지는 왔는데… 이 불길함은 뭐지?!',
+  '“후훗… 넌… 힘이 있군… 원소를 조합할 수 있겠어… 마법사들은 그레이더스의 아버지, 포시지에게 모두 진압당했다… 너만이 우리의… 마지막 희망… 원소를 조합해라!”',
+  '하지만 저는…\n“이건 명령이다.”\n저는 체스를 두고 싶어요!',
+  '“거역… 참 용기 있구나… 그래. 체스… 체스… 으아악 머리가…”',
+  '당신은… 당신은…\n이로메리스 제리 — 에일리언의 왕'
+ ]),
+ objective:'이로메리스 제리를 이기기'
+});
+export const COACH_GOAL_ELO=1200;
+export const JERRY_GOAL_BOT='brilliant-iromeris-jerry';
+// Only actual completed match callbacks can satisfy these objectives.
+export function battleGoalEvent(stage,result){
+ if(stage==='coach'&&result?.kind==='coach'&&result.completed===true&&result.mode==='coach'&&Number.isFinite(result.elo)&&result.elo>=COACH_GOAL_ELO)return 'coach-qualified';
+ if(stage==='jerry'&&result?.kind==='boss'&&result.botId===JERRY_GOAL_BOT&&result.checkmate===true&&result.won===true)return 'jerry-win';
+ return null;
+}
 export const PRISONERS_GAMBIT=Object.freeze(['g1f3','d7d5','b2b3','c7c5','e2e4']);
 // The newest script explicitly covers basic/intermediate; advanced keeps the
 // previously selected standard route but awaits its own chapter confirmation.
@@ -53,11 +81,11 @@ export function beginStory(choice){
 }
 export function normalizeStory(raw){
  const c=chooseStory(raw?.choice?.level,raw?.choice?.crelPlayed);if(!c)return null;
- const stages=['prologue','move','first','token','second','gambit','secondDone','complete','pending'];
+ const stages=['prologue','move','first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete','pending'];
  let stage=stages.includes(raw.stage)?raw.stage:'prologue';
- if(['first','token','second','gambit','secondDone','complete'].includes(stage)&&!firstChessAvailable(c))stage='pending';
+ if(['first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete'].includes(stage)&&!firstChessAvailable(c))stage='pending';
  if(stage==='complete')stage='second'; // Migrate the old first-chess completion checkpoint.
- const limit=stage==='first'?FIRST_CHESS.panels.length:stage==='second'?SECOND_CHESS.panels.length:PROLOGUE.panels.length;
+ const limit=stage==='first'?FIRST_CHESS.panels.length:stage==='second'?SECOND_CHESS.panels.length:stage==='third'?THIRD_CHESS.panels.length:stage==='fourth'?FOURTH_CHESS.panels.length:PROLOGUE.panels.length;
  return {choice:c,stage,index:Math.max(0,Math.min(limit-1,Number.isInteger(raw.index)?raw.index:0))};
 }
 export function advanceStory(state,event){
@@ -68,5 +96,10 @@ export function advanceStory(state,event){
  if(event==='stockfish-unlocked'&&s.stage==='token')return {...s,stage:'second',index:0};
  if(event==='next'&&s.stage==='second')return {...s,stage:'gambit',index:0};
  if(event==='prisoner-win'&&s.stage==='gambit')return {...s,stage:'secondDone',index:0};
+ if(event==='next'&&s.stage==='secondDone')return {...s,stage:'third',index:0};
+ if(event==='next'&&s.stage==='third')return s.index+1<THIRD_CHESS.panels.length?{...s,index:s.index+1}:{...s,stage:'coach',index:0};
+ if(event==='coach-qualified'&&s.stage==='coach')return {...s,stage:'fourth',index:0};
+ if(event==='next'&&s.stage==='fourth')return s.index+1<FOURTH_CHESS.panels.length?{...s,index:s.index+1}:{...s,stage:'jerry',index:0};
+ if(event==='jerry-win'&&s.stage==='jerry')return {...s,stage:'fourthDone',index:0};
  return s;
 }

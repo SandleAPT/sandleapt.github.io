@@ -161,6 +161,11 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   function showDialog(open,initialMode) {
     if(open&&!active&&initialMode==='winter')chooseMode(false,false,true);
     if(open&&!active&&initialMode==='aliens')chooseMode(false,true,false,true);
+    if(open&&!active&&initialMode==='coach')chooseMode(true);
+    if(open&&!active&&initialMode==='jerry'){
+      const boss=bots.find(bot=>bot.id==='brilliant-iromeris-jerry');
+      if(boss){selectedBot=boss;chooseMode(false,true);}
+    }
     if(open)updateAliensSeason();
     dialog.hidden = !open;
     if(open) { closeButton.focus(); }
@@ -324,7 +329,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(activeBot&&!isAliens(activeBot))ratingSet(activeBot.elo);
     const elo = rating();
     assessmentOpponent=elo;
-    onStart(player);
+    onStart(player,{gameId});
     label(activeBot?'🤖 '+activeBot.name+' 상대 준비 중…':(assessmentMode?'🎯 Coach 평가 · ':'🤖 ')+elo+' Elo 상대 준비 중…');
     refresh();
     showDialog(false);

@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 const names=['index.html','story-2027-ui.js','story-2027-core.js','story-prisoner.js','chess-lib.js','purchase-tokens.js','account.js'];
 const clean=s=>s.replace(/^import .*;\s*$/gm,'').replace(/\bexport /g,'');
 function fixture(src,{admin=true,date='2026-12-06T06:00:00Z',tokens=1,seed=null,walletSeed=null,failStory=false,failWallet=false}={}){
- const nodes={},storage=new Map(),events=new Map();let accountId='tester',workerStops=0,storyWrites=0;
+ const nodes={},storage=new Map(),events=new Map();let accountId='tester',workerStops=0,storyWrites=0,launched=[],launchAllowed=true;
  const node=()=>({hidden:false,disabled:false,open:false,style:{},children:[],attrs:{},listeners:{},textContent:'',checked:false,
   append(...a){this.children.push(...a);},replaceChildren(...a){this.children=a;},setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,fn){this.listeners[k]=fn;},
   showModal(){this.open=true;},close(){this.open=false;this.listeners.close?.();},reset(){},querySelectorAll(){return [yes,no];}});
@@ -21,7 +21,7 @@ function fixture(src,{admin=true,date='2026-12-06T06:00:00Z',tokens=1,seed=null,
  if(seed)storage.set(storyKey(),JSON.stringify(seed));
  const localStorage={getItem:k=>k==='jiho-admin-mode-session'?(admin?'yes':null):storage.get(k)??null,
   setItem(k,v){if(k.startsWith('jiho-story-2027-v1:')){storyWrites++;if(failStory)throw Error('QuotaExceededError');}if(k.startsWith('jiho-chess-purchase-tokens-v1:')&&failWallet)throw Error('QuotaExceededError');storage.set(k,String(v));},removeItem:k=>storage.delete(k)};
- const core=new Function(clean(src['story-2027-core.js'])+';return {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT,PROLOGUE,FIRST_CHESS,SECOND_CHESS,PRISONERS_GAMBIT,beginStory,normalizeStory,advanceStory};')();
+ const core=new Function(clean(src['story-2027-core.js'])+';return {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT,PROLOGUE,FIRST_CHESS,SECOND_CHESS,THIRD_CHESS,FOURTH_CHESS,COACH_GOAL_ELO,battleGoalEvent,PRISONERS_GAMBIT,beginStory,normalizeStory,advanceStory};')();
  const Chess=new Function(src['chess-lib.js'].replace(/export\s*\{[^}]*\};/,'')+'\nreturn Chess;')();
  const wallet=new Function('localStorage','window','Event',clean(src['purchase-tokens.js'])+';return {tokenWallet,tokenOwns,redeemPurchaseToken};')(localStorage,window,Event);
  storage.set('jiho-chess-local-accounts-v1',JSON.stringify({users:[{id:'tester',name:'Test',premium:false}],current:'tester'}));
@@ -30,7 +30,7 @@ function fixture(src,{admin=true,date='2026-12-06T06:00:00Z',tokens=1,seed=null,
  const initPrisonerChallenge=opts=>{finishWin=opts.onWin;let game=null;challenge={stop(){game=null;workerStops++;},getGame(){return game;},start(){game={};}};return challenge;};
  const deps={...core,document,window,localStorage,initPrisonerChallenge,setInterval:()=>1,clearInterval:()=>{}};
  const init=new Function(...Object.keys(deps),clean(src['story-2027-ui.js'])+';return initStory2027;')(...Object.values(deps));
- init({isAdmin:account.isAdmin,now:()=>new Date(date),member:()=>({id:accountId}),Chess,hasStockfish:account.hasStockfish,tokenBalance:account.purchaseTokenBalance,redeemToken:account.redeemItemWithToken,tokenOwns:()=>wallet.tokenOwns(accountId,'stockfish')});
+ const controller=init({isAdmin:account.isAdmin,now:()=>new Date(date),member:()=>({id:accountId}),Chess,hasStockfish:account.hasStockfish,tokenBalance:account.purchaseTokenBalance,redeemToken:account.redeemItemWithToken,tokenOwns:()=>wallet.tokenOwns(accountId,'stockfish'),getElo:()=>1250,hasJerry:()=>admin,canLaunchGoal:()=>launchAllowed,openGoalBattle:kind=>launched.push(kind)});
  const start=(idx=1)=>{$('Open').onclick();const input=$('Levels').children[idx].children[0];input.checked=true;input.listeners.change();yes.checked=true;yes.listeners.change();$('Form').listeners.submit({preventDefault(){}});};
  const tap=sq=>$('Board').children.find(n=>n.attrs['aria-label'].split(' ')[0]===sq).onclick();
  const next=()=>$('Next').onclick();
@@ -39,7 +39,7 @@ function fixture(src,{admin=true,date='2026-12-06T06:00:00Z',tokens=1,seed=null,
  const warn=()=> $('SaveWarning')?.textContent||$('Message').textContent;
  const retry=()=>$('SaveRetry').onclick();
  const reopen=()=>{$('Close').onclick();$('Open').onclick();$('Resume').onclick();};
- return {$,start,next,tap,firstGoal,saved,warn,retry,reopen,finishWin:()=>finishWin(),wallet:()=>wallet.tokenWallet(accountId),setStoryFail:v=>failStory=v,setWalletFail:v=>failWallet=v,emit:k=>window.dispatchEvent(new Event(k)),setAdmin:v=>{admin=v;window.dispatchEvent(new Event('jiho-account-change'));},writes:()=>storyWrites,workerStops:()=>workerStops,seed};
+ return {$,start,next,tap,firstGoal,saved,warn,retry,reopen,controller,launched,setLaunchAllowed:v=>launchAllowed=v,core,finishWin:()=>finishWin(),wallet:()=>wallet.tokenWallet(accountId),setStoryFail:v=>failStory=v,setWalletFail:v=>failWallet=v,emit:k=>window.dispatchEvent(new Event(k)),setAdmin:v=>{admin=v;window.dispatchEvent(new Event('jiho-account-change'));},writes:()=>storyWrites,workerStops:()=>workerStops,seed};
 }
 function run(src,{baseline=false}={}){
  if(baseline){
@@ -67,6 +67,23 @@ function run(src,{baseline=false}={}){
  test('normal story routes and existing successful saves remain unchanged',()=>{const f=fixture(src);f.firstGoal();assert.equal(f.saved().stage,'token');f.$('Redeem').onclick();assert.equal(f.saved().stage,'second');f.next();assert.equal(f.saved().stage,'gambit');cleared(f);});
  test('after reload a successful token purchase is not charged again',()=>{const first=fixture(src,{admin:false,date:'2027-01-01'});first.firstGoal();first.setStoryFail(true);first.$('Redeem').onclick();failed(first);const next=fixture(src,{admin:false,date:'2027-01-01',seed:first.saved(),walletSeed:{earned:['token-0'],spent:['token-0'],entitlements:['stockfish']}});next.$('Open').onclick();next.$('Resume').onclick();assert.equal(next.saved().stage,'token');next.$('Redeem').onclick();assert.equal(next.saved().stage,'second');assert.equal(next.wallet().spent,1);cleared(next);});
  test('save warning remains visible when token purchase itself fails',()=>{const f=fixture(src,{admin:false,date:'2027-01-01',failWallet:true});f.start();f.next();f.next();f.next();f.tap('e2');f.tap('e4');f.next();f.next();f.setStoryFail(true);f.next();failed(f);f.$('Redeem').onclick();failed(f);assert.match(f.$('Message').textContent,/저장/);assert.equal(f.wallet().spent,0);});
+ const coachResult=(elo=1200,completed=true,mode='coach')=>({kind:'coach',elo,completed,mode});
+ const bossResult=(botId='brilliant-iromeris-jerry',won=true,checkmate=true)=>({kind:'boss',botId,won,checkmate});
+ const goalSeed=stage=>({choice:{level:'basic',route:'standard',crelPlayed:true},stage,index:0});
+ const resume=stage=>{const f=fixture(src,{seed:goalSeed(stage)});f.$('Open').onclick();f.$('Resume').onclick();return f;};
+ test('old secondDone checkpoint leads to third chapter',()=>{const f=resume('secondDone');f.next();assert.equal(f.saved().stage,'third');assert.match(f.$('Chapter').textContent,/탈옥 실패/);f.next();f.next();assert.equal(f.saved().stage,'coach');assert.match(f.$('Text').textContent,/1200/);});
+ test('initial 1250 Elo does not complete coach goal',()=>{const f=resume('coach');assert.equal(f.saved().stage,'coach');assert.match(f.$('GoalInfo').textContent,/1250/);assert.equal(f.controller.battleGoal().stage,'coach');});
+ test('coach goal launch selects coach and closes dialog',()=>{const f=resume('coach');f.$('GoalLaunch').onclick();assert.equal(f.launched[0],'coach');assert.equal(f.$('Dialog').open,false);});
+ test('active match blocks launch',()=>{const f=resume('coach');f.setLaunchAllowed(false);f.$('GoalLaunch').onclick();assert.equal(f.launched.length,0);assert.equal(f.$('Dialog').open,true);});
+ test('low score and resignation and regular rating rejected',()=>{const f=resume('coach'),t=f.controller.battleGoal();for(const r of [coachResult(1199),coachResult(1250,false),coachResult(1250,true,'regular'),bossResult()])assert.equal(f.controller.completeBattleGoal(t,r),false);assert.equal(f.saved().stage,'coach');});
+ test('1200 completed coach evaluation advances while dialog closed',()=>{const f=resume('coach');f.$('GoalLaunch').onclick();const t=f.controller.battleGoal();assert.equal(f.controller.completeBattleGoal(t,coachResult(1200)).persisted,true);assert.equal(f.saved().stage,'fourth');f.$('Open').onclick();f.$('Resume').onclick();assert.match(f.$('Chapter').textContent,/탈옥, 성공/);assert.equal(f.controller.completeBattleGoal(t,coachResult(1300)),false);});
+ test('fourth story reveals Jerry and reaches boss objective',()=>{const f=resume('fourth');for(let i=0;i<5;i++)f.next();assert.match(f.$('Text').textContent,/에일리언의 왕/);f.next();assert.equal(f.saved().stage,'jerry');assert.match(f.$('GoalTitle').textContent,/이로메리스 제리/);f.$('GoalLaunch').onclick();assert.equal(f.launched[0],'jerry');});
+ test('wrong bot, loss or non-checkmate cannot clear Jerry',()=>{const f=resume('jerry'),t=f.controller.battleGoal();for(const r of [bossResult('green-core'),bossResult(undefined,false),bossResult(undefined,true,false),coachResult(1300)])assert.equal(f.controller.completeBattleGoal(t,r),false);assert.equal(f.saved().stage,'jerry');});
+ test('Jerry checkmate completes fourth chess exactly once',()=>{const f=resume('jerry'),t=f.controller.battleGoal();assert.equal(f.controller.completeBattleGoal(t,bossResult()).persisted,true);assert.equal(f.saved().stage,'fourthDone');assert.match(f.$('Text').textContent,/네 번째 체스 완료/);assert.equal(f.controller.completeBattleGoal(t,bossResult()),false);});
+ test('background coach completion save failure can retry without another match',()=>{const f=resume('coach');f.$('GoalLaunch').onclick();const t=f.controller.battleGoal();f.setStoryFail(true);assert.equal(f.controller.completeBattleGoal(t,coachResult()).persisted,false);assert.equal(f.saved().stage,'coach');f.$('Open').onclick();f.$('Resume').onclick();failed(f);assert.match(f.$('Chapter').textContent,/네 번째 체스/);f.setStoryFail(false);f.retry();assert.equal(f.saved().stage,'fourth');cleared(f);});
+ test('administrator ticket invalid after role revocation',()=>{const f=resume('coach'),t=f.controller.battleGoal();f.setAdmin(false);assert.equal(f.controller.completeBattleGoal(t,coachResult()),false);f.setAdmin(true);assert.equal(f.controller.completeBattleGoal(t,coachResult()),false);assert.equal(f.saved().stage,'coach');});
+ test('new story invalidates old goal ticket',()=>{const f=resume('coach'),t=f.controller.battleGoal();f.start();assert.equal(f.controller.completeBattleGoal(t,coachResult()),false);assert.equal(f.saved().stage,'prologue');});
+ test('unwritten advanced route cannot enter new chapters',()=>{const f=resume('coach');for(const stage of ['coach','jerry','fourthDone'])assert.equal(f.core.normalizeStory({choice:{level:'advanced',crelPlayed:true},stage,index:0}).stage,'pending');});
  return {passed:results.length,tests:results};
 }
 module.exports={run,names};

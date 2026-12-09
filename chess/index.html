@@ -185,6 +185,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
  <button id="story2027PrisonerRetry" class="control" type="button">▶ 갬빗 대국 시작</button>
  <p class="muted">백으로 체크메이트하면 완료됩니다. 무승부·패배 시 재도전하세요. 대국을 닫으면 해당 대국은 처음부터 다시 시작합니다.</p>
  </section>
+ <section id="story2027BattleGoal" hidden style="border:1px solid #bda5f9;border-radius:12px;padding:14px;text-align:center;margin:12px 0">
+  <div id="story2027GoalIcon" aria-hidden="true" style="font-size:42px"></div>
+  <h3 id="story2027GoalTitle"></h3><p id="story2027GoalInfo"></p>
+  <button id="story2027GoalLaunch" type="button" class="battle-quick-open">▶ 목표 대국 열기</button>
+  <p class="muted">대국이 끝나면 스토리 모드에서 이어서 플레이하세요.</p>
+ </section>
  <p id="story2027Message" role="status"></p>
   <p id="story2027SaveWarning" role="alert" hidden style="color:#ffe2a3;border:1px solid #ba8e49;border-radius:8px;padding:10px"></p>
   <button id="story2027SaveRetry" type="button" class="control" hidden>다시 저장</button>
@@ -316,8 +322,8 @@ try {
 }
 import { initSettings } from './settings.js?v=ko-labels-20261206';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
-import { initStory2027 } from './story-2027-ui.js?v=20261206-save-1';
-import { initBattle } from './battle.js?v=admin-live-rvc-20261207';
+import { initStory2027 } from './story-2027-ui.js?v=20261209-chess34';
+import { initBattle } from './battle.js?v=story-goals-20261209';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
@@ -1038,10 +1044,21 @@ function setupRvcSheet(){
  });
 }
 initAccount(()=>{});
-initStory2027({isAdmin:accountIsAdmin,member,Chess,hasStockfish,tokenBalance:purchaseTokenBalance,redeemToken:redeemItemWithToken,tokenOwns:()=>storyTokenOwns(member()?.id,'stockfish'),
+let storyBattleTicket=null;
+const storyController=initStory2027({isAdmin:accountIsAdmin,member,Chess,hasStockfish,tokenBalance:purchaseTokenBalance,redeemToken:redeemItemWithToken,tokenOwns:()=>storyTokenOwns(member()?.id,'stockfish'),
+ getElo:()=>getEloRecord().elo,hasJerry,canLaunchGoal:()=>!!battle&&!ongoingBattle()&&!storyEngineActive,
+ openGoalBattle:kind=>{if(!battle||ongoingBattle()||storyEngineActive)return;if(battle.isActive())battle.stop();battle.showDialog(true,kind);},
  acquireStoryEngine:()=>{if(battle?.isActive())return false;storyEngineActive=true;if(engine){engine.terminate();engine=null;}ready=false;busy=null;pending=[];$('status').textContent='스토리 대국 중 · 분석 일시 정지';return true;},
  releaseStoryEngine:()=>{storyEngineActive=false;if(!engine&&!battle?.isActive())startEngine();}
 });
+function creditStoryGoal(gameId,resultData){
+ if(!storyBattleTicket||storyBattleTicket.gameId!==gameId)return;
+ const outcome=storyController?.completeBattleGoal(storyBattleTicket.goal,resultData);
+ if(outcome?.completed){
+  storyBattleTicket=null;
+  $('message').textContent+=outcome.persisted?' · 🌌 스토리 목표 달성! 이어서 플레이해 줘.':' · ⚠️ 스토리 목표는 달성했지만 저장하지 못했어. 스토리 모드에서 다시 저장해 줘.';
+ }
+}
 setupShareMenu();
 rvcSheetController=setupRvcSheet();
 initPresence(member);
@@ -1066,6 +1083,7 @@ battle=initBattle({
    if(unlockGlitchByMate(id,result.gameId)){
      $('message').textContent='🏆 3995 Elo 이로메리스 제리 체크메이트! 👾 글리치 모드 해금! 설정에서 켜고 GodMyGL 쿠폰을 사용해 봐.';
    }
+   creditStoryGoal(result.gameId,{kind:'boss',botId:result.botId,won:result.result===result.player,checkmate:current().isCheckmate()});
  },
  getPlyCount:()=>cursor,
  getCoachCheckpoint:player=>{
@@ -1095,7 +1113,8 @@ battle=initBattle({
  getLegalMoves:()=>current().moves({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),
  isGameOver:()=>gameOverWithHistory(current()),
  makeMove:uci=>move(uci.slice(0,2),uci.slice(2,4),uci[4]||'q',true),
- onStart:color=>{
+ onStart:(color,meta)=>{
+  storyBattleTicket={gameId:meta?.gameId,goal:storyController?.battleGoal()};
   // iPhone Safari may kill a second large Web Worker. Pause analysis while playing.
   if(engine){engine.terminate();engine=null;}
   ready=false;busy=null;pending=[];
@@ -1105,9 +1124,9 @@ battle=initBattle({
   closePromotion();$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
- onStop:()=>{if(liveReview)rvcSheetController?.reset();if(cursor>0)rvcReviewReady=true;selected=null;draw();if(!engine)startEngine();},
+ onStop:()=>{storyBattleTicket=null;if(liveReview)rvcSheetController?.reset();if(cursor>0)rvcReviewReady=true;selected=null;draw();if(!engine)startEngine();},
  onFinished:data=>{rvcReviewReady=true;recordFinishedBattle(data);draw();},
- onReviewReady:data=>queueRvcSheet(data),
+ onReviewReady:data=>{storyBattleTicket=null;queueRvcSheet(data);},
  onEventGameFinished:data=>{
    rvcReviewReady=true;
    const id=member()?.id;
@@ -1128,6 +1147,7 @@ battle=initBattle({
    if(update){
      $('message').textContent='🎓 Coach Elo 평가 완료! '+update.before+' → '+update.after+' Elo ('+(update.after>=update.before?'+':'')+(update.after-update.before)+')';
      evaluateGrandmaster();
+     creditStoryGoal(result.gameId,{kind:'coach',completed:!result.resigned,mode:update.mode,elo:update.after});
    }
  },
  showMessage:text=>{$('message').textContent=text;}
