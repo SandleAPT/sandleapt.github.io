@@ -1,7 +1,10 @@
 import {ALIENS,aliensSeason,aliensAccess,isAliens,aliensSearchCommand,chooseAliensMove} from './aliens-event.js?v=20261205-2';
+export const GLITCH_JERRY=Object.freeze({id:'story-glitch-jerry',name:'Glitch Jerry',title:'Glitch-Error',elo:5000,icon:'👾'});
+const isGlitch=bot=>bot?.id===GLITCH_JERRY.id;
+export const GLITCH_SEARCH='go movetime 6500';
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, getCoachCheckpoint, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, isAdmin=()=>false, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, onReviewReady, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, getCoachCheckpoint, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, isAdmin=()=>false, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, canChallengeGlitch=()=>false, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, onReviewReady, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -87,7 +90,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   function rating() { return targetRating; }
   function ratingSet(value) {
     const number = Number(value);
-    const clamped = Math.max(250, Math.min(botMode ? 3995 : 2950, Number.isFinite(number) ? number : 1200));
+    const clamped = Math.max(250, Math.min(botMode ? (isGlitch(selectedBot)?5000:3995) : 2950, Number.isFinite(number) ? number : 1200));
     // Slider uses 50-point steps; numeric input may accept any integer rating.
     targetRating = Math.round(clamped);
     ratingInput.value = String(Math.round(clamped / 50) * 50);
@@ -104,6 +107,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   }
   function updateBotInfo(){
     if(!botInfo||!selectedBot)return;
+    if(isGlitch(selectedBot)){botInfo.textContent='👾 Glitch-Error · ELO 5000 (게임 설정) · 최대 강도 Stockfish · 최선수 전용';return;}
     botInfo.textContent=selectedBot.premium
       ?'💎 Premium 보스 · 설정 레이팅 3995 · 제한 없는 Stockfish 19 Lite로 도전해!'
       :selectedBot.elo>=3000
@@ -113,6 +117,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   }
   function chooseMode(coach,botsMode=false,eventBotsMode=false,eliteMode=false){
     if(active)return;
+    if(isGlitch(selectedBot))selectedBot=bots[0]||null;
     assessmentMode=!!coach;
     botMode=!!botsMode;
     eventMode=!!eventBotsMode;
@@ -139,7 +144,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     }
     if(botChooser)botChooser.hidden=!botMode||selectedAliens();
     if(customRating)customRating.hidden=botMode||eventMode;
-    if(botInput&&selectedBot)botInput.value=selectedBot.id;
+    if(botInput&&selectedBot){botInput.hidden=false;botInput.value=selectedBot.id;}
     if(botMode&&!selectedAliens())updateBotInfo();
     if(coachNotice)coachNotice.hidden=!assessmentMode;
     if(modeLabel)modeLabel.textContent=selectedAliens()?'🛸 Aliens · 최선수 전용':assessmentMode?'Coach · Elo 평가':eventMode?'❄️ 12월 한정 체스봇':botMode?'체스봇 챌린지':'일반 Stockfish 대국';
@@ -166,6 +171,12 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       const boss=bots.find(bot=>bot.id==='brilliant-iromeris-jerry');
       if(boss){selectedBot=boss;chooseMode(false,true);}
     }
+    if(open&&!active&&initialMode==='glitch'&&canChallengeGlitch()){
+      chooseMode(false,true);selectedBot=GLITCH_JERRY;ratingSet(5000);
+      if(botChooser)botChooser.hidden=false;if(botInput)botInput.hidden=true;
+      if(modeLabel)modeLabel.textContent='👾 Glitch-Error · Chess, with Glitch Jerry';
+      updateBotInfo();
+    }else if(open&&botInput)botInput.hidden=isGlitch(selectedBot);
     if(open)updateAliensSeason();
     dialog.hidden = !open;
     if(open) { closeButton.focus(); }
@@ -194,6 +205,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     updateAssessmentBadge();updateAliensSeason();
   }
   function getChosenMove(engineMove) {
+    if(isGlitch(activeBot))return getLegalMoves().includes(engineMove)?engineMove:null;
     if(isAliens(activeBot))return chooseAliensMove(engineMove,getLegalMoves());
     const elo = rating();
     if(activeBot?.premium||elo>=1320) return engineMove;
@@ -211,7 +223,8 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(!['w','b','draw'].includes(result))return false;
     resultRecorded=true;
     const wasPractice=practiceFallback;
-    if(!practiceFallback&&!isAliens(activeBot)){
+    if(!practiceFallback&&isGlitch(activeBot)&&result===player&&isCheckmate?.())onBossCheckmate?.({gameId,botId:activeBot.id,elo:5000,player,result});
+    if(!practiceFallback&&!isAliens(activeBot)&&!isGlitch(activeBot)){
       if(activeBot?.id==='brilliant-iromeris-jerry'&&result===player&&isCheckmate?.()){
         onBossCheckmate?.({gameId,botId:activeBot.id,elo:activeBot.elo,player,result});
       }
@@ -229,14 +242,14 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     // Hand the finished match to the dedicated review UI, including immutable
     // event metadata. Training fallback results never receive event rewards.
     onReviewReady?.({gameId,botId:activeBot?.id||null,elo:isAliens(activeBot)?null:rating(),player,result,
-      event:eventMode,practice:wasPractice||aliensPreviewMatch,resigned:false,official:!wasPractice&&!aliensPreviewMatch});
+      event:eventMode,practice:wasPractice||aliensPreviewMatch,resigned:false,official:!wasPractice&&!aliensPreviewMatch&&!isGlitch(activeBot)});
     return true;
   }
   function fallbackToPracticeBot(reason) {
     if(!active)return;
-    if(isAliens(activeBot)){
+    if(isAliens(activeBot)||isGlitch(activeBot)){
       destroyWorker();
-      label('⚠️ Aliens 엔진 연결 실패 · 대국 종료 후 다시 도전해 줘.');
+      label('⚠️ '+(isGlitch(activeBot)?'Glitch Jerry':'Aliens')+' 엔진 연결 실패 · 대국 종료 후 다시 도전해 줘.');
       return;
     }
     if(startupTimer)clearTimeout(startupTimer);
@@ -280,9 +293,10 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     }
     label(activeBot?.id==='electro'?'⚡ 일렉트로 '+rating()+' Elo · '+electroMoveCount+'번째 수 생각 중…':activeBot?'🤖 '+activeBot.name+' 생각 중…':'🤖 Stockfish가 생각 중… (' + rating() + ' Elo 목표)');
     worker.postMessage('position fen ' + fen);
-    if(isAliens(activeBot)){
+    if(isAliens(activeBot)||isGlitch(activeBot)){
+      if(isGlitch(activeBot)&&!canChallengeGlitch()){stop();return;}
       if(aliensPreviewMatch&&!isAdmin()){stop();return;}
-      worker.postMessage(aliensSearchCommand);
+      worker.postMessage(isGlitch(activeBot)?GLITCH_SEARCH:aliensSearchCommand);
       const id=generation;
       searchTimer=setTimeout(()=>{if(id===generation&&thinking)fallbackToPracticeBot('엔진 응답 시간 초과');},45000);
       return;
@@ -291,6 +305,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   }
   function start() {
     if(active)return;
+    if(isGlitch(selectedBot)&&!canChallengeGlitch()){label('스토리 다섯 번째 체스에서 다시 도전해 줘.');chooseMode(false);return;}
     if(selectedAliens()&&updateAliensSeason()==='locked'){label('🛸 Aliens는 2027년 2월에만 도전할 수 있어.');return;}
     if(eventMode&&!isEventOpen?.()){label('❄️ 이 이벤트는 2026년 12월에만 참여할 수 있어.');showDialog(false);return;}
     if(eventMode&&selectedEventBot&&!canChallengeEventBot?.(selectedEventBot.id)){
@@ -303,13 +318,13 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       onNeedPurchase?.();
       return;
     }
-    if(!(selectedAliens()&&currentAliensAccess()==='preview')&&!canUseStockfish()){
+    if(!isGlitch(currentBot())&&!(selectedAliens()&&currentAliensAccess()==='preview')&&!canUseStockfish()){
       label('🔒 구매목록에서 Stockfish를 먼저 해금해야 해.');
       showDialog(false);
       onNeedPurchase?.();
       return;
     }
-    if(assessmentMode&&!hasPlayerAccount()){
+    if((assessmentMode||isGlitch(currentBot()))&&!hasPlayerAccount()){
       label('Coach Elo 평가는 로그인이 필요해.');
       showDialog(false);
       onNeedAccount?.();
@@ -358,6 +373,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
           if(line.startsWith('uciok')) {
             const unrestricted=isAliens(activeBot)||!!activeBot&&(activeBot.premium||activeBot.elo>=3000);
             worker.postMessage('setoption name UCI_LimitStrength value '+(!unrestricted));
+            if(isGlitch(activeBot)){worker.postMessage('setoption name Skill Level value 20');worker.postMessage('setoption name MultiPV value 1');}
             if(!unrestricted)worker.postMessage('setoption name UCI_Elo value ' + Math.max(1320, elo));
             worker.postMessage('isready');
           }
@@ -369,11 +385,11 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
             requestedFen = null;
             const engineMove = line.match(/^bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/)?.[1];
             if(original !== getFen() || getTurn() === player) return;
-            if(!engineMove&&!isAliens(activeBot))return;
+            if(!engineMove&&!isAliens(activeBot)&&!isGlitch(activeBot))return;
             const chosen = getChosenMove(engineMove);
-            if(!chosen){if(isAliens(activeBot))fallbackToPracticeBot('Invalid bestmove');return;}
+            if(!chosen){if(isAliens(activeBot)||isGlitch(activeBot))fallbackToPracticeBot('Invalid bestmove');return;}
             const success = makeMove(chosen);
-            if(!success) {if(isAliens(activeBot))fallbackToPracticeBot('Illegal bestmove');else label('엔진이 합법적인 수를 두지 못했어.');return;}
+            if(!success) {if(isAliens(activeBot)||isGlitch(activeBot))fallbackToPracticeBot('Illegal bestmove');else label('엔진이 합법적인 수를 두지 못했어.');return;}
             tryPlay();
           }
         }
@@ -384,7 +400,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     }
   }
   function pauseForReview(){
-    if(!isAdmin()||!active||resultRecorded||reviewPaused||!ready||thinking||getTurn()!==player||isGameOver())return false;
+    if(!isAdmin()||isGlitch(activeBot)||!active||resultRecorded||reviewPaused||!ready||thinking||getTurn()!==player||isGameOver())return false;
     reviewPractice=practiceFallback;reviewPaused=true;destroyWorker();
     label('관리자 RVC 복습 중 · 대국 일시 정지');return true;
   }
@@ -405,7 +421,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     const official=!practiceFallback&&ready&&played;
     const result=player==='w'?'b':'w';
     resultRecorded=true;
-    if(official&&!isAliens(activeBot)){
+    if(official&&!isAliens(activeBot)&&!isGlitch(activeBot)){
       const data={gameId,elo:rating(),player,result,resigned:true};
       if(!eventMode)onFinished?.(data);
       if(assessmentMode)onAssessmentFinished?.({...data,elo:assessmentOpponent});
@@ -416,7 +432,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     refresh();
     onStop?.();
     if(played)onReviewReady?.({gameId,botId:activeBot?.id||null,elo:isAliens(activeBot)?null:rating(),player,result,
-      event:eventMode,practice:practiceFallback||aliensPreviewMatch,resigned:true,official:official&&!aliensPreviewMatch});
+      event:eventMode,practice:practiceFallback||aliensPreviewMatch,resigned:true,official:official&&!aliensPreviewMatch&&!isGlitch(activeBot)});
     label(official?'🏳️ 기권 · 패배로 기록됐어.':'🏳️ 기권 · 대국을 종료했어. (평가 기록 없음)');
     assessmentOpponent=null;
     lastCoachCheckpoint=0;coachCheckpointText='';
@@ -464,7 +480,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   if(aliensBtn)aliensBtn.onclick=()=>{if(updateAliensSeason()!=='locked')chooseMode(false,true,false,true);};
   if(aliensOpen)aliensOpen.onclick=()=>{if(updateAliensSeason()!=='locked')showDialog(true,'aliens');};
   window.addEventListener('jiho-account-change',()=>{
-    if(active&&aliensPreviewMatch&&!isAdmin()){stop();}
+    if(active&&((aliensPreviewMatch&&!isAdmin())||(isGlitch(activeBot)&&!canChallengeGlitch()))){stop();}
     if(!active&&selectedAliens()&&currentAliensAccess()==='locked')chooseMode(false);
     updateAliensSeason();
   });
