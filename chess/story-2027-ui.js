@@ -1,4 +1,4 @@
-import {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT,PROLOGUE,FIRST_CHESS,SECOND_CHESS,THIRD_CHESS,FOURTH_CHESS,COACH_GOAL_ELO,battleGoalEvent,beginStory,normalizeStory,advanceStory,extraRoute,mateAfterMove,toughestReply} from './story-2027-core.js?v=20261209-routes2';
+import {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT,PROLOGUE,FIRST_CHESS,SECOND_CHESS,THIRD_CHESS,FOURTH_CHESS,COACH_GOAL_ELO,battleGoalEvent,beginStory,normalizeStory,advanceStory,extraRoute,mateAfterMove,toughestReply,GLITCH_CHESS,FINAL_STORY,tailChapter} from './story-2027-core.js?v=20261209-glitch8';
 import {initPrisonerChallenge} from './story-prisoner.js?v=20261206-3';
 
 export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>null,Chess,hasStockfish=()=>false,tokenBalance=()=>0,redeemToken=()=>({ok:false}),tokenOwns=()=>false,acquireStoryEngine=()=>true,releaseStoryEngine=()=>{},getElo=()=>null,hasJerry=()=>false,canLaunchGoal=()=>false,openGoalBattle=()=>{}}={}){
@@ -39,7 +39,7 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
   if(activeKey&&unsaved.has(activeKey))return normalizeStory(unsaved.get(activeKey));
   try{return activeKey?normalizeStory(JSON.parse(localStorage.getItem(activeKey)||'null')):null;}catch{return null;}
  }
- function reset(){challenge.stop();selected=null;crelPlayed=null;state=null;board=null;boardKey=null;square=null;promote.hidden=true;puzzleControls.hidden=true;form.reset();form.hidden=false;result.hidden=true;saveWarning='';showSaveWarning();$('story2027CrelLink').hidden=true;$('story2027Resume').hidden=!load();}
+ function reset(){dialog.classList.remove('story-glitch');challenge.stop();selected=null;crelPlayed=null;state=null;board=null;boardKey=null;square=null;promote.hidden=true;puzzleControls.hidden=true;form.reset();form.hidden=false;result.hidden=true;saveWarning='';showSaveWarning();$('story2027CrelLink').hidden=true;$('story2027Resume').hidden=!load();}
  function refresh(){
   const a=access(),locked=a==='locked',nextKey=storageKey();
   if(activeKey!==nextKey){goalEpoch++;if(dialog.open)dialog.close();activeKey=nextKey;reset();}
@@ -47,17 +47,17 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
   $('story2027Status').textContent=a==='preview'?'관리자 전용 미리보기':'2027 · 스토리';
   $('story2027Badge').textContent=a==='preview'?'관리자 미리보기':'정식 공개';
   if(locked){if(dialog.open)dialog.close();reset();}
-  if(!locked&&dialog.open&&['token','coach','jerry'].includes(state?.stage))render();
+  if(!locked&&dialog.open&&['token','coach','jerry','glitch'].includes(state?.stage))render();
   return a;
  }
  function transition(event){if(access()==='locked'||!state||activeKey!==storageKey())return;state=advanceStory(state,event);save();render();}
  function renderBoard(){
   const el=$('story2027Board'),message=$('story2027Message');el.replaceChildren();
   if(!Chess){message.textContent='체스 규칙을 불러오지 못했어요.';return;}
-  const puzzle=state?.stage==='routePuzzle'?extraRoute(state.choice)?.chapters[state.index]:null;
+  const puzzle=state?.stage==='tailPuzzle'?tailChapter(state.index):state?.stage==='routePuzzle'?extraRoute(state.choice)?.chapters[state.index]:null;
   const key=state?.stage+':'+state?.choice?.level+':'+state?.index;
   if(!board||boardKey!==key){board=puzzle?new Chess(puzzle.fen):new Chess();boardKey=key;square=null;puzzleMoves=puzzle?.rule.startsWith('mate')?Number(puzzle.rule.slice(-1)):0;promote.hidden=true;}
-  const active=()=>dialog.open&&access()!=='locked'&&activeKey===storageKey()&&['move','routePuzzle'].includes(state?.stage)&&boardKey===key;
+  const active=()=>dialog.open&&access()!=='locked'&&activeKey===storageKey()&&['move','routePuzzle','tailPuzzle'].includes(state?.stage)&&boardKey===key;
   const targets=square?board.moves({square,verbose:true}):[];
   function play(m){
    if(!active())return;
@@ -103,23 +103,24 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
   form.hidden=true;result.hidden=false;
   $('story2027Route').textContent=ROUTES[state.choice.route];
   $('story2027Level').textContent='선택한 실력: '+LEVELS.find(l=>l.id===state.choice.level).label;
-  const route=extraRoute(state.choice),chapter=route?.chapters[state.index];
-  const scene=state.stage==='prologue'||state.stage==='move'?PROLOGUE:state.stage==='first'||state.stage==='token'?FIRST_CHESS:['second','gambit','secondDone'].includes(state.stage)?SECOND_CHESS:['third','coach'].includes(state.stage)?THIRD_CHESS:['fourth','jerry','fourthDone'].includes(state.stage)?FOURTH_CHESS:null;
-  $('story2027Chapter').textContent=['routeScene','routePuzzle'].includes(state.stage)?chapter.title:['routeEnding','routeComplete'].includes(state.stage)?route.ending:scene?.title||'다음 이야기 준비 중';
-  $('story2027Text').textContent=state.stage==='routeScene'?chapter.text:state.stage==='routePuzzle'?'목표: '+chapter.objective:state.stage==='routeEnding'?route.endingText:state.stage==='routeComplete'?'🏆 스토리 완료! 모든 챕터를 클리어했어요. 다시 선택에서 다른 루트나 처음부터 도전할 수 있어요.':['prologue','first','second','third','fourth'].includes(state.stage)?scene.panels[state.index]:state.stage==='secondDone'?'두 번째 체스 완료!':state.stage==='fourthDone'?'네 번째 체스 완료! 다음 대국은 준비 중입니다.':state.stage==='pending'?'프롤로그 완료! 선택한 실력의 다음 대국은 준비 중입니다.':'목표: '+scene.objective;
+  const route=extraRoute(state.choice),chapter=['tailScene','tailPuzzle'].includes(state.stage)?tailChapter(state.index):route?.chapters[state.index];
+  const scene=['glitchScene','glitch'].includes(state.stage)?GLITCH_CHESS:state.stage==='prologue'||state.stage==='move'?PROLOGUE:state.stage==='first'||state.stage==='token'?FIRST_CHESS:['second','gambit','secondDone'].includes(state.stage)?SECOND_CHESS:['third','coach'].includes(state.stage)?THIRD_CHESS:['fourth','jerry','fourthDone'].includes(state.stage)?FOURTH_CHESS:null;
+  $('story2027Chapter').textContent=['routeScene','routePuzzle','tailScene','tailPuzzle'].includes(state.stage)?chapter.title:['finalEnding','finalComplete'].includes(state.stage)?FINAL_STORY.ending:scene?.title||'다음 이야기 준비 중';
+  $('story2027Text').textContent=['routeScene','tailScene'].includes(state.stage)?chapter.text:['routePuzzle','tailPuzzle'].includes(state.stage)?'목표: '+chapter.objective:state.stage==='finalEnding'?FINAL_STORY.endingText:state.stage==='finalComplete'?'🏆 스토리 완료! 모든 챕터를 클리어했어요. 다시 선택에서 다른 루트나 처음부터 도전할 수 있어요.':['prologue','first','second','third','fourth','glitchScene'].includes(state.stage)?scene.panels[state.index]:state.stage==='secondDone'?'두 번째 체스 완료!':state.stage==='fourthDone'?'네 번째 체스 완료! 그런데 체스판에 오류가 나타나기 시작했다…':state.stage==='pending'?'프롤로그 완료! 선택한 실력의 다음 대국은 준비 중입니다.':'목표: '+scene.objective;
   $('story2027Message').textContent='';
-  $('story2027Next').hidden=!['prologue','first','second','secondDone','third','fourth','routeScene','routeEnding'].includes(state.stage);
-  $('story2027Next').textContent=state.stage==='routeEnding'?'완료 ✓':state.stage==='routeScene'?'퍼즐 시작 ▶':'다음 ▶';
-  $('story2027Board').hidden=!['move','routePuzzle'].includes(state.stage);
-  puzzleControls.hidden=state.stage!=='routePuzzle';promote.hidden=true;
+  $('story2027Next').hidden=!['prologue','first','second','secondDone','third','fourth','fourthDone','routeScene','glitchScene','tailScene','finalEnding'].includes(state.stage);
+  $('story2027Next').textContent=state.stage==='finalEnding'?'완료 ✓':['routeScene','tailScene'].includes(state.stage)?'퍼즐 시작 ▶':'다음 ▶';
+  $('story2027Board').hidden=!['move','routePuzzle','tailPuzzle'].includes(state.stage);
+  puzzleControls.hidden=!['routePuzzle','tailPuzzle'].includes(state.stage);promote.hidden=true;
   $('story2027Token').hidden=state.stage!=='token';
   $('story2027Prisoner').hidden=state.stage!=='gambit';
-  const goal=['coach','jerry'].includes(state.stage);
+  const goal=['coach','jerry','glitch'].includes(state.stage);
   $('story2027BattleGoal').hidden=!goal;
-  if(goal){const coaching=state.stage==='coach',elo=getElo();$('story2027GoalIcon').textContent=coaching?'🎓':'👑';$('story2027GoalTitle').textContent=coaching?'목표 Elo '+COACH_GOAL_ELO:'이로메리스 제리 · 에일리언의 왕';$('story2027GoalInfo').textContent=coaching?(Number.isFinite(elo)?'현재 Elo '+elo+' · ':'')+'코치 대국을 끝까지 완료하면 평가 결과로 확인해요. 기본 Elo만으로는 통과할 수 없어요.':hasJerry()?'3995 Elo 목표 난이도 · 체크메이트로 승리하세요.':'기존 제리 해금 조건(Platinum Premium 이상)을 먼저 충족하세요.';$('story2027GoalLaunch').textContent=coaching?'🎓 코치 평가 대국 열기':'♟️ 이로메리스 제리 대국 열기';}
+  if(goal){const coaching=state.stage==='coach',glitch=state.stage==='glitch',elo=getElo();$('story2027GoalIcon').textContent=glitch?'👾':coaching?'🎓':'👑';$('story2027GoalTitle').textContent=glitch?'Glitch Jerry · ELO 5000':coaching?'목표 Elo '+COACH_GOAL_ELO:'이로메리스 제리 · 에일리언의 왕';$('story2027GoalInfo').textContent=glitch?'Glitch-Error · 최선수 전용 · Stockfish 최대 강도 · 게임 내 설정 Elo 5000 (실측 아님). 체크메이트로 승리하세요.':coaching?(Number.isFinite(elo)?'현재 Elo '+elo+' · ':'')+'코치 대국을 끝까지 완료하면 평가 결과로 확인해요. 기본 Elo만으로는 통과할 수 없어요.':hasJerry()?'3995 Elo 목표 난이도 · 체크메이트로 승리하세요.':'기존 제리 해금 조건(Platinum Premium 이상)을 먼저 충족하세요.';$('story2027GoalLaunch').textContent=glitch?'👾 Glitch Jerry 대국 열기':coaching?'🎓 코치 평가 대국 열기':'♟️ 이로메리스 제리 대국 열기';}
+  dialog.classList.toggle('story-glitch',['glitchScene','glitch'].includes(state.stage));
   if(state.stage!=='gambit')challenge.stop();
   else if(!challenge.getGame()){$('story2027PrisonerNotice').textContent='1.Nf3 d5 2.b3 c5 3.e4 포지션에서 시작해 백으로 승리하세요.';$('story2027PrisonerRetry').hidden=false;$('story2027PrisonerRetry').textContent='▶ 갬빗 대국 시작';}
-  if(['move','routePuzzle'].includes(state.stage))renderBoard();else{board=null;boardKey=null;square=null;}
+  if(['move','routePuzzle','tailPuzzle'].includes(state.stage))renderBoard();else{board=null;boardKey=null;square=null;}
   if(state.stage==='token'){
    const admin=isAdmin(),owned=hasStockfish(),count=tokenBalance();
    $('story2027TokenInfo').textContent=admin?'관리자 체험: 실제 토큰은 소모하지 않습니다.':owned?(tokenOwns()?'구매토큰으로 이미 해금했습니다.':'이미 Stockfish를 사용할 수 있어요. 다시 구매할 필요는 없습니다.'):'보유 구매토큰: '+count+'개 · 필요: 1개';
@@ -142,7 +143,7 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
  $('story2027SaveRetry').onclick=()=>{if(access()==='locked'||!dialog.open||!state||activeKey!==storageKey())return;save();};
  $('story2027Next').onclick=()=>transition('next');
  $('story2027GoalLaunch').onclick=()=>{
-  if(access()==='locked'||!activeKey||activeKey!==storageKey()||!['coach','jerry'].includes(state?.stage))return;
+  if(access()==='locked'||!activeKey||activeKey!==storageKey()||!['coach','jerry','glitch'].includes(state?.stage))return;
   if(!canLaunchGoal()){$('story2027Message').textContent='진행 중인 대국을 먼저 끝내 주세요.';return;}
   const kind=state.stage;dialog.close();openGoalBattle(kind);
  };
@@ -172,7 +173,7 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
  function battleGoal(){
   if(access()==='locked'||!activeKey||activeKey!==storageKey())return null;
   const checkpoint=state||load();
-  if(!['coach','jerry'].includes(checkpoint?.stage))return null;
+  if(!['coach','jerry','glitch'].includes(checkpoint?.stage))return null;
   return {key:activeKey,stage:checkpoint.stage,epoch:goalEpoch};
  }
  function completeBattleGoal(ticket,resultData){
