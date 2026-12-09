@@ -2542,3 +2542,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261209-02 — HIT, STAY 카드 대결 개편
 
 - GPT, review, 2026-12-09 KST. v0.7.2. 방송 규칙 참고(https://www.puzzlthink.com/ko/hit-stay), 베팅 없는 한 라운드 이벤트판. 35장/5~12/초기 3장 1장 공개/AI 4인/HIT 반복/STAY/−1 복귀/초과·동점 판정. 기존 퀴즈 API 호환, 이벤트 피스 및 저장 유지. 신규 검사 3020건, 오뚝이 회귀 223건 및 문법 검사 통과, 실기기 미검증. 재현 node brain-arcade/dead-again/hit-stay.test.cjs.
+
+### BRAIN-20261209-03 — 승리의 징표 및 메인 매치 난도 개선
+
+- GPT, review, 2026-12-09 KST. v0.7.3. 탈출 징표 보관(이전 탈출 이관, 재도전 유지), 네모 직접 입력/불규칙 5~6판, 수식 신호등 9칸, 그라데이션 7회, 다른 6종 이벤트용 심화 문제. 코어 2707건, 오뚝이 223건, HIT/STAY 3019건 및 문법 통과. 실기기/새 UI 미검증. 다음 이벤트 효과 미정.

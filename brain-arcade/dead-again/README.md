@@ -67,3 +67,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.7.2
 - HIT, STAY main match now uses a 35-card deck, 5–12 limit, 3 initial cards, choose one to reveal, repeated HIT/STAY against 4 AI, visible drawn cards and showdown. No wagering, one-round event adaptation; exact ties share first place. All-bust nearest above and more-cards tie-break supported. Legacy numeric quiz API kept for compatibility; live match no longer uses it. Save key unchanged.
+
+## v0.7.3
+- Victory mark (`victoryMark: true`) awarded on escape, including legacy escaped saves and red-door escape; retained across replays/cooldown. Next-event use unspecified. Live rectangle match uses 5–6 irregular grids, zero cells and typed answers. Signal: 9-character valid equations, duplicate-aware feedback, 10 guesses. Gradation: seven sorted cubes, sum <=30, at most two per number, seven rounds and tie rematch. Six other event challenge adaptations: stack penalty, coin memory, constrained bingo purchases, semantic clue word, block expression, tactical point gomoku. Legacy quiz API retained. Not exact broadcast simulation. References https://www.puzzlthink.com/ko/survival-games/devils-plan-3 and individual guides.
