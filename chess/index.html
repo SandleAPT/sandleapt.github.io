@@ -142,6 +142,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
     <button id="winterMakeBun" type="button">🍞 팥 넣어 호빵 완성</button>
   </div>
   <p id="winterMessage" role="status" aria-live="polite"></p>
+<p id="winterDepthReward" class="winter-items">🎁 호빵 완성 보상: 코치 강화 · 분석 깊이 10 영구 해금</p>
   <p class="winter-items">⚡ 일렉트로: 처음 1000 Elo, 이후 매 수 무작위 난이도! 첫 승리나 패배 뒤에는 영원히 사라져. 체크메이트 승리 시 🎁 행운의 보따리 획득, 패배 시 자유 대국에 드문 이상 현상!</p>
   <p class="winter-items">🧑‍🏫 12월의 Coach는 쿠폰 <code>Event.com12_2026</code>을 사용하면 등장해. 실제 체스 대국에서 이겨야 구운 고기를 전달할 수 있어!</p>
 </section>
@@ -212,6 +213,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 })();
 </script>
 <main><section><div class="line"><b id="boardTopSide">♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div id="evaluationBar" class="bar" aria-label="백과 흑의 평가 막대"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line"><b id="boardBottomSide">♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
+<button id="winterCoachToggle" class="control" type="button" hidden aria-pressed="false">🎓 강화 코치 켜기</button>
 <div id="adminCoachAdvice" class="admin-coach-advice" hidden></div>
 <div id="jihoGlitcherResult" class="jiho-glitch-info" role="status" aria-live="polite"></div>
 <div class="battle-box" id="battleControls">
@@ -292,7 +294,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 })();
 </script>
 <script type="importmap">
-{"imports":{"./account.js?v=account-cloudsave-20261203-5":"./account.js?v=admin-avatars-20261204-1","./account.js?v=account-full-language-20261203-6":"./account.js?v=admin-avatars-20261204-1","./account.js":"./account.js?v=admin-avatars-20261204-1"}}
+{"imports":{"./account.js?v=account-cloudsave-20261203-5":"./account.js?v=winter-coach-depth-20261209","./account.js?v=account-full-language-20261203-6":"./account.js?v=winter-coach-depth-20261209","./account.js":"./account.js?v=winter-coach-depth-20261209","./winter-event.js":"./winter-event.js?v=depth-reward-20261209","./winter-event.js?v=rvc-event-x2-1":"./winter-event.js?v=depth-reward-20261209"}}
 </script>
 <script type="module">
 // Load chess rules from our own site first, then try a CDN as backup.
@@ -335,7 +337,7 @@ import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './a
 import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegularBotDefeat } from './elo-rating.js';
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js?v=brilliant-verified-20261207';
-import { initAccount, member, purchaseTokenBalance, redeemItemWithToken, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
+import { initAccount, member, purchaseTokenBalance, redeemItemWithToken, hasScenario, hasPremium, hasJerry, hasStockfish, hasWinterCoachUpgrade, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
 import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=avatar-packs-20261204-1';
 import { initPresence } from './presence.js?v=online-20261204-1';
 import { installLanguageUI } from './user-language.js?v=ko-labels-20261207';
@@ -519,6 +521,7 @@ const stopAnalysisEngine=()=>{if(engine){engine.terminate();engine=null;}ready=f
 const rvcVisible=()=>!!(accountIsAdmin()&&getAdminTools().rvcLive);
 let customFen=null;
 let standardDepth=6;
+let winterCoachEnabled=false,winterRewardKey=null;
 const cache=new Map();
 const current=()=>cursor?new Chess(moves[cursor-1].fen):new Chess(customFen||undefined);
 const fenAt=i=>i?moves[i-1].fen:new Chess(customFen||undefined).fen();
@@ -669,9 +672,14 @@ function renderBestMoveArrow(board,game){
 }
 function draw(){
  const tools=getAdminTools();
+ const reward=hasWinterCoachUpgrade(),coachToggle=$('winterCoachToggle');
+ const coachVisible=!battle?.isActive()&&((accountIsAdmin()&&tools.coach)||(reward&&winterCoachEnabled));
+ coachToggle.hidden=!reward||!!battle?.isActive();
+ coachToggle.setAttribute('aria-pressed',String(winterCoachEnabled));
+ coachToggle.textContent=winterCoachEnabled?'🎓 강화 코치 끄기':'🎓 강화 코치 켜기';
  const adviceBox=$('adminCoachAdvice');
  if(adviceBox){
-  adviceBox.hidden=!(accountIsAdmin()&&tools.coach&&!battle?.isActive());
+  adviceBox.hidden=!coachVisible;
   if(!adviceBox.hidden){
    const analysis=scores[cursor];
    const best=bestMoveSan(current(),analysis?.best);
@@ -692,7 +700,7 @@ function draw(){
  const p=g.get(sq),b=document.createElement('button');
  b.className='square '+(((files.indexOf(sq[0])+Number(sq[1]))%2)?'dark':'light')+((selected===sq||last?.from===sq||last?.to===sq)?' selected':'');
  b.setAttribute('aria-label',sq+(p?' '+p.color+p.type:''));
- if(accountIsAdmin()&&tools.coach&&!battle?.isActive()&&scores[cursor]?.best?.slice(2,4)===sq)b.classList.add('coach-hint');
+ if(coachVisible&&scores[cursor]?.best?.slice(2,4)===sq)b.classList.add('coach-hint');
 
  if(i%8===0){const x=document.createElement('small');x.className='coord rank';x.textContent=sq[1];b.append(x);}
  if(i>=56){const x=document.createElement('small');x.className='coord file';x.textContent=sq[0];b.append(x);}
@@ -826,9 +834,11 @@ function move(from,to,promotion='q',byEngine=false){
 }
 function refreshDepthOptions(){
  const sel=$('depth'),available=availableAnalysisDepths();
- const requested=Number(sel.value)||standardDepth;
+ const rewardKey=hasWinterCoachUpgrade()?member()?.id:null;
+ let requested=Number(sel.value)||standardDepth;
+ if(rewardKey!==winterRewardKey){winterCoachEnabled=false;winterRewardKey=rewardKey;if(rewardKey)requested=Math.max(requested,10);}
  sel.replaceChildren();
- for(const d of available){const option=document.createElement('option');option.value=String(d);option.textContent=d+' · '+(d===6?'기본':d>=17?'관리자':premiumTierName());sel.append(option);}
+ for(const d of available){const option=document.createElement('option');option.value=String(d);option.textContent=d+' · '+(d===6?'기본':d===10&&hasWinterCoachUpgrade()?'12월 이벤트 보상':d>=17?'관리자':premiumTierName());sel.append(option);}
  standardDepth=available.includes(requested)?requested:Math.min(maxAnalysisDepth(),available.at(-1));
  sel.value=String(standardDepth);
 }
@@ -910,6 +920,7 @@ $('back').onclick=()=>{
 $('next').onclick=()=>{if(battle?.isActive())return;cursor=Math.min(moves.length,cursor+1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();};
 $('reset').onclick=()=>{rvcSheetController?.reset();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;draw();schedule();};
 $('flip').onclick=()=>{flipped=!flipped;draw();};
+$('winterCoachToggle').onclick=()=>{if(!hasWinterCoachUpgrade()||battle?.isActive())return;winterCoachEnabled=!winterCoachEnabled;draw();};
 $('depth').onchange=e=>{
  standardDepth=Math.min(maxAnalysisDepth(),Number(e.target.value));
  applyAnalysisLevel();
@@ -1157,6 +1168,7 @@ function renderWinterEvent(){
  const currentMember=member(),id=currentMember?.id;
  const p=getWinterProgress(id),open=winterEventOpen();
  const progress=$('winterProgress'),countdown=$('winterCountdown');
+ $('winterDepthReward').textContent=p.completed?'🎁 획득 완료 · 코치 강화 및 분석 깊이 10 영구 해금!':'🎁 호빵 완성 보상: 코치 강화 · 분석 깊이 10 영구 해금';
  $('decemberOpeningNotice').hidden=!open;
  countdown.textContent=open?'⛄ 이벤트 진행 중 · 2026년 12월 31일 종료':'📅 2026년 12월 한정 이벤트 · 현재 신규 참여 종료';
  progress.textContent=!id?'🔒 로그인한 뒤 이벤트를 시작할 수 있어.':p.completed
@@ -1181,7 +1193,7 @@ for(const [button,action] of [['winterMakeFire','fire'],['winterGrillMeat','gril
   renderWinterEvent();
  };
 }
-window.addEventListener('jiho-winter-event-updated',renderWinterEvent);
+window.addEventListener('jiho-winter-event-updated',()=>{renderWinterEvent();applyAnalysisLevel();});
 window.addEventListener('jiho-account-change',renderWinterEvent);
 renderWinterEvent();
 connectAppearanceToSettings();
@@ -1202,7 +1214,7 @@ window.addEventListener('jiho-account-change',()=>{
  rvcEnabled=false;rvcAuthorizedGame=false;
  applyAnalysisLevel();draw();
 });
-applyAppearance();draw();startEngine();
+applyAppearance();applyAnalysisLevel();if(!engine)startEngine();
 installLanguageUI(member);
 installCouponControls();
 installGlitchMode({getMember:member,isAdmin:accountIsAdmin,getFen:()=>current().fen(),isBattleActive:()=>!!battle?.isActive(),Chess});
