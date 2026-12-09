@@ -65,7 +65,7 @@ export const FOURTH_CHESS=Object.freeze({
  objective:'이로메리스 제리를 이기기'
 });
 export const GLITCH_JERRY_ID='story-glitch-jerry';
-export const GLITCH_CHESS=Object.freeze({title:'다섯 번째 체스 · 글리치 제리',panels:Object.freeze(['Glitch-Error','Chess, with “Glitch Jerry”','뭐? 글리치 제리?','Yeah, you will be loser.']),objective:'Glitch Jerry · ELO 5000 — 체크메이트로 승리하기'});
+export const GLITCH_CHESS=Object.freeze({title:'다섯 번째 체스 · 글리치 제리',panels:Object.freeze(['Glitch-Error','Chess, with “Glitch Jerry”','뭐? 글리치 제리?','Yeah, you will be loser.']),objective:'Glitch Jerry · ELO 3785 — 체크메이트로 승리하기'});
 export const COACH_GOAL_ELO=1200;
 export const JERRY_GOAL_BOT='brilliant-iromeris-jerry';
 // Only actual completed match callbacks can satisfy these objectives.
