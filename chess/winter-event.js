@@ -123,5 +123,5 @@ export function winterCraft(id,action){
   state.bread--;state.redBean--;state.completed=true;state.completedAt=new Date().toISOString();
  }else return {ok:false,message:'알 수 없는 제작 행동이야.'};
  if(!persist(id,state))return {ok:false,message:'제작 저장에 실패했어.'};
- return {ok:true,message:action==='fire'?'🔥 나뭇가지 2개로 불을 피웠어!':action==='grill'?'🥩 고기를 구웠어!':action==='coach'?'🧑‍🏫 Coach에게 구운 고기를 전달했어!':'🎉 호빵 완성! 겨울간식 모먼트 성공! 🏆',state};
+ return {ok:true,message:action==='fire'?'🔥 나뭇가지 2개로 불을 피웠어!':action==='grill'?'🥩 고기를 구웠어!':action==='coach'?'🧑‍🏫 Coach에게 구운 고기를 전달했어!':'🎉 호빵 완성! 겨울간식 모먼트 성공! 🏆 코치 강화 및 분석 깊이 10 영구 해금!',state};
 }
