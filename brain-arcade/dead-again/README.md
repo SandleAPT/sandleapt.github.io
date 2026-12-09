@@ -61,3 +61,6 @@ Tests: node brain-arcade/dead-again/event.test.cjs; node --check brain-arcade/de
 
 ## v0.7.0
 - Roly-poly redesigned: opponent-deck attack never spends/shuffles; defender blindly selects own deck. Defense hit captures both positions before decrement, then shuffles both; miss shuffles defender only. Five snapshots feed one memory race, human order 1,2,3,4,5; bot 1,3,2,4,5; each miss retries same record, first five correct wins. AI memory hit probability 15%. Original wait timings and storage schema retained. Older zero-defense behavior superseded; consolidated regression `node brain-arcade/dead-again/roly-shuffle.test.cjs`.
+
+## v0.7.1
+- Only wrong own-deck defense guesses consume a shared chance and record both pre-shuffle rabbit positions; correct guesses retain the chance. Existing hit=both shuffle, miss=defender-only shuffle, attack rules, memory race, timings and storage unchanged.
