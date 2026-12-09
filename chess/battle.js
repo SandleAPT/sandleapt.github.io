@@ -117,11 +117,13 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   }
   function chooseMode(coach,botsMode=false,eventBotsMode=false,eliteMode=false){
     if(active)return;
-    if(isGlitch(selectedBot))selectedBot=bots[0]||null;
+    const leavingGlitch=isGlitch(selectedBot);
+    if(leavingGlitch)selectedBot=bots[0]||null;
     assessmentMode=!!coach;
     botMode=!!botsMode;
     eventMode=!!eventBotsMode;
     aliensMode=!!eliteMode;
+    if(leavingGlitch)ratingSet(1200);
     if(eventMode&&selectedEventBot)ratingSet(selectedEventBot.elo);
     if(botMode&&selectedBot&&!selectedBot.premium)ratingSet(selectedBot.elo);
     if(assessmentMode){
