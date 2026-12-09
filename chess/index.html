@@ -322,9 +322,9 @@ try {
     throw new Error('chess.js failed to load: '+networkError);
   }
 }
-import { initSettings } from './settings.js?v=ko-labels-20261206';
+import { initSettings } from './settings.js?v=story-admin-20261209-2';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
-import { initStory2027 } from './story-2027-ui.js?v=20261209-chess34';
+import { initStory2027 } from './story-2027-ui.js?v=20261209-routes2';
 import { initBattle } from './battle.js?v=story-goals-20261209';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js';
@@ -1082,7 +1082,7 @@ settingsController=initSettings({
   rvcSheetController?.reset();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;
   draw();schedule();
  },
- onAdmin:()=>{applyAnalysisLevel();draw();}
+ onAdmin:()=>{storyController?.refresh();applyAnalysisLevel();draw();}
 });
 battle=initBattle({
  getFen:()=>current().fen(),
