@@ -483,7 +483,6 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
         resultRecorded=true;
         stop();
         label('👾 생존 목표 달성! 스토리에서 이어서 플레이해 줘.');
-        showMessage?.('👾 글리치 제리 생존 목표 달성! 스토리 모드에서 이어서 플레이해 줘.');
         return;
       }
     }
