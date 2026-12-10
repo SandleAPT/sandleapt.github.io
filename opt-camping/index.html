@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#132f36"><title>OPT Camping · 오프트 캠핑</title><link rel="stylesheet" href="style.css?v=002"></head>
-<body><main><header><div><strong>⛺ OPT <span>CAMPING</span></strong><small>오프트 캠핑 · WORLD PROTOTYPE / v0.0.2</small></div><div class="headerActions"><button id="themeBtn" aria-label="테마 변경">🌙 다크</button><button id="mapBtn">지도 🧭</button></div></header>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#132f36"><title>OPT Camping · 오프트 캠핑</title><link rel="stylesheet" href="style.css?v=003"></head>
+<body><main><header><div><strong>⛺ OPT <span>CAMPING</span></strong><small>오프트 캠핑 · WORLD PROTOTYPE / v0.0.3</small></div><div class="headerActions"><button id="themeBtn" aria-label="테마 변경">🌙 다크</button><button id="mapBtn">지도 🧭</button></div></header>
 <section id="hud"><div><label>❤️ HP <output id="hpText">100</output></label><progress id="hp" max="100" value="100"></progress></div><div><label>⚡ STAMINA <output id="stText">100</output></label><progress id="st" max="100" value="100"></progress></div></section>
 <section id="viewport"><canvas id="world" aria-label="2D 탐험 월드"></canvas><div id="location"></div><div id="hint" role="status">외딴섬의 텐트에서 시작! 나무를 모아 배를 제작하자.</div></section>
 <section id="bag"><span id="inventory"></span><button id="craft">🛶 배 제작 (나무 8)</button><button id="eat">🍓 먹기</button><button id="save">저장</button></section>
 <section id="controls"><div id="joystick" aria-label="원형 이동 조이스틱" role="group"><span class="stickGuide">↑</span><span class="stickGuide right">→</span><span class="stickGuide down">↓</span><span class="stickGuide left">←</span><span id="stickKnob"></span></div><div class="actions"><button data-key="run">달리기</button><button data-key="guard">방어</button><button id="gather">채집 / 조사</button></div></section>
 <footer>WASD / 방향키 이동 · Shift 달리기 · Space 방어 · E 채집 · M 지도 · 모바일 원형 조이스틱 지원<br>개발판: 메인 캠프·퍼즐·코어 최종 외형은 미구현. 청크 생성 상태는 화면에서 확인할 수 있어.</footer></main>
 <dialog id="map"><h2>세계 지도</h2><canvas id="mapCanvas" width="320" height="320"></canvas><p>코어 (0, 0) · 외딴섬 (0, -1000)</p><div id="destinations"></div><p id="target"></p><button id="closeMap">닫기</button></dialog>
-<script src="world.js?v=002"></script><script src="controls.js?v=002"></script><script src="game.js?v=002"></script></body></html>
+<script src="world.js?v=003"></script><script src="controls.js?v=003"></script><script src="sprites.js?v=003"></script><script src="game.js?v=003"></script></body></html>

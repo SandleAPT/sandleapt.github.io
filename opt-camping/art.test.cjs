@@ -1,0 +1,10 @@
+const assert=require("node:assert/strict");let painted=0,created=0,draws=0;
+const ctx=new Proxy({}, {get(t,k){if(k in t)return t[k];return (...args)=>{if(k==="fill"||k==="fillRect")painted++;if(k==="drawImage")draws++;};},set(t,k,v){t[k]=v;return true;}});
+global.document={createElement(){created++;return {width:0,height:0,getContext(){return ctx;}};}};
+require("./sprites.js");const A=global.OPTArt;
+assert.equal(A.SPEED,16);assert.equal(A.direction(0,1),"n");assert.equal(A.direction(0,-1),"s");assert.equal(A.direction(1,0),"e");assert.equal(A.direction(-1,0),"w");assert.equal(A.direction(0,0,"n"),"n");
+for(const k of ["wood","stone","berry","tent","boat"])A.draw(ctx,k,0,0);
+for(const d of ["n","s","e","w"])for(let i=0;i<3;i++)A.draw(ctx,"player",10,10,d,i);
+assert.equal(A.cached,17);assert(painted>100);assert.equal(draws,17);
+A.draw(ctx,"wood",5,5);assert.equal(created,17);assert.equal(draws,18);
+console.log("OPT art checks passed");
