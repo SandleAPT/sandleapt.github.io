@@ -1,5 +1,9 @@
 # 공동 작업 현황
 
+### OPT-20261210-02 — 시작 텐트·테마·원형 조이스틱
+
+- GPT, `done` (핵심 로직 및 모의 포인터 이벤트 검증), 2026-12-10 14:48:00 KST. v0.0.2. 외딴섬 중앙 고정 텐트, 신규 시작은 텐트 앞, 기존 좌표/인벤토리 저장 유지. Dark/Light UI 테마 별도 저장, 원형 아날로그 조이스틱 및 키보드 병행, 멀티터치/취소/포커스 해제 처리. 20개 검사 통과. 실제 모바일 및 Pages 반영은 별도 확인. 변경 opt-camping/index.html, style.css, game.js, controls.js, controls.test.cjs, README.md. 재현 node opt-camping/controls.test.cjs 및 world.test.cjs. 다른 게임 및 메인 캠프/코어 변경 없음.
+
 ### OPT-20261210-01 — OPT Camping 청크 월드
 
 - GPT, `done` (청크 엔진 직접 검증, 브라우저/Pages 확인 별도), 2026-12-10 14:48:00 KST. v0.0.1. 신규 opt-camping/에 HTML/CSS/world.js/game.js/world.test.cjs/README.md. 16×16 청크, 96 LRU, 고정 좌표 5섬과 원점 코어 임시 표시, 육지/항해 이동, 채집·배 제작·체력/스태미나·음식·지도·로컬 저장. 핵심 함수 21개 검사 통과; 실제 브라우저 및 모바일 미검증. 메인캠프/최종 코어 디자인/퍼즐/전투 피해/단검 회피/문명/희귀광석 미구현. 다음: node opt-camping/world.test.cjs 및 Pages /opt-camping/?v=001 실제 조작 확인. 기존 루트·다른 게임 변경 없음.
