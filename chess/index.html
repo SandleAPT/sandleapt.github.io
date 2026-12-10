@@ -356,6 +356,56 @@ const decemberOpeningLines = [
 ];
 const activeOpeningLines=()=>winterEventOpen()?[...decemberOpeningLines,...openingLines]:openingLines;
 const openingLines = [
+  // Expanded named opening variations; standard names, no speculative custom aliases.
+  ["Scandinavian Defense: Main Line (스칸디 · 메인라인)",["e4","d5","exd5","Qxd5","Nc3","Qa5"]],
+  ["Scandinavian Defense: Valencian Variation (스칸디 · 발렌시아)",["e4","d5","exd5","Qxd5","Nc3","Qd8"]],
+  ["Scandinavian Defense: Gubinsky-Melts Defense (스칸디 · 구빈스키 멜츠)",["e4","d5","exd5","Qxd5","Nc3","Qd6"]],
+  ["Scandinavian Defense: Modern Variation (스칸디 · 모던)",["e4","d5","exd5","Nf6"]],
+  ["Scandinavian Defense: Marshall Variation (스칸디 · 마셜)",["e4","d5","exd5","Nf6","d4","Nxd5"]],
+  ["Scandinavian Defense: Portuguese Gambit (스칸디 · 포르투갈 갬빗)",["e4","d5","exd5","Nf6","d4","Bg4"]],
+  ["Scandinavian Defense: Richter Variation (스칸디 · 리히터)",["e4","d5","exd5","Nf6","d4","g6"]],
+  ["Scandinavian Defense: Schiller-Pytel Variation (스칸디 · 실러 피텔)",["e4","d5","exd5","Qxd5","Nc3","Qd6","d4","c6"]],
+  ["Scandinavian Defense: Bronstein Variation (스칸디 · 브론스타인)",["e4","d5","exd5","Qxd5","Nc3","Qd6","d4","Nf6","Nf3","a6"]],
+  ["Scandinavian Defense: Classical Variation (스칸디 · 클래식)",["e4","d5","exd5","Qxd5","Nc3","Qa5","d4","Nf6","Nf3","Bf5"]],
+  ["Scandinavian Defense: Grünfeld Variation (스칸디 · 그룬펠드)",["e4","d5","exd5","Qxd5","Nc3","Qa5","d4","Nf6","Nf3","Bf5","Ne5","c6","g4"]],
+  ["Scandinavian Defense: Lasker Variation (스칸디 · 라스커)",["e4","d5","exd5","Qxd5","Nc3","Qa5","d4","Nf6","Nf3","Bg4","h3"]],
+  ["Scandinavian Defense: Anderssen Counterattack (스칸디 · 안데르센)",["e4","d5","exd5","Qxd5","Nc3","Qa5","d4","e5"]],
+  ["Scandinavian Defense: Anderssen Counterattack, Göteborg System (스칸디 · 예테보리)",["e4","d5","exd5","Qxd5","Nc3","Qa5","d4","e5","Nf3"]],
+  ["Scandinavian Defense: Anderssen Counterattack, Collijn Variation (스칸디 · 콜린)",["e4","d5","exd5","Qxd5","Nc3","Qa5","d4","e5","Nf3","Bg4"]],
+  ["Scandinavian Defense: Anderssen Counterattack, Orthodox Attack (스칸디 · 오소독스)",["e4","d5","exd5","Qxd5","Nc3","Qa5","d4","e5","dxe5","Nc6","Nf3","Bb4","Bd2"]],
+  ["Scandinavian Defense: Blackburne-Kloosterboer Gambit (스칸디 · 블랙번 클로스터부어)",["e4","d5","exd5","c6"]],
+  ["Scandinavian Defense: Blackburne Gambit (스칸디 · 블랙번 갬빗)",["e4","d5","exd5","c6","dxc6","Nxc6"]],
+  ["Scandinavian Defense: Boehnke Gambit (스칸디 · 뵌케 갬빗)",["e4","d5","exd5","e5","dxe6","Bxe6"]],
+  ["Scandinavian Defense: Valencian Variation, Main Line (스칸디 · 발렌시아 메인라인)",["e4","d5","exd5","Qxd5","Nc3","Qd8","d4","Nf6","Nf3","Bg4"]],
+  ["Scandinavian Defense: Valencian Variation, Ilundain Variation (스칸디 · 일룬다인)",["e4","d5","exd5","Qxd5","Nc3","Qd8","d4","Nf6","Nf3","c6"]],
+  ["Italian Game: Hungarian Defense (이탈리안 · 헝가리안)",["e4","e5","Nf3","Nc6","Bc4","Be7"]],
+  ["Italian Game: Paris Defense (이탈리안 · 파리)",["e4","e5","Nf3","Nc6","Bc4","d6"]],
+  ["Italian Game: Blackburne Shilling Gambit (이탈리안 · 블랙번 실링)",["e4","e5","Nf3","Nc6","Bc4","Nd4"]],
+  ["Italian Game: Giuoco Pianissimo (이탈리안 · 지우코 피아니시모)",["e4","e5","Nf3","Nc6","Bc4","Bc5","d3"]],
+  ["Italian Game: Giuoco Pianissimo, Canal Variation (이탈리안 · 카날)",["e4","e5","Nf3","Nc6","Bc4","Bc5","d3","Nf6","Nc3","d6","Bg5"]],
+  ["Italian Game: Giuoco Piano, Four Knights Variation (이탈리안 · 포 나이츠)",["e4","e5","Nf3","Nc6","Bc4","Bc5","Nc3","Nf6"]],
+  ["Italian Game: Giuoco Piano, Classical Variation (이탈리안 · 클래식)",["e4","e5","Nf3","Nc6","Bc4","Bc5","c3","Nf6","d4","exd4","cxd4","Bb4+"]],
+  ["Italian Game: Two Knights Defense, Polerio Defense (이탈리안 · 폴레리오)",["e4","e5","Nf3","Nc6","Bc4","Nf6","Ng5","d5","exd5","Na5"]],
+  ["Italian Game: Two Knights Defense, Modern (이탈리안 · 투 나이츠 모던)",["e4","e5","Nf3","Nc6","Bc4","Nf6","d3"]],
+  ["Ruy Lopez: Closed Variation (루이 로페즈 · 클로즈드)",["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","Nf6","O-O","Be7"]],
+  ["Ruy Lopez: Open Variation (루이 로페즈 · 오픈)",["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","Nf6","O-O","Nxe4"]],
+  ["Ruy Lopez: Marshall Attack (루이 로페즈 · 마셜 어택)",["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","Nf6","O-O","Be7","Re1","b5","Bb3","O-O","c3","d5"]],
+  ["Ruy Lopez: Schliemann Defense (루이 로페즈 · 슐리만)",["e4","e5","Nf3","Nc6","Bb5","f5"]],
+  ["Ruy Lopez: Steinitz Defense (루이 로페즈 · 슈타이니츠)",["e4","e5","Nf3","Nc6","Bb5","d6"]],
+  ["Sicilian Defense: Taimanov Variation (시실리안 · 타이마노프)",["e4","c5","Nf3","e6","d4","cxd4","Nxd4","Nc6"]],
+  ["Sicilian Defense: Classical Variation (시실리안 · 클래식)",["e4","c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3","Nc6"]],
+  ["Sicilian Defense: Scheveningen Variation (시실리안 · 스헤베닝언)",["e4","c5","Nf3","e6","d4","cxd4","Nxd4","Nf6","Nc3","d6"]],
+  ["Sicilian Defense: Moscow Variation (시실리안 · 모스크바)",["e4","c5","Nf3","d6","Bb5+"]],
+  ["Caro-Kann Defense: Panov Attack (카로칸 · 파노프)",["e4","c6","d4","d5","exd5","cxd5","c4"]],
+  ["Caro-Kann Defense: Exchange Variation (카로칸 · 익스체인지)",["e4","c6","d4","d5","exd5","cxd5"]],
+  ["Caro-Kann Defense: Two Knights Attack (카로칸 · 투 나이츠)",["e4","c6","Nc3","d5","Nf3"]],
+  ["Caro-Kann Defense: Fantasy Variation (카로칸 · 판타지)",["e4","c6","d4","d5","f3"]],
+  ["French Defense: Tarrasch Variation (프렌치 · 타라시)",["e4","e6","d4","d5","Nd2"]],
+  ["French Defense: Classical Variation (프렌치 · 클래식)",["e4","e6","d4","d5","Nc3","Nf6"]],
+  ["French Defense: Rubinstein Variation (프렌치 · 루빈스타인)",["e4","e6","d4","d5","Nc3","dxe4"]],
+  ["Queen’s Gambit Declined: Exchange Variation (퀸즈 갬빗 · 익스체인지)",["d4","d5","c4","e6","Nc3","Nf6","cxd5","exd5"]],
+  ["Semi-Slav Defense (세미 슬라브 디펜스)",["d4","d5","c4","c6","Nf3","Nf6","Nc3","e6"]],
+  ["Philidor Defense: Hanham Variation (필리도어 · 한함)",["e4","e5","Nf3","d6","d4","Nd7"]],
   ["Clemenz Opening (클레멘즈 오프닝)",["h3"]],
   ["Grob Attack (그롭 어택)",["g4"]],
   ["Grob Gambit Accepted (그롭 갬빗 수락)",["g4","d5","Bg2","Bxg4"]],
@@ -477,7 +527,7 @@ const openingLines = [
   ['Portuguese Opening (포르투갈 오프닝)', ['e4', 'e5', 'Bb5']],
   ['King’s Knight Opening (킹스 나이트 오프닝)', ['e4', 'e5', 'Nf3']],
   ['Scandinavian Defense: Leonhardt Gambit (레온하르트 갬빗)', ['e4', 'd5', 'exd5', 'Qxd5', 'Nc3', 'Qa5', 'b4']],
-  ['Scandinavian Defense: Main Line (스칸디나비안 디펜스: 메인라인)', ['e4', 'd5', 'exd5', 'Qxd5']],
+  ['Scandinavian Defense: Mieses-Kotroc Variation (스칸디 · 미에세스 코트로츠)', ['e4', 'd5', 'exd5', 'Qxd5']],
   ['스칸디나비안 디펜스', ['e4', 'd5']],
   ['프렌치 디펜스', ['e4', 'e6']],
   ['시실리안 디펜스', ['e4', 'c5']],
@@ -540,16 +590,17 @@ const isThreefoldDraw=()=>repetitionCountAt()>=3;
 const gameOverWithHistory=g=>g.isGameOver()||isThreefoldDraw();
 const openingMatches = (pattern, sans) =>
   pattern.length <= sans.length && pattern.every((move, i) => move === '*' || sans[i] === move);
-// The same opening can be reached by changing the move order. Limit position
-// matching to the two expanded families and the exact opening ply.
+// Recognize transpositions in expanded opening families at the exact opening ply.
+// Preserve the most specific opening after later moves.
 const openingPositionKey=(fen,ply)=>ply+'|'+fen.split(' ').slice(0,4).join(' ');
+const openingPositionMaxPly=openingLines.reduce((max,[,pattern])=>Math.max(max,pattern.length),0);
 let expandedOpeningPositions=null;
 function getExpandedOpeningPositions(){
   if(expandedOpeningPositions)return expandedOpeningPositions;
   const positions=new Map();
   for(const entry of openingLines){
     const [name,pattern]=entry;
-    if(!/^(Center Game|Grünfeld Defense)/.test(name))continue;
+    if(!/^(Center Game|Grünfeld Defense|Scandinavian Defense|Italian Game|Ruy Lopez|Sicilian Defense|Caro-Kann Defense|French Defense|Queen’s Gambit Declined|Semi-Slav Defense|Philidor Defense)/.test(name)||pattern.includes('*'))continue;
     const game=new Chess();
     try{
       for(const san of pattern)game.move(san);
@@ -569,7 +620,7 @@ function openingAt(n){
   const confirmed = activeOpeningLines()
     .filter(([, pattern]) => openingMatches(pattern, sans));
   // Preserve the last recognized transposed opening after later free moves.
-  for(let ply=Math.min(n,9);ply>=1;ply--){
+  for(let ply=Math.min(n,openingPositionMaxPly);ply>=1;ply--){
     const entry=openingPositionAt(ply);
     if(entry){confirmed.push(entry);break;}
   }
