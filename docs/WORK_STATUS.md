@@ -2588,3 +2588,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261210-02 — 시크릿 박스 10라운드 개편
 
 - GPT, review, 2026-12-10 17:04:00 KST. v0.7.7. 상자별 누적 열기/부호 있는 다이아 규칙/4회 실험 후 선택/오답 시 현재 라운드 섞기/수호자 1.8초 자동 전환/10라운드 배지 및 기존 XP 보상·저장 유지. 코어 20313건, 모의 UI 90건 및 문법 검사 통과. 실기기 미검증. 재현 node brain-arcade/secret-campaign.test.cjs. 변경 game.js, index.html, style.css, secret-campaign.js, secret-campaign.test.cjs, README 및 상태 기록.
+
+### BRAIN-20261210-03 — 게임별 배지 컬렉션
+
+- GPT, review, 2026-12-10 KST. v0.7.8. 레벨형 5종 Lv30, 슬라이드 Lv10, 4096 타일, 독립 6면 Cube “Sudoku”, 연결형 64칸 3D “Sudoku”, 기존 시크릿 10라운드. 암산 진행 레벨 별도 추가, 기존 레벨 소급, 특수 완료 기록 없는 구버전은 소급 불가. 코어 43건, 실제 game.js 모의 UI 13건, 문법 검사 통과. 실기기 미검증. 기존 XP/기록 및 이벤트 유지. 재현 node brain-arcade/badges.test.cjs.

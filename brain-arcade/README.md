@@ -84,3 +84,6 @@
 
 ## v0.7.7
 - Secret Box campaign: tap each box to open; each has its own opening count and signed diamond rule. Initial 30 diamonds, signed balance (no loss lockout), minimum four experiments per box, five candidate rules. Wrong guess reshuffles current round's rules and resets opening counts while preserving balance. All rules solved triggers friendly monster and automatic next round after 1.8s. Ten rounds award persistent secret badge; existing +20 XP per cleared round. Campaign and badge saved in existing Brain Arcade save object, replay retains badge. Old core API retained for compatibility.
+
+## v0.7.8
+- Persistent badge collection: memory, pattern, math, color, creation reach Lv30; slide reaches Lv10. Math now tracks progression level separately from difficulty. 4096 tile earns 4096 badge; independent six-face Sudoku earns Cube “Sudoku”; connected 64-cell Sudoku earns 3D “Sudoku”; Secret Box keeps 10-round hidden badge. Existing level records migrate automatically; older Sudoku/4096 completions cannot be inferred from old saves. One-time badge acquisition, home gallery and notification, existing XP and game saves retained. Test: node brain-arcade/badges.test.cjs.
