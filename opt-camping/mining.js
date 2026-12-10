@@ -1,5 +1,5 @@
 globalThis.OPTMining=(()=>{
-const ORES=["copper","iron","gold","amethyst"],NAMES={wood:"나무",stone:"돌",berry:"열매",copper:"구리 광석",iron:"철 광석",gold:"금 광석",amethyst:"자수정 광석"},COST={wood:3,stone:2};
+const ORES=["copper","iron","gold","amethyst","coal"],NAMES={wood:"나무",stone:"돌",berry:"열매",copper:"구리 광석",iron:"철 광석",gold:"금 광석",amethyst:"자수정 광석",coal:"석탄"},COST={wood:3,stone:2};
 const isOre=k=>ORES.includes(k);
 function restore(p,s){p.pickaxe=s?.pickaxe===true;p.mined={};if(s?.mined&&typeof s.mined==="object"&&!Array.isArray(s.mined))for(const [k,v] of Object.entries(s.mined))if(/^-?\d+,-?\d+$/.test(k)&&v===true)p.mined[k]=true;for(const k of ORES)p[k]=Number.isFinite(s?.[k])?Math.max(0,Math.floor(s[k])):0;p.crystals={};for(const k of ["fleet","lital","greply","ubol"])if(s?.crystals?.[k]===true)p.crystals[k]=true;return p;}
 function available(p,x,y,t,now=Date.now()){if(!t.node)return false;const k=x+","+y;return isOre(t.node)?!p.mined[k]:(!p.used[k]||now-p.used[k]>=60000);}
