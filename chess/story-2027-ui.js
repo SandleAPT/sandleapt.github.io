@@ -1,4 +1,4 @@
-import {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT,PROLOGUE,FIRST_CHESS,SECOND_CHESS,THIRD_CHESS,FOURTH_CHESS,COACH_GOAL_ELO,battleGoalEvent,beginStory,normalizeStory,advanceStory,extraRoute,mateAfterMove,toughestReply,GLITCH_CHESS,FINAL_STORY,tailChapter} from './story-2027-core.js?v=20261210-glitch-display';
+import {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT,PROLOGUE,FIRST_CHESS,SECOND_CHESS,THIRD_CHESS,FOURTH_CHESS,COACH_GOAL_ELO,battleGoalEvent,beginStory,normalizeStory,advanceStory,extraRoute,mateAfterMove,toughestReply,GLITCH_CHESS,FINAL_STORY,tailChapter,glitchGoal} from './story-2027-core.js?v=20261210-glitch-goals';
 import {initPrisonerChallenge} from './story-prisoner.js?v=20261206-3';
 
 export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>null,Chess,hasStockfish=()=>false,tokenBalance=()=>0,redeemToken=()=>({ok:false}),tokenOwns=()=>false,acquireStoryEngine=()=>true,releaseStoryEngine=()=>{},getElo=()=>null,hasJerry=()=>false,canLaunchGoal=()=>false,openGoalBattle=()=>{}}={}){
@@ -104,11 +104,11 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
   $('story2027Route').textContent=ROUTES[state.choice.route];
   $('story2027Level').textContent='선택한 실력: '+LEVELS.find(l=>l.id===state.choice.level).label;
   const route=extraRoute(state.choice),chapter=['tailScene','tailPuzzle'].includes(state.stage)?tailChapter(state.index):route?.chapters[state.index];
-  const scene=['glitchScene','glitch'].includes(state.stage)?GLITCH_CHESS:state.stage==='prologue'||state.stage==='move'?PROLOGUE:state.stage==='first'||state.stage==='token'?FIRST_CHESS:['second','gambit','secondDone'].includes(state.stage)?SECOND_CHESS:['third','coach'].includes(state.stage)?THIRD_CHESS:['fourth','jerry','fourthDone'].includes(state.stage)?FOURTH_CHESS:null;
+  const scene=['glitchScene','glitch','glitchDone'].includes(state.stage)?GLITCH_CHESS:state.stage==='prologue'||state.stage==='move'?PROLOGUE:state.stage==='first'||state.stage==='token'?FIRST_CHESS:['second','gambit','secondDone'].includes(state.stage)?SECOND_CHESS:['third','coach'].includes(state.stage)?THIRD_CHESS:['fourth','jerry','fourthDone'].includes(state.stage)?FOURTH_CHESS:null;
   $('story2027Chapter').textContent=['routeScene','routePuzzle','tailScene','tailPuzzle'].includes(state.stage)?chapter.title:['finalEnding','finalComplete'].includes(state.stage)?FINAL_STORY.ending:scene?.title||'다음 이야기 준비 중';
-  $('story2027Text').textContent=['routeScene','tailScene'].includes(state.stage)?chapter.text:['routePuzzle','tailPuzzle'].includes(state.stage)?'목표: '+chapter.objective:state.stage==='finalEnding'?FINAL_STORY.endingText:state.stage==='finalComplete'?'🏆 스토리 완료! 모든 챕터를 클리어했어요. 다시 선택에서 다른 루트나 처음부터 도전할 수 있어요.':['prologue','first','second','third','fourth','glitchScene'].includes(state.stage)?scene.panels[state.index]:state.stage==='secondDone'?'두 번째 체스 완료!':state.stage==='fourthDone'?'네 번째 체스 완료! 그런데 체스판에 오류가 나타나기 시작했다…':state.stage==='pending'?'프롤로그 완료! 선택한 실력의 다음 대국은 준비 중입니다.':'목표: '+scene.objective;
+  $('story2027Text').textContent=['routeScene','tailScene'].includes(state.stage)?chapter.text:['routePuzzle','tailPuzzle'].includes(state.stage)?'목표: '+chapter.objective:state.stage==='finalEnding'?FINAL_STORY.endingText:state.stage==='glitch'?'목표: '+glitchGoal(state.choice.level).description:state.stage==='glitchDone'?(state.choice.level==='intro'?'Glitch Jerry: “ERROR?! You’re still here?”\n나: 아니, 체스 배운 지 얼마 안 됐다고!!\nGlitch Jerry: “…Fine. You may pass.”':'Glitch Jerry: “…Fine. You may pass.”\n👾 다섯 번째 체스 목표 달성!'):state.stage==='finalComplete'?'🏆 스토리 완료! 모든 챕터를 클리어했어요. 다시 선택에서 다른 루트나 처음부터 도전할 수 있어요.':['prologue','first','second','third','fourth','glitchScene'].includes(state.stage)?scene.panels[state.index]:state.stage==='secondDone'?'두 번째 체스 완료!':state.stage==='fourthDone'?'네 번째 체스 완료! 그런데 체스판에 오류가 나타나기 시작했다…':state.stage==='pending'?'프롤로그 완료! 선택한 실력의 다음 대국은 준비 중입니다.':'목표: '+scene.objective;
   $('story2027Message').textContent='';
-  $('story2027Next').hidden=!['prologue','first','second','secondDone','third','fourth','fourthDone','routeScene','glitchScene','tailScene','finalEnding'].includes(state.stage);
+  $('story2027Next').hidden=!['prologue','first','second','secondDone','third','fourth','fourthDone','routeScene','glitchScene','glitchDone','tailScene','finalEnding'].includes(state.stage);
   $('story2027Next').textContent=state.stage==='finalEnding'?'완료 ✓':['routeScene','tailScene'].includes(state.stage)?'퍼즐 시작 ▶':'다음 ▶';
   $('story2027Board').hidden=!['move','routePuzzle','tailPuzzle'].includes(state.stage);
   puzzleControls.hidden=!['routePuzzle','tailPuzzle'].includes(state.stage);promote.hidden=true;
@@ -116,8 +116,8 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
   $('story2027Prisoner').hidden=state.stage!=='gambit';
   const goal=['coach','jerry','glitch'].includes(state.stage);
   $('story2027BattleGoal').hidden=!goal;
-  if(goal){const coaching=state.stage==='coach',glitch=state.stage==='glitch',elo=getElo();$('story2027GoalIcon').textContent=glitch?'👾':coaching?'🎓':'👑';$('story2027GoalTitle').textContent=glitch?'Glitch Jerry · ELO 10000':coaching?'목표 Elo '+COACH_GOAL_ELO:'이로메리스 제리 · ELO 2985';$('story2027GoalInfo').textContent=glitch?'Glitch-Error · 최선수 전용 · Stockfish 최대 강도 · 보스 표시 Elo 10000 (실측 아님). 체크메이트로 승리하세요.':coaching?(Number.isFinite(elo)?'현재 Elo '+elo+' · ':'')+'코치 대국을 끝까지 완료하면 평가 결과로 확인해요. 기본 Elo만으로는 통과할 수 없어요.':hasJerry()?'2985 Elo 목표 난이도 · 체크메이트로 승리하세요.':'기존 제리 해금 조건(Platinum Premium 이상)을 먼저 충족하세요.';$('story2027GoalLaunch').textContent=glitch?'👾 Glitch Jerry 대국 열기':coaching?'🎓 코치 평가 대국 열기':'♟️ 이로메리스 제리 대국 열기';}
-  dialog.classList.toggle('story-glitch',['glitchScene','glitch'].includes(state.stage));
+  if(goal){const coaching=state.stage==='coach',glitch=state.stage==='glitch',elo=getElo();$('story2027GoalIcon').textContent=glitch?'👾':coaching?'🎓':'👑';$('story2027GoalTitle').textContent=glitch?'Glitch Jerry · ELO 10000':coaching?'목표 Elo '+COACH_GOAL_ELO:'이로메리스 제리 · ELO 2985';$('story2027GoalInfo').textContent=glitch?'Glitch-Error · 최선수 전용 · Stockfish 최대 강도 · 보스 표시 Elo 10000 (실측 아님) · '+glitchGoal(state.choice.level).description+'':coaching?(Number.isFinite(elo)?'현재 Elo '+elo+' · ':'')+'코치 대국을 끝까지 완료하면 평가 결과로 확인해요. 기본 Elo만으로는 통과할 수 없어요.':hasJerry()?'2985 Elo 목표 난이도 · 체크메이트로 승리하세요.':'기존 제리 해금 조건(Platinum Premium 이상)을 먼저 충족하세요.';$('story2027GoalLaunch').textContent=glitch?'👾 Glitch Jerry 대국 열기':coaching?'🎓 코치 평가 대국 열기':'♟️ 이로메리스 제리 대국 열기';}
+  dialog.classList.toggle('story-glitch',['glitchScene','glitch','glitchDone'].includes(state.stage));
   if(state.stage!=='gambit')challenge.stop();
   else if(!challenge.getGame()){$('story2027PrisonerNotice').textContent='1.Nf3 d5 2.b3 c5 3.e4 포지션에서 시작해 백으로 승리하세요.';$('story2027PrisonerRetry').hidden=false;$('story2027PrisonerRetry').textContent='▶ 갬빗 대국 시작';}
   if(['move','routePuzzle','tailPuzzle'].includes(state.stage))renderBoard();else{board=null;boardKey=null;square=null;}
@@ -174,13 +174,13 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
   if(access()==='locked'||!activeKey||activeKey!==storageKey())return null;
   const checkpoint=state||load();
   if(!['coach','jerry','glitch'].includes(checkpoint?.stage))return null;
-  return {key:activeKey,stage:checkpoint.stage,epoch:goalEpoch};
+  return {key:activeKey,stage:checkpoint.stage,epoch:goalEpoch,level:checkpoint.choice.level,glitch:checkpoint.stage==='glitch'?glitchGoal(checkpoint.choice.level):null};
  }
  function completeBattleGoal(ticket,resultData){
   if(!ticket||access()==='locked'||!activeKey||ticket.key!==activeKey||activeKey!==storageKey()||ticket.epoch!==goalEpoch)return false;
   const checkpoint=state||load();
-  if(checkpoint?.stage!==ticket.stage)return false;
-  const event=battleGoalEvent(checkpoint.stage,resultData);if(!event)return false;
+  if(checkpoint?.stage!==ticket.stage||checkpoint.choice.level!==ticket.level)return false;
+  const event=battleGoalEvent(checkpoint.stage,resultData,checkpoint.choice.level);if(!event)return false;
   const wasViewing=dialog.open&&form.hidden&&!!state;
   const previous=state;
   state=advanceStory(checkpoint,event);
