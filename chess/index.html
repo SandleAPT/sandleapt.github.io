@@ -325,8 +325,8 @@ try {
 }
 import { initSettings } from './settings.js?v=story-admin-20261209-2';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
-import { initStory2027 } from './story-2027-ui.js?v=20261210-glitch-display';
-import { initBattle } from './battle.js?v=20261210-glitch-display';
+import { initStory2027 } from './story-2027-ui.js?v=20261210-glitch-goals';
+import { initBattle } from './battle.js?v=20261210-glitch-goals';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js?v=20261210-jerry-rating';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
@@ -1064,12 +1064,12 @@ const storyController=initStory2027({isAdmin:accountIsAdmin,member,Chess,hasStoc
  releaseStoryEngine:()=>{storyEngineActive=false;if(!engine&&!battle?.isActive())startEngine();}
 });
 function creditStoryGoal(gameId,resultData){
- if(!storyBattleTicket||storyBattleTicket.gameId!==gameId)return;
+ if(!storyBattleTicket||storyBattleTicket.gameId!==gameId)return false;
  const outcome=storyController?.completeBattleGoal(storyBattleTicket.goal,resultData);
  if(outcome?.completed){
   storyBattleTicket=null;
   $('message').textContent+=outcome.persisted?' · 🌌 스토리 목표 달성! 이어서 플레이해 줘.':' · ⚠️ 스토리 목표는 달성했지만 저장하지 못했어. 스토리 모드에서 다시 저장해 줘.';
- }
+ } return !!outcome?.completed;
 }
 setupShareMenu();
 rvcSheetController=setupRvcSheet();
@@ -1091,6 +1091,8 @@ battle=initBattle({
  getOutcome:()=>current().isCheckmate()?(current().turn()==='w'?'b':'w'):gameOverWithHistory(current())?'draw':null,
  isCheckmate:()=>current().isCheckmate(),
  canChallengeGlitch:()=>storyController?.battleGoal()?.stage==='glitch',
+ getGlitchGoal:()=>storyController?.battleGoal()?.glitch||null,
+ onGlitchGoal:result=>creditStoryGoal(result.gameId,{...result,kind:'boss'}),
  onBossCheckmate:result=>{
    const id=member()?.id;
    if(result.botId==='brilliant-iromeris-jerry'&&unlockGlitchByMate(id,result.gameId)){
