@@ -2596,3 +2596,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261210-03 — 게임별 배지 컬렉션
 
 - GPT, review, 2026-12-10 KST. v0.7.8. 레벨형 5종 Lv30, 슬라이드 Lv10, 4096 타일, 독립 6면 Cube “Sudoku”, 연결형 64칸 3D “Sudoku”, 기존 시크릿 10라운드. 암산 진행 레벨 별도 추가, 기존 레벨 소급, 특수 완료 기록 없는 구버전은 소급 불가. 코어 43건, 실제 game.js 모의 UI 13건, 문법 검사 통과. 실기기 미검증. 기존 XP/기록 및 이벤트 유지. 재현 node brain-arcade/badges.test.cjs.
+
+### BRAIN-20261210-04 — 연한 테마 2종 추가
+
+- GPT, review, 2026-12-10 KST. v0.7.9. 버터 옐로우·세이지 민트, 기존 다크/라이트/파스텔 유지. 설정 저장/복원, 주요 색상 대비 4.5:1 이상 검사, 배지·진행 보존. 모의 DOM/대비 34건, 배지 기존 56건, 문법 통과. 실제 브라우저 색상 렌더링 미검증. 재현 node brain-arcade/themes.test.cjs.

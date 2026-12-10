@@ -87,3 +87,6 @@
 
 ## v0.7.8
 - Persistent badge collection: memory, pattern, math, color, creation reach Lv30; slide reaches Lv10. Math now tracks progression level separately from difficulty. 4096 tile earns 4096 badge; independent six-face Sudoku earns Cube “Sudoku”; connected 64-cell Sudoku earns 3D “Sudoku”; Secret Box keeps 10-round hidden badge. Existing level records migrate automatically; older Sudoku/4096 completions cannot be inferred from old saves. One-time badge acquisition, home gallery and notification, existing XP and game saves retained. Test: node brain-arcade/badges.test.cjs.
+
+## v0.7.9
+- Added two soft themes: Butter Yellow and Sage Mint; retained dark/light/pastel. Theme choices persist via existing settings key. New theme overrides cover controls, panels, puzzle boards, Secret Box, Creation and badge gallery; colored gameplay cues stay distinct. No badge or progress changes. Test: node brain-arcade/themes.test.cjs.
