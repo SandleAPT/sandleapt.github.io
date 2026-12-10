@@ -81,3 +81,6 @@
 
 ## v0.7.6
 - Creation online protocol 2: shared 250ms authoritative reorder window, guest ping/pong clock estimate, timestamps bounded by receipt, pass ownership generation, action sequence/ack and monotonic snapshots, 3s heartbeat timeout, disconnect invalidates unfinished rounds without reward. Clock projected between snapshots; final result remains host-authoritative. Fixed window limits compensation; trusted peers, no anti-cheat or distributed atomic reward guarantee. Both browsers must update. AI rules and saves unchanged. Tests: `node brain-arcade/creation-online.test.cjs` (virtual time and mocked RTC, not real network).
+
+## v0.7.7
+- Secret Box campaign: tap each box to open; each has its own opening count and signed diamond rule. Initial 30 diamonds, signed balance (no loss lockout), minimum four experiments per box, five candidate rules. Wrong guess reshuffles current round's rules and resets opening counts while preserving balance. All rules solved triggers friendly monster and automatic next round after 1.8s. Ten rounds award persistent secret badge; existing +20 XP per cleared round. Campaign and badge saved in existing Brain Arcade save object, replay retains badge. Old core API retained for compatibility.

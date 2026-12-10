@@ -2580,3 +2580,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261210-01 — 크리에이션 온라인 지연/정산 보완
 
 - GPT, review, 2026-12-10 08:40:00 KST. v0.7.6. 방장 수신 시각 오류 2건 재현, 양측 250ms 판정 버퍼/시계 동기화/행동 seq·공 소유 세대/상태 버전/3초 응답 중단/미완료 무효/단조 보상. 코어 35건, 기존 21건, 모의 채널 19건 통과. 실제 두 기기 WebRTC 미검증. 재현 node brain-arcade/creation-online.test.cjs; node brain-arcade/creation.test.cjs. 다음 실제 기기 연결/지연 검증. 변경 creation.js, creation-online.test.cjs, index.html, README.md, WORK_STATUS.md.
+
+### BRAIN-20261210-02 — 시크릿 박스 10라운드 개편
+
+- GPT, review, 2026-12-10 17:04:00 KST. v0.7.7. 상자별 누적 열기/부호 있는 다이아 규칙/4회 실험 후 선택/오답 시 현재 라운드 섞기/수호자 1.8초 자동 전환/10라운드 배지 및 기존 XP 보상·저장 유지. 코어 20313건, 모의 UI 90건 및 문법 검사 통과. 실기기 미검증. 재현 node brain-arcade/secret-campaign.test.cjs. 변경 game.js, index.html, style.css, secret-campaign.js, secret-campaign.test.cjs, README 및 상태 기록.
