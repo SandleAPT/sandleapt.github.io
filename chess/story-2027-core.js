@@ -65,14 +65,27 @@ export const FOURTH_CHESS=Object.freeze({
  objective:'이로메리스 제리를 이기기'
 });
 export const GLITCH_JERRY_ID='story-glitch-jerry';
-export const GLITCH_CHESS=Object.freeze({title:'다섯 번째 체스 · 글리치 제리',panels:Object.freeze(['Glitch-Error','Chess, with “Glitch Jerry”','뭐? 글리치 제리?','Yeah, you will be loser.']),objective:'Glitch Jerry · ELO 10000 — 체크메이트로 승리하기'});
+export const GLITCH_CHESS=Object.freeze({title:'다섯 번째 체스 · 글리치 제리',panels:Object.freeze(['Glitch-Error','Chess, with “Glitch Jerry”','뭐? 글리치 제리?','Yeah, you will be loser.']),objective:'Glitch Jerry · ELO 10000 — 난이도별 목표 달성'});
 export const COACH_GOAL_ELO=1200;
 export const JERRY_GOAL_BOT='brilliant-iromeris-jerry';
 // Only actual completed match callbacks can satisfy these objectives.
-export function battleGoalEvent(stage,result){
+export const GLITCH_GOALS=Object.freeze({intro:10,basic:20,intermediate:30,advanced:0,grandmaster:0});
+export function glitchGoal(level){
+ if(!Object.prototype.hasOwnProperty.call(GLITCH_GOALS,level))return null;
+ const rounds=GLITCH_GOALS[level];
+ return {level,rounds,description:rounds?rounds+'수 동안 버티기 (양쪽이 한 번씩 둔 것을 1수로 계산)':level==='advanced'?'무승부 또는 체크메이트로 승리':'체크메이트로 승리'};
+}
+export function glitchCleared(level,result){
+ const goal=glitchGoal(level);
+ if(!goal||result?.kind!=='boss'||result.botId!==GLITCH_JERRY_ID||result.resigned||result.practice)return false;
+ if(result.won===true&&result.checkmate===true)return true;
+ if(level==='advanced')return result.result==='draw';
+ return goal.rounds>0&&Number.isInteger(result.rounds)&&result.rounds>=goal.rounds&&['ongoing','draw'].includes(result.result);
+}
+export function battleGoalEvent(stage,result,level){
  if(stage==='coach'&&result?.kind==='coach'&&result.completed===true&&result.mode==='coach'&&Number.isFinite(result.elo)&&result.elo>=COACH_GOAL_ELO)return 'coach-qualified';
  if(stage==='jerry'&&result?.kind==='boss'&&result.botId===JERRY_GOAL_BOT&&result.checkmate===true&&result.won===true)return 'jerry-win';
- if(stage==='glitch'&&result?.kind==='boss'&&result.botId===GLITCH_JERRY_ID&&result.checkmate===true&&result.won===true)return 'glitch-win';
+ if(stage==='glitch'&&glitchCleared(level,result))return 'glitch-win';
  return null;
 }
 
@@ -141,7 +154,7 @@ export function beginStory(choice){
 }
 export function normalizeStory(raw){
  const c=chooseStory(raw?.choice?.level,raw?.choice?.crelPlayed);if(!c)return null;
- const stages=['prologue','move','first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete','pending','routeScene','routePuzzle','routeEnding','routeComplete','glitchScene','glitch','tailScene','tailPuzzle','finalEnding','finalComplete'];
+ const stages=['prologue','move','first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete','pending','routeScene','routePuzzle','routeEnding','routeComplete','glitchScene','glitch','glitchDone','tailScene','tailPuzzle','finalEnding','finalComplete'];
  let stage=stages.includes(raw.stage)?raw.stage:'prologue';
  if(['first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete'].includes(stage)&&!firstChessAvailable(c))stage='pending';
  const extra=extraRoute(c);
@@ -161,7 +174,8 @@ export function advanceStory(state,event){
  if(event==='route-win'&&s.stage==='routePuzzle')return s.index+1<extraRoute(s.choice).chapters.length?{...s,stage:'routeScene',index:s.index+1}:{...s,stage:'glitchScene',index:0};
  if(event==='next'&&s.stage==='fourthDone')return {...s,stage:'glitchScene',index:0};
  if(event==='next'&&s.stage==='glitchScene')return s.index+1<GLITCH_CHESS.panels.length?{...s,index:s.index+1}:{...s,stage:'glitch',index:0};
- if(event==='glitch-win'&&s.stage==='glitch')return {...s,stage:'tailScene',index:0};
+ if(event==='glitch-win'&&s.stage==='glitch')return {...s,stage:'glitchDone',index:0};
+ if(event==='next'&&s.stage==='glitchDone')return {...s,stage:'tailScene',index:0};
  if(event==='next'&&s.stage==='tailScene')return {...s,stage:'tailPuzzle'};
  if(event==='route-win'&&s.stage==='tailPuzzle')return s.index+1<AFTER_GLITCH.length?{...s,stage:'tailScene',index:s.index+1}:{...s,stage:'finalEnding',index:0};
  if(event==='next'&&s.stage==='finalEnding')return {...s,stage:'finalComplete',index:0};
