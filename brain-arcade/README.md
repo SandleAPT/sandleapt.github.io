@@ -90,3 +90,6 @@
 
 ## v0.7.9
 - Added two soft themes: Butter Yellow and Sage Mint; retained dark/light/pastel. Theme choices persist via existing settings key. New theme overrides cover controls, panels, puzzle boards, Secret Box, Creation and badge gallery; colored gameplay cues stay distinct. No badge or progress changes. Test: node brain-arcade/themes.test.cjs.
+
+## v0.8.0
+- GOLIET (골리엣), tenth game: four-lane rhythm chart, original synthesized melody/metronome, keyboard D/F/J/K and touch, PERFECT ±65ms/GOOD ±135ms, 80% note clear, level progression. Twenty consecutive completed failed rounds grant permanent hidden `golietFailure20` badge “실패는 성공의 어머니이다.”; clear resets streak, leaving a round does not count, streak saved. Existing 10 badges retained. Rhythm audio is independent of menu BGM, which pauses during Goliet. Tests: node brain-arcade/goliet.test.cjs; node brain-arcade/badges.test.cjs. Real device audio/touch timing not verified.

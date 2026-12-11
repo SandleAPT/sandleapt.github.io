@@ -2608,3 +2608,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261210-04 — 연한 테마 2종 추가
 
 - GPT, review, 2026-12-10 KST. v0.7.9. 버터 옐로우·세이지 민트, 기존 다크/라이트/파스텔 유지. 설정 저장/복원, 주요 색상 대비 4.5:1 이상 검사, 배지·진행 보존. 모의 DOM/대비 34건, 배지 기존 56건, 문법 통과. 실제 브라우저 색상 렌더링 미검증. 재현 node brain-arcade/themes.test.cjs.
+
+### BRAIN-20261211-01 — 골리엣 리듬게임 추가
+
+- GPT, review, 2026-12-11 19:56:00 KST. v0.8.0. 4레인/자체 합성곡/80% 클리어/20연속 완료 실패 시 고유 배지 golietFailure20 영구 저장, 성공 리셋, 중도 종료 제외. 코어 6374건, 배지 회귀 56건, 문법 통과. 실기기 오디오/터치 미검증. 기존 배지, 저장, 이벤트 보존. 재현 node brain-arcade/goliet.test.cjs; node brain-arcade/badges.test.cjs.

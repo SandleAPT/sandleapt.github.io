@@ -10,13 +10,14 @@ function createBadges(){
  {id:'merge4096',game:'merge',name:'4096',icon:'💎',desc:'4096 타일 만들기'},
  {id:'cubeSudoku',game:'sudoku',name:'Cube “Sudoku”',icon:'🧊',desc:'독립형 큐브 스도쿠 6면 모두 완성'},
  {id:'3dSudoku',game:'sudoku',name:'3D “Sudoku”',icon:'🌐',desc:'연결형 4×4×4 스도쿠 64칸 완성'},
- {id:'secret',game:'secret',name:'시크릿 “시크릿 박스”',icon:'🎁',desc:'시크릿 박스 10라운드 완료',secret:true}
+ {id:'secret',game:'secret',name:'시크릿 “시크릿 박스”',icon:'🎁',desc:'시크릿 박스 10라운드 완료',secret:true},
+ {id:'golietFailure20',game:'goliet',name:'실패는 성공의 어머니이다.',icon:'🌱',desc:'골리엣 20판 연속 실패',secret:true}
  ];
  const ids=new Set(catalog.map(b=>b.id));
  function normalize(raw){return [...new Set(Array.isArray(raw)?raw.filter(x=>ids.has(x)):[])]}
  function sync(save,event){const before=normalize(save.badges),owned=new Set(before);
   for(const b of catalog)if(b.level&&(Number(save.levels?.[b.game])||1)>=b.level)owned.add(b.id);
-  if(save.secretCampaign?.badge===true)owned.add('secret');
+  if(save.secretCampaign?.badge===true)owned.add('secret');if(save.goliet?.streak>=20)owned.add('golietFailure20');
   if(event==='merge4096'||event==='cubeSudoku'||event==='3dSudoku')owned.add(event);
   save.badges=[...owned];return catalog.filter(b=>owned.has(b.id)&&!before.includes(b.id))
  }
