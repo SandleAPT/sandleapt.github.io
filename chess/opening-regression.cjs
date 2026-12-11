@@ -1,0 +1,84 @@
+// Run: node chess/opening-regression.cjs
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
+function run(html,Chess,actualMoveReport,assert) {
+ const part=(start,end)=>{
+  const a=html.indexOf(start),b=html.indexOf(end,a+start.length);
+  if(a<0||b<0)throw new Error('Source section missing: '+start);
+  return html.slice(a,b);
+ };
+ const declarations=part('const decemberOpeningLines = [','\nlet moves=');
+ const recognition=part('const openingMatches =','function material(');
+ const review=part('function reviewReport(i){',"$('rvcPostgameOpen').onclick");
+ const model=new Function('Chess','actualMoveReport',declarations+
+  '\nlet moves=[],customFen=null,scores={},override=null,winter=false;const winterEventOpen=()=>winter;'+
+  '\nconst boardAt=i=>new Chess(i?moves[i-1].fen:undefined);const moveReport=(...args)=>override||actualMoveReport(...args);'+
+  recognition+review+
+  '\nreturn {openingLines,openingAt,isBook,reviewReport,grade,setMoves:m=>{moves=m},setOverride:r=>{override=r},setWinter:v=>{winter=v}};'
+ )(Chess,actualMoveReport);
+ let checks=0;
+ const eq=(actual,expected,msg)=>{assert.equal(actual,expected,msg);checks++;};
+ const fixtures=[
+  ['Scandinavian Defense: Shimanov Variation (스칸디나비안 · 시마노프 바리에이션)', 'e4 d5 exd5 Qxd5 Nc3 Qe4+'],
+  ['Scandinavian Defense: MJ Variation (스칸디나비안 · MJ 바리에이션)', 'e4 d5 d3'],
+  ['Scandinavian Defense: Main Line (스칸디 · 메인라인)','e4 d5 exd5 Qxd5 Nc3 Qa5'],
+  ['Scandinavian Defense: Modern Variation (스칸디 · 모던)','e4 d5 exd5 Nf6'],
+  ['Scandinavian Defense: Portuguese Gambit (스칸디 · 포르투갈 갬빗)','e4 d5 exd5 Nf6 d4 Bg4'],
+  ['지우코 피아노','e4 e5 Nf3 Nc6 Bc4 Bc5'],
+  ['Portuguese Opening (포르투갈 오프닝)','e4 e5 Bb5'],
+  ['Sentini Opening: Corts Variation (센티니 오프닝 · 코르츠 바리에이션)','d4 Nf6 e4 Nxe4 Bd3 d5 c4'],
+  ['Earth Opening (어스 오프닝)','c3 e6 e3 d6']
+ ];
+ const replay=str=>{
+  const g=new Chess(),moves=str.split(' ').filter(Boolean).map(san=>{
+   const m=g.move(san,{strict:true});eq(m.san,san,'canonical SAN');
+   return {san:m.san,fen:g.fen(),uci:m.from+m.to+(m.promotion||''),color:m.color};
+  });
+  model.setMoves(moves);return {g,moves};
+ };
+ for(const [name,line] of fixtures){
+  const {g,moves}=replay(line),n=moves.length;
+  eq(model.openingAt(n),name,'exact opening: '+name);
+  for(let i=1;i<=n;i++){
+   eq(model.isBook(i),true,'book prefix '+name+' '+i);
+   eq(model.reviewReport(i-1).category,'book','actual pending RVC: '+name);
+   eq(model.grade(i-1)[0],'🔖','RVC symbol');
+  }
+  if(line.endsWith('Qe4+'))eq(g.isCheck(),true,'queen check');
+  const next=g.moves().find(san=>!model.openingLines.some(([,p])=>p.length>n&&moves.every((m,i)=>p[i]===m.san)&&p[n]===san));
+  if(next){
+   const m=g.move(next);model.setMoves([...moves,{san:m.san,fen:g.fen(),uci:m.from+m.to+(m.promotion||''),color:m.color}]);
+   eq(model.openingAt(n+1),name,'retained opening: '+name);
+   // The title persists but unrelated moves are not automatically book moves.
+   if(line.endsWith('Qe4+')||line==='e4 d5 d3'){
+    eq(model.isBook(n+1),false,'first off-book move');
+    eq(model.reviewReport(n).category,'pending','non-book RVC remains unchanged');
+   }
+  }
+ }
+ // Do not overwrite the existing high-priority classifications.
+ replay(fixtures[0][1]);
+ for(const category of ['mate','collapse','missed','losing-exchange','unnecessary']){
+  const report={category,symbol:'test',title:'test',loss:100,description:'fixture'};
+  model.setOverride(report);
+  eq(model.reviewReport(5),report,'protected RVC '+category);
+  eq(model.isBook(6),true,'separate book tag '+category);
+ }
+ model.setOverride(null);
+ // A different queen retreat must not be classified as Shimanov.
+ replay('e4 d5 exd5 Qxd5 Nc3 Qd8');
+ eq(model.openingAt(6).includes('Valencian Variation'),true,'different queen retreat');
+ replay('e4 d5 Nc3');
+ eq(model.openingAt(3).includes('MJ Variation'),false,'MJ false positive');
+ replay('d4 d5 e3 c5 Bb5+ Bd7');
+ model.setWinter(true);eq(model.openingAt(6),'Clear Defense - Main Line','seasonal opening');
+ model.setWinter(false);eq(model.openingAt(6)==='Clear Defense - Main Line',false,'seasonal gate');
+ eq(html.includes("if(isBook(j+1)){const book=document.createElement('small')"),true,'independent RVC book-tag rendering retained');
+ return checks;
+}
+const Chess=new Function(read('chess-lib.js').replace(/export \{[^}]+\};/,'')+'\nreturn Chess;')();
+const actualMoveReport=new Function(read('analysis.js').replace(/\bexport\s+/g,'')+'\nreturn moveReport;')();
+console.log('Opening regression: '+run(read('index.html'),Chess,actualMoveReport,assert)+' checks passed');
