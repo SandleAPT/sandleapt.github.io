@@ -356,6 +356,7 @@ const decemberOpeningLines = [
 ];
 const activeOpeningLines=()=>winterEventOpen()?[...decemberOpeningLines,...openingLines]:openingLines;
 const openingLines = [
+  ["Earth Opening (어스 오프닝)",["c3","e6","e3","d6"]],
   // Sentini: user-created naming. Portuguese branches use public opening names.
   ["Sentini Opening (센티니 오프닝)",["d4","Nf6","e4","Nxe4"]],
   ["Sentini Opening: Main Line (센티니 오프닝 · 메인라인)",["d4","Nf6","e4","Nxe4","Bd3"]],
@@ -609,7 +610,7 @@ function getExpandedOpeningPositions(){
   const positions=new Map();
   for(const entry of openingLines){
     const [name,pattern]=entry;
-    if(!/^(Center Game|Grünfeld Defense|Scandinavian Defense|Italian Game|Ruy Lopez|Sicilian Defense|Caro-Kann Defense|French Defense|Queen’s Gambit Declined|Semi-Slav Defense|Philidor Defense|Sentini Opening|Modern Game|Portuguese Opening)/.test(name)||pattern.includes('*'))continue;
+    if(!/^(Center Game|Grünfeld Defense|Scandinavian Defense|Italian Game|Ruy Lopez|Sicilian Defense|Caro-Kann Defense|French Defense|Queen’s Gambit Declined|Semi-Slav Defense|Philidor Defense|Sentini Opening|Modern Game|Portuguese Opening|Earth Opening)/.test(name)||pattern.includes('*'))continue;
     const game=new Chess();
     try{
       for(const san of pattern)game.move(san);
