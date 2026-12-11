@@ -359,7 +359,8 @@ const openingLines = [
   // Sentini: user-created naming. Portuguese branches use public opening names.
   ["Sentini Opening (센티니 오프닝)",["d4","Nf6","e4","Nxe4"]],
   ["Sentini Opening: Main Line (센티니 오프닝 · 메인라인)",["d4","Nf6","e4","Nxe4","Bd3"]],
-  ["Sentini Opening: Main Line (센티니 오프닝 · 메인라인)",["d4","Nf6","e4","Nxe4","Bd3","d5","c4"]],
+  ["Sentini Opening: Corts Variation (센티니 오프닝 · 코르츠 바리에이션)",["d4","Nf6","e4","Nxe4","Bd3","d5","c4"]],
+  ["Modern Game: Open Knight (모던 게임 · 오픈 나이트)",["d4","Nf6","e4","Nxe4","b3"]],
   ["Portuguese Opening: Miguel Gambit (포르투갈 오프닝 · 미겔 갬빗)",["e4","e5","Bb5","Bc5","b4"]],
   ["Portuguese Opening: Portuguese Gambit (포르투갈 오프닝 · 포르투갈 갬빗)",["e4","e5","Bb5","Nf6","d4"]],
   ["Scandinavian Defense: Shimanov Variation (스칸디나비안 · 시마노프 바리에이션)",["e4","d5","exd5","Qxd5","Nc3","Qe4+"]],
@@ -608,7 +609,7 @@ function getExpandedOpeningPositions(){
   const positions=new Map();
   for(const entry of openingLines){
     const [name,pattern]=entry;
-    if(!/^(Center Game|Grünfeld Defense|Scandinavian Defense|Italian Game|Ruy Lopez|Sicilian Defense|Caro-Kann Defense|French Defense|Queen’s Gambit Declined|Semi-Slav Defense|Philidor Defense|Sentini Opening|Portuguese Opening)/.test(name)||pattern.includes('*'))continue;
+    if(!/^(Center Game|Grünfeld Defense|Scandinavian Defense|Italian Game|Ruy Lopez|Sicilian Defense|Caro-Kann Defense|French Defense|Queen’s Gambit Declined|Semi-Slav Defense|Philidor Defense|Sentini Opening|Modern Game|Portuguese Opening)/.test(name)||pattern.includes('*'))continue;
     const game=new Chess();
     try{
       for(const san of pattern)game.move(san);
