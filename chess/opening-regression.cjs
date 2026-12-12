@@ -30,6 +30,8 @@ function run(html,Chess,actualMoveReport,assert) {
   ['지우코 피아노','e4 e5 Nf3 Nc6 Bc4 Bc5'],
   ['Portuguese Opening (포르투갈 오프닝)','e4 e5 Bb5'],
   ['Sentini Opening: Corts Variation (센티니 오프닝 · 코르츠 바리에이션)','d4 Nf6 e4 Nxe4 Bd3 d5 c4'],
+  ["Sentini Opening: Exchange Variation (센티니 오프닝 · 익스체인지 바리에이션)","d4 Nf6 e4 Nxe4 Bd3 d5 Bxe4"],
+  ["Sentini Opening: Main Line (센티니 오프닝 · 메인라인)","d4 Nf6 e4 Nxe4 Bd3 d5 Bxe4 dxe4 Ne2"],
   ['Earth Opening (어스 오프닝)','c3 e6 e3 d6']
  ];
  const replay=str=>{
@@ -59,6 +61,12 @@ function run(html,Chess,actualMoveReport,assert) {
    }
   }
  }
+ // The Exchange label persists after recapture, then the specific main line takes over.
+ replay('d4 Nf6 e4 Nxe4 Bd3 d5 Bxe4 dxe4 Ne2');
+ eq(model.openingAt(5),'Sentini Opening: Main Line (센티니 오프닝 · 메인라인)','initial main line');
+ eq(model.openingAt(7),'Sentini Opening: Exchange Variation (센티니 오프닝 · 익스체인지 바리에이션)','exchange');
+ eq(model.openingAt(8),'Sentini Opening: Exchange Variation (센티니 오프닝 · 익스체인지 바리에이션)','recapture');
+ eq(model.openingAt(9),'Sentini Opening: Main Line (센티니 오프닝 · 메인라인)','extended main line');
  // Do not overwrite the existing high-priority classifications.
  replay(fixtures[0][1]);
  for(const category of ['mate','collapse','missed','losing-exchange','unnecessary']){
