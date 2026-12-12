@@ -3,7 +3,7 @@ const a=require("node:assert/strict"),W=OPTWorld,M=OPTMining,F=OPTForge;
 const make=s=>{const p=M.restore({wood:10,stone:10,berry:0,used:{}},s);F.restore(p,s);return p;};
 const tiers=[{}, {pickaxe:true}, {pickaxe:true,copperPickaxe:true}, {pickaxe:true,copperPickaxe:true,ironPickaxe:true}];
 for(const [i,s] of tiers.entries()){
- for(const [node,min,fail] of [["copper",1,"tool"],["coal",1,"tool"],["iron",2,"copper_tool"],["gold",3,"iron_tool"],["amethyst",1,"tool"]]){
+ for(const [node,min,fail] of [["copper",1,"tool"],["coal",1,"tool"],["iron",2,"copper_tool"],["gold",3,"iron_tool"],["amethyst",4,"gold_tool"]]){
   const p=make(s),t={node},before=JSON.stringify(p);
   const result=M.collect(p,5,-9,t,1000);
   if(i<min){a.equal(result.status,fail);a.equal(JSON.stringify(p),before);a(M.available(p,5,-9,t,1001));a(M.failureMessage(fail));}
