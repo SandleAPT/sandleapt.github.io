@@ -96,3 +96,6 @@
 
 ## v0.8.1
 - Three additional hidden reward medals: sudokuOne (one solved grid/face or connected puzzle), grandpaHelp (50 consecutive incorrect individual box-rule guesses, any correct guess resets; saved), patience (600 seconds focused visible page with no input; leaving or moving resets). Unlocks Nonogram 5×5, Goliet 60s practice (no ordinary level/streak change), Ballerina original 30s dodging mini-game. Existing medals and save key retained. Test: node brain-arcade/hidden-games.test.cjs. Browser/device checks pending.
+
+## v0.8.2
+- Nonogram continuous mouse/touch/pen strokes: first cell selects paint/erase or mark/unmark for whole stroke, intervening cells interpolated, repeated cells not toggled, pointer capture, cancellation and keyboard click support. Existing unlocks, XP, puzzles unchanged. Regression: node brain-arcade/nonogram-drag.test.cjs. Real device not verified.

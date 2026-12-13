@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),H=require('./hidden-games.js');
+function verify(H,assert){
+ assert.deepEqual(H.strokeCells(0,4),[0,1,2,3,4]);assert.deepEqual(H.strokeCells(20,0),[20,15,10,5,0]);assert.deepEqual(H.strokeCells(0,24),[0,6,12,18,24]);
+ const handlers={},cells=Array.from({length:25},(_,i)=>({dataset:{ng:'cell:'+i},style:{},textContent:'·',setAttribute(){},closest(){return this}}));let at=0,capture=null,html='',wins=0;
+ const status={textContent:''},doc={elementFromPoint:()=>cells[at],defaultView:{addEventListener(){},removeEventListener(){}}};
+ const root={ownerDocument:doc,contains:b=>cells.includes(b),querySelector:q=>q==='[data-ng-status]'?status:cells[Number(q.match(/cell:(\d+)/)?.[1])],addEventListener:(k,f)=>handlers[k]=f,removeEventListener:k=>delete handlers[k],setPointerCapture:id=>capture=id,hasPointerCapture:id=>capture===id,releasePointerCapture:()=>capture=null,set innerHTML(v){html=v},get innerHTML(){return html}};
+ const dispose=H.mount(root,'nonogram',()=>wins++);const event=(i,extra={})=>({target:cells[i],button:0,buttons:1,pointerId:1,pointerType:'mouse',preventDefault(){},...extra});const move=i=>{at=i;handlers.pointermove(event(i))};const click=(a,detail=0)=>handlers.click({detail,target:{closest:()=>({dataset:{ng:a}})}});
+ handlers.pointerdown(event(0));move(4);move(0);assert.deepEqual(cells.slice(0,5).map(c=>c.textContent),Array(5).fill('■'));handlers.pointerup(event(0));assert.equal(capture,null);click('cell:0',1);assert.equal(cells[0].textContent,'■');
+ handlers.pointerdown(event(0));move(4);handlers.pointerup(event(4));assert.deepEqual(cells.slice(0,5).map(c=>c.textContent),Array(5).fill('·'));click('mark');handlers.pointerdown(event(5,{pointerType:'touch'}));at=9;handlers.pointermove(event(9,{pointerType:'touch'}));assert.deepEqual(cells.slice(5,10).map(c=>c.textContent),Array(5).fill('×'));handlers.pointercancel(event(9));move(10);assert.equal(cells[10].textContent,'·');assert.equal(capture,null);click('fill');handlers.pointerdown(event(5));move(9);handlers.pointerup(event(9));assert.deepEqual(cells.slice(5,10).map(c=>c.textContent),Array(5).fill('■'));click('cell:11',0);assert(html.includes('data-ng="cell:11" aria-label="3행 2열" aria-pressed="true"'));assert.equal(wins,0);dispose();assert.equal(Object.keys(handlers).length,0);
+}
+verify(H,assert);
+console.log('PASS nonogram drag');
