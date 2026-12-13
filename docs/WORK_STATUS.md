@@ -2616,3 +2616,9 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261211-01 — 골리엣 리듬게임 추가
 
 - GPT, review, 2026-12-11 19:56:00 KST. v0.8.0. 4레인/자체 합성곡/80% 클리어/20연속 완료 실패 시 고유 배지 golietFailure20 영구 저장, 성공 리셋, 중도 종료 제외. 코어 6374건, 배지 회귀 56건, 문법 통과. 실기기 오디오/터치 미검증. 기존 배지, 저장, 이벤트 보존. 재현 node brain-arcade/goliet.test.cjs; node brain-arcade/badges.test.cjs.
+
+### BRAIN-20261213-01 — 골리엣 음악·판정 동기화
+
+- GPT, `review`, 2026-12-13 16:35:02 KST. 기준 main 47baaebfcc6f2b9c6d5036e61b840f6cb30ddf23. 오디오 준비 완료 후 한 시각에 곡과 노트를 예약하고, 출력 타임스탬프(미지원 시 보고된 지연 추정치 기준)를 화면과 입력에 공유. 입력 타임스탬프와 MISS 확정 유예 50ms를 적용하며 ±65/±135ms 판정 범위 유지. 오디오 시작 실패 시 무음 진행, 탭 전환이나 오디오 중단으로 무효가 된 시도는 실패/보상에 미반영.
+- 변경: `brain-arcade/goliet.js`, `brain-arcade/index.html`(v0.8.1 및 JS 캐시 키를 같은 커밋에 갱신), `brain-arcade/goliet-sync.test.cjs`. 후보 브랜치 `fix/goliet-judgment-sync`.
+- 검증: 기존 코드에서 출력 첫 박자에 첫 노트가 판정선에 없음을 모의 재현. `node brain-arcade/goliet-sync.test.cjs`, `node brain-arcade/goliet.test.cjs`(6374건), `node brain-arcade/badges.test.cjs`(56건), JS 문법 검사 통과. 다음: 실제 iPhone Safari 및 PC에서 스피커/블루투스와 키·터치 확인.
