@@ -2620,3 +2620,5 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261211-01 — 골리엣 리듬게임 추가
 
 - GPT, review, 2026-12-11 19:56:00 KST. v0.8.0. 4레인/자체 합성곡/80% 클리어/20연속 완료 실패 시 고유 배지 golietFailure20 영구 저장, 성공 리셋, 중도 종료 제외. 코어 6374건, 배지 회귀 56건, 문법 통과. 실기기 오디오/터치 미검증. 기존 배지, 저장, 이벤트 보존. 재현 node brain-arcade/goliet.test.cjs; node brain-arcade/badges.test.cjs.
+
+- GPT, review, 2026-12-13 17:25:00 KST. Brain Arcade v0.8.1: three secret reward medals, persistent box-rule failure count, 600s foreground idle, nonogram, Ballerina, 60s Goliet practice. Existing save key/medals and unrelated games retained. New test hidden-games.test.cjs; verify with node brain-arcade/hidden-games.test.cjs; node brain-arcade/badges.test.cjs; node brain-arcade/goliet.test.cjs; node brain-arcade/secret-campaign.test.cjs. Actual browser/Pages not verified. Atomic cache/version and code update.

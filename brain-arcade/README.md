@@ -93,3 +93,6 @@
 
 ## v0.8.0
 - GOLIET (골리엣), tenth game: four-lane rhythm chart, original synthesized melody/metronome, keyboard D/F/J/K and touch, PERFECT ±65ms/GOOD ±135ms, 80% note clear, level progression. Twenty consecutive completed failed rounds grant permanent hidden `golietFailure20` badge “실패는 성공의 어머니이다.”; clear resets streak, leaving a round does not count, streak saved. Existing 10 badges retained. Rhythm audio is independent of menu BGM, which pauses during Goliet. Tests: node brain-arcade/goliet.test.cjs; node brain-arcade/badges.test.cjs. Real device audio/touch timing not verified.
+
+## v0.8.1
+- Three additional hidden reward medals: sudokuOne (one solved grid/face or connected puzzle), grandpaHelp (50 consecutive incorrect individual box-rule guesses, any correct guess resets; saved), patience (600 seconds focused visible page with no input; leaving or moving resets). Unlocks Nonogram 5×5, Goliet 60s practice (no ordinary level/streak change), Ballerina original 30s dodging mini-game. Existing medals and save key retained. Test: node brain-arcade/hidden-games.test.cjs. Browser/device checks pending.
