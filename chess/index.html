@@ -143,6 +143,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
     <button id="winterMakeBun" type="button">🍞 팥 넣어 호빵 완성</button>
   </div>
   <p id="winterMessage" role="status" aria-live="polite"></p>
+  <div class="buttons" aria-label="이벤트 기록 기기 간 이동">
+    <button id="winterExport" type="button">📤 이벤트 기록 저장</button>
+    <button id="winterImport" type="button">📥 이벤트 기록 불러오기</button>
+    <input id="winterImportFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <p class="winter-items">이벤트는 현재 기기별로 저장돼. 휴대폰에서 기록을 저장하고, 같은 계정으로 로그인한 컴퓨터에서 불러오면 이어서 할 수 있어. 다른 업적이나 기보는 바뀌지 않아.</p>
+  <p id="winterTransferStatus" role="status" aria-live="polite" class="winter-items"></p>
 <p id="winterDepthReward" class="winter-items">🎁 호빵 완성 보상: 코치 강화 · 분석 깊이 10 영구 해금</p>
   <p class="winter-items">⚡ 일렉트로: 처음 1000 Elo, 이후 매 수 무작위 난이도! 첫 승리나 패배 뒤에는 영원히 사라져. 체크메이트 승리 시 🎁 행운의 보따리 획득, 패배 시 자유 대국에 드문 이상 현상!</p>
   <p class="winter-items">🧑‍🏫 12월의 Coach는 쿠폰 <code>Event.com12_2026</code>을 사용하면 등장해. 실제 체스 대국에서 이겨야 구운 고기를 전달할 수 있어!</p>
@@ -295,7 +302,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 })();
 </script>
 <script type="importmap">
-{"imports":{"./account.js?v=account-cloudsave-20261203-5":"./account.js?v=winter-coach-depth-20261209","./account.js?v=account-full-language-20261203-6":"./account.js?v=winter-coach-depth-20261209","./account.js":"./account.js?v=winter-coach-depth-20261209","./winter-event.js":"./winter-event.js?v=depth-reward-20261209","./winter-event.js?v=rvc-event-x2-1":"./winter-event.js?v=depth-reward-20261209"}}
+{"imports":{"./account.js?v=account-cloudsave-20261203-5":"./account.js?v=winter-coach-depth-20261209","./account.js?v=account-full-language-20261203-6":"./account.js?v=winter-coach-depth-20261209","./account.js":"./account.js?v=winter-coach-depth-20261209","./winter-event.js":"./winter-event.js?v=event-transfer-20261213","./winter-event.js?v=rvc-event-x2-1":"./winter-event.js?v=event-transfer-20261213"}}
 </script>
 <script type="module">
 // Load chess rules from our own site first, then try a CDN as backup.
@@ -329,7 +336,7 @@ import { initStory2027 } from './story-2027-ui.js?v=20261210-glitch-goals';
 import { initBattle } from './battle.js?v=20261210-glitch-goals-2';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js?v=20261210-jerry-rating';
-import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
+import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft, createWinterBackup, inspectWinterBackup, restoreWinterBackup } from './winter-event.js?v=rvc-event-x2-1';
 import { initRvcSheet } from './rvc-review.js?v=20261213-preview2';
 import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=20261213-preview2';
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
@@ -1262,6 +1269,43 @@ for(const [button,action] of [['winterMakeFire','fire'],['winterGrillMeat','gril
   renderWinterEvent();
  };
 }
+const winterTransferNotice=text=>{$('winterTransferStatus').textContent=text;};
+$('winterExport').onclick=async()=>{
+ const u=member();if(!u){openAccount('login');return;}
+ try{
+  const backup=createWinterBackup(u.id);
+  if(typeof File==='function'&&navigator.share&&navigator.canShare){
+   const file=new File([backup.content],backup.filename,{type:'application/json'});
+   if(navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:'JIHO CHESS LAB 겨울 이벤트 기록'});
+    winterTransferNotice('파일 앱이나 클라우드에 저장한 뒤 다른 기기에서 불러와 줘.');return;
+   }
+  }
+  downloadChessBackup(backup);
+  winterTransferNotice('이벤트 기록 파일을 다운로드했어. 다른 기기에 옮겨 줘.');
+ }catch(e){winterTransferNotice(e.name==='AbortError'?'저장이 취소됐어.':'⚠️ '+e.message);}
+};
+$('winterImport').onclick=()=>{
+ if(!member()){openAccount('login');return;}
+ if(battle?.isActive()||storyEngineActive){winterTransferNotice('진행 중인 대국을 종료한 뒤 불러와 줘.');return;}
+ $('winterImportFile').click();
+};
+$('winterImportFile').onchange=async event=>{
+ const file=event.target.files?.[0];event.target.value='';if(!file)return;
+ const id=member()?.id;if(!id)return;
+ try{
+  if(file.size>2000000)throw Error('백업 파일이 너무 커.');
+  const text=await file.text();
+  if(member()?.id!==id||battle?.isActive()||storyEngineActive)throw Error('계정이나 대국 상태가 바뀌었어. 다시 시도해 줘.');
+  const {progress:p,createdAt}=inspectWinterBackup(text,id);
+  const current=getWinterProgress(id);
+  const summary=x=>'나뭇가지 '+x.sticks+' · 고기 '+x.meat+' · 구운 고기 '+x.grilled+' · 빵 '+x.bread+' · 팥 '+x.redBean+' · 호빵 '+(x.completed?'완료':'미완료');
+  if(JSON.stringify(current)!==JSON.stringify(p)&&!window.confirm('이벤트 기록만 교체할까?\n현재: '+summary(current)+'\n백업: '+summary(p)+'\n저장 시각: '+(createdAt?new Date(createdAt).toLocaleString('ko-KR'):'알 수 없음')+'\n기보와 다른 업적은 유지돼. 기록은 합산되지 않아.'))return;
+  const out=restoreWinterBackup(text,id,{replace:true});
+  winterTransferNotice(out.unchanged?'이미 같은 이벤트 기록이 저장되어 있어.':'✅ 이벤트 기록을 불러왔어! 이제 이어서 플레이하면 돼.');
+  renderWinterEvent();
+ }catch(e){winterTransferNotice('⚠️ '+e.message);}
+};
 window.addEventListener('jiho-winter-event-updated',()=>{renderWinterEvent();applyAnalysisLevel();});
 window.addEventListener('jiho-account-change',renderWinterEvent);
 renderWinterEvent();
