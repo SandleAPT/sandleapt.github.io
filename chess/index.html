@@ -330,8 +330,8 @@ import { initBattle } from './battle.js?v=20261210-glitch-goals-2';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js?v=20261210-jerry-rating';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
-import { initRvcSheet } from './rvc-review.js?v=admin-live-rvc-20261207';
-import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=brilliant-verified-20261207';
+import { initRvcSheet } from './rvc-review.js?v=20261213-preview';
+import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=20261213-preview';
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
@@ -357,6 +357,7 @@ const decemberOpeningLines = [
 const activeOpeningLines=()=>winterEventOpen()?[...decemberOpeningLines,...openingLines]:openingLines;
 const openingLines = [
   ["Earth Opening (어스 오프닝)",["c3","e6","e3","d6"]],
+  ["Earth Opening: Drill Variation (어스 오프닝 · 드릴 바리에이션)",["c3","e6","e3","d6","d4"]],
   // Sentini: user-created naming. Portuguese branches use public opening names.
   ["Sentini Opening (센티니 오프닝)",["d4","Nf6","e4","Nxe4"]],
   ["Sentini Opening: Main Line (센티니 오프닝 · 메인라인)",["d4","Nf6","e4","Nxe4","Bd3"]],
