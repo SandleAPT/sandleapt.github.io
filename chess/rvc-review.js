@@ -1,4 +1,4 @@
-import { explainReview,buildReviewPreview } from './rvc-coach.js?v=20261213-preview2';
+import { explainReview,buildReviewPreview,summarizeReviewPreview } from './rvc-coach.js?v=20261213-full-review';
 // RVC bottom-sheet replay: non-interactive immutable game snapshots, no move is
 // applied to the live board. Browser-local progress is controlled by the caller.
 export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>null,onReviewPosition,beginReview,completeReview,onNeedAnalysis,canOpen=()=>true,onClose}){
@@ -34,6 +34,9 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
 .rvc-preview-board{max-width:340px;margin:8px auto;box-sizing:border-box}.rvc-preview-board .rvc-replay-cell{font-size:clamp(18px,5vw,34px)}
 .rvc-preview-coord{position:absolute;bottom:1px;right:2px;font:9px system-ui;color:#203b36}
 .rvc-preview-label{text-align:center;font-weight:700}
+.rvc-best-line{display:flex;flex-wrap:wrap;gap:7px 12px;justify-content:space-between;background:#102b2a;border:1px solid #78ad98;border-radius:10px;padding:10px;color:#c7ffdd;font-size:14px;font-weight:800}
+.rvc-preview-outcome{background:#1c3547;border:1px solid #55798a;border-radius:9px;padding:8px;text-align:center;line-height:1.65}
+.rvc-preview-board .rvc-replay-cell.hint-from{outline:2px solid #f6c851;outline-offset:-3px}.rvc-preview-board .rvc-replay-cell.hint-to{outline:3px solid #26c9fa;outline-offset:-4px}
 @media(prefers-reduced-motion:reduce){.rvc-replay-panel{animation:none}}
 `;
  document.head.append(style);
@@ -45,10 +48,12 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
  <aside class="rvc-replay-robot"><span class="rvc-replay-face" aria-hidden="true">🤖</span><div id="rvcReplaySpeech" class="rvc-replay-speech" role="status" aria-live="polite">좋아! 수를 넘기면서 최선의 수와 실수의 이유를 알아보자!</div></aside></div>
  <section id="rvcPreview" class="rvc-preview" hidden aria-label="엔진 예상 수순">
  <h3>♟️ 다음에 어떤 일이 생길까?</h3>
+ <div id="rvcBestLine" class="rvc-best-line" role="status" aria-live="polite"></div>
  <div class="rvc-preview-tabs"><button id="rvcPreviewAfter" type="button" aria-pressed="true">실제 수 이후</button><button id="rvcPreviewBefore" type="button" aria-pressed="false">실수 전 추천 수</button></div>
  <p id="rvcPreviewHelp"></p>
  <div id="rvcPreviewBoard" class="rvc-replay-board rvc-preview-board" aria-label="예상 수순 체스판"></div>
  <p id="rvcPreviewLabel" class="rvc-preview-label" aria-live="polite"></p>
+ <p id="rvcPreviewOutcome" class="rvc-preview-outcome" aria-live="polite"></p>
  <div class="rvc-preview-controls"><button id="rvcPreviewPrev" type="button">◀ 이전 수</button><button id="rvcPreviewNext" type="button">다음 수 ▶</button><button id="rvcPreviewReset" type="button">처음으로</button></div>
  </section>
  <p id="rvcReplayStatus" class="rvc-replay-status" role="status" aria-live="polite"></p>
@@ -96,36 +101,41 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
   const i=state.position-1,m=state.moves[i],r=report(i);
   return explainReview({Chess,beforeFen:state.fens[i],afterFen:state.fens[i+1],move:m,report:r,beforeScore:getScore(i),afterScore:getScore(i+1)});
  };
- const previewGrades=new Set(['blunder','collapse','mistake','inaccuracy','missed','losing-exchange','unnecessary','brilliant','chain']);
  const renderPreview=()=>{
   const section=find('rvcPreview'),boardEl=find('rvcPreviewBoard');
   const position=state?.position;
-  if(!state?.started||!position||!previewGrades.has(report(position-1)?.category)){
+  if(!state?.started){
    section.hidden=true;preview={position:null,mode:'after',key:'',index:0,frames:[]};return;
   }
   if(preview.position!==position)preview={position,mode:'after',key:'',index:0,frames:[]};
-  const after=buildReviewPreview(Chess,state.fens[position],getScore(position));
-  const before=buildReviewPreview(Chess,state.fens[position-1],getScore(position-1));
+  const beforePosition=Math.max(0,position-1),beforeScore=getScore(beforePosition),afterScore=getScore(position);
+  const after=buildReviewPreview(Chess,state.fens[position],afterScore,12);
+  const before=buildReviewPreview(Chess,state.fens[beforePosition],beforeScore,12);
+  const actual=position?state.moves[position-1]:null,recommended=before[1]?.move;
+  find('rvcBestLine').textContent='⭐ 최선의 수: '+(recommended?recommended.san+(beforeScore?.depth?' · 깊이 '+beforeScore.depth:''):'분석 대기 · 아직 확인되지 않음')+(actual?'   |   실제 수: '+actual.san+(recommended?.uci===actual.uci?' ✓ 일치':''):' · 첫 수 추천');
   const afterTab=find('rvcPreviewAfter'),beforeTab=find('rvcPreviewBefore');
-  afterTab.disabled=false;beforeTab.disabled=before.length<2;
-  if(preview.mode==='before'&&beforeTab.disabled)preview.mode='after';
+  afterTab.disabled=false;beforeTab.disabled=false;
+  afterTab.textContent='실제 수 이후';beforeTab.textContent='실수 전 추천 수';
   afterTab.setAttribute('aria-pressed',String(preview.mode==='after'));
   beforeTab.setAttribute('aria-pressed',String(preview.mode==='before'));
   const frames=preview.mode==='before'?before:after;
   const key=JSON.stringify([preview.mode,frames.map(f=>f.fen)]);
   if(key!==preview.key){preview.key=key;preview.index=0;}
   preview.frames=frames;preview.index=Math.min(preview.index,frames.length-1);
-  const frame=frames[preview.index],g=new Chess(frame.fen),fragment=document.createDocumentFragment();
+  const frame=frames[preview.index],g=new Chess(frame.fen),fragment=document.createDocumentFragment(),upcoming=frames[preview.index+1]?.move;
   for(let row=0;row<8;row++)for(let col=0;col<8;col++){
    const sq='abcdefgh'[state.flipped?7-col:col]+(state.flipped?row+1:8-row),piece=g.get(sq);
    const cell=document.createElement('div');cell.className='rvc-replay-cell '+((row+col)%2?'dark':'light');cell.setAttribute('aria-label',sq+(piece?' '+piece.color+piece.type:''));
    if(frame.move?.from===sq)cell.classList.add('from');if(frame.move?.to===sq)cell.classList.add('to');
+   if(upcoming?.from===sq)cell.classList.add('hint-from');if(upcoming?.to===sq)cell.classList.add('hint-to');
    if(piece){const span=document.createElement('span');span.className='rvc-replay-piece '+(piece.color==='w'?'white':'black');span.textContent=pieceGlyph[piece.color+piece.type];cell.append(span);}
    if(row===7||col===0){const label=document.createElement('small');label.className='rvc-preview-coord';label.textContent=(col===0?sq[1]:'')+(row===7?sq[0]:'');cell.append(label);}
    fragment.append(cell);
   }
   boardEl.replaceChildren(fragment);
-  find('rvcPreviewHelp').textContent=frames.length<2?'아직 이 위치의 예상 응수 데이터가 없어. 분석이 끝나면 확인할 수 있어.':preview.mode==='after'?'실제로 둔 수 직후부터 시작해. 상대의 엔진 추천 응수와 이후 수를 한 수씩 확인해 봐.':'실수를 두기 전 위치에서 시작해. 엔진이 추천한 대안을 비교해 봐.';
+  const info=summarizeReviewPreview(Chess,frames,preview.mode==='before'?beforeScore:afterScore,preview.index);
+  find('rvcPreviewHelp').textContent=info.terminal?'이 위치는 대국이 끝난 상태야. 추천 수 탭에서 이전 선택을 볼 수 있어.':frames.length<2?'아직 확인된 예상 수가 없어. 엔진 분석이 완료되면 여기에 표시돼.':preview.mode==='after'?'실제로 둔 수 직후부터 시작해. 반격, 체크메이트 또는 기물 우위가 어떻게 이어지는지 확인해 봐.':'실제 수를 두기 전 위치야. 그 대신 추천한 최선의 수부터 재생해 봐. 실제 수와 같을 수도 있어.';
+  find('rvcPreviewOutcome').textContent='현재: '+info.material+' · '+(info.next?'다음 추천: '+info.next+' · ':'')+'예상 결과: '+info.forecast;
   find('rvcPreviewLabel').textContent=preview.index+'/'+(frames.length-1)+' · '+(frame.move?frame.move.number+(frame.move.color==='w'?'. ':'... ')+frame.move.san:preview.mode==='after'?'실제 수 직후':'실제 수 이전')+' · '+(g.isCheckmate()?'체크메이트':g.turn()==='w'?'백 차례':'흑 차례');
   find('rvcPreviewPrev').disabled=preview.index===0;find('rvcPreviewNext').disabled=preview.index>=frames.length-1;find('rvcPreviewReset').disabled=preview.index===0;
   section.hidden=false;
