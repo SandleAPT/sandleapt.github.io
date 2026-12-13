@@ -32,6 +32,56 @@ function persist(id,state){
  try{localStorage.setItem(PREFIX+id,JSON.stringify(state));window.dispatchEvent(new Event('jiho-winter-event-updated'));return true;}catch{return false;}
 }
 export const getWinterProgress=id=>stored(id);
+const TRANSFER_FORMAT='jiho-chess-winter-event-backup';
+const transferInts=['sticks','meat','grilled','bread','redBean'];
+const transferFlags=['fire','coachUnlocked','coachWon','coachFed','luckyBundle','electroPlayed','electroLost','completed'];
+export function createWinterBackup(id){
+ if(!id)throw Error('먼저 이벤트를 진행한 계정으로 로그인해 줘.');
+ const raw=localStorage.getItem(PREFIX+id);
+ if(raw===null)throw Error('이 기기에 저장된 이벤트 기록이 없어.');
+ const progress=stored(id);
+ return {filename:'JIHO_WinterEvent_'+new Date().toISOString().slice(0,10)+'.json',content:JSON.stringify({
+  format:TRANSFER_FORMAT,version:1,accountId:id,createdAt:new Date().toISOString(),progress
+ },null,2)};
+}
+export function inspectWinterBackup(text,id){
+ if(typeof text!=='string'||text.length>2000000)throw Error('이벤트 백업 파일 크기가 올바르지 않아.');
+ let data;try{data=JSON.parse(text);}catch{throw Error('백업 JSON을 읽을 수 없어.');}
+ // Existing CloudSave files can also restore just their event section.
+ const full=data?.format==='jiho-chess-lab-backup';
+ if(data?.version!==1||(!full&&data?.format!==TRANSFER_FORMAT))throw Error('지원하지 않는 백업 파일이야.');
+ if(!id||data.accountId!==id)throw Error('다른 계정의 기록이야. 휴대폰에서 사용한 같은 계정으로 로그인해 줘.');
+ const p=full?data.progress?.winterEvent:data.progress;
+ if(!p||typeof p!=='object'||Array.isArray(p))throw Error('백업에 겨울 이벤트 기록이 없어.');
+ const clean=blank();
+ for(const k of transferInts){
+  if(!Number.isSafeInteger(p[k])||p[k]<0||p[k]>(k==='grilled'?100000:99))throw Error('재료 수량이 올바르지 않아: '+k);
+  clean[k]=p[k];
+ }
+ for(const k of transferFlags){
+  if(typeof p[k]!=='boolean')throw Error('진행 상태가 올바르지 않아: '+k);
+  clean[k]=p[k];
+ }
+ if(p.completedAt!==null&&(typeof p.completedAt!=='string'||!Number.isFinite(Date.parse(p.completedAt))))throw Error('완료 날짜가 올바르지 않아.');
+ clean.completedAt=p.completedAt;
+ for(const k of ['gameIds','reviewBonusIds']){
+  if(!Array.isArray(p[k])||p[k].length>180||p[k].some(x=>typeof x!=='string'||!/^battle-[0-9a-f]{32}$/.test(x)))throw Error('대국 기록 형식이 올바르지 않아.');
+  clean[k]=[...new Set(p[k])];
+ }
+ return {progress:clean,createdAt:typeof data.createdAt==='string'?data.createdAt:null};
+}
+export function restoreWinterBackup(text,id,{replace=false}={}){
+ const {progress,createdAt}=inspectWinterBackup(text,id);
+ const existing=localStorage.getItem(PREFIX+id);
+ const current=stored(id);
+ if(JSON.stringify(current)===JSON.stringify(progress))return {ok:true,unchanged:true,createdAt};
+ if(existing!==null&&JSON.stringify(current)!==JSON.stringify(blank())&&!replace)throw Error('이 기기에도 이벤트 기록이 있어. 교체 확인이 필요해.');
+ // Snapshot replacement, not an additive merge: consumed ingredients and
+ // one-time rewards must never be duplicated when importing the same file.
+ if(!persist(id,progress))throw Error('이벤트 저장에 실패했어. 기존 기록은 유지돼.');
+ return {ok:true,createdAt};
+}
+
 export function redeemWinterCoachCoupon(id,code){
  if(!id)return {ok:false,message:'로그인 후 쿠폰을 사용해 줘.'};
  if(code!=='Event.com12_2026')return {ok:false,message:'유효하지 않은 쿠폰이야.'};
