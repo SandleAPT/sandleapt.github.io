@@ -37,7 +37,15 @@ export function replayReviewLine(Chess,fen,score,max=8){
  }
  return {moves,game};
 }
-const formatLine=moves=>moves.map((m,i)=>(i===0||m.color==='w'?m.before.split(' ')[5]+(m.color==='w'?'. ':'... '):'')+m.san).join(' ');
+// A separate, read-only replay of engine-recorded legal moves. Each frame has
+// its own FEN; never mutate the original game or synthesize missing replies.
+export function buildReviewPreview(Chess,fen,score,max=8){
+ const line=replayReviewLine(Chess,fen,score,max);
+ return [{fen:new Chess(fen).fen(),move:null},...line.moves.map(m=>({
+  fen:m.after,move:{from:m.from,to:m.to,san:m.san,color:m.color,uci:uci(m),number:Number(m.before.split(' ')[5])}
+ }))];
+}
+
 function material(g,color){return g.board().flat().filter(Boolean).reduce((a,p)=>a+(p.color===color?1:-1)*values[p.type],0);}
 function moveEffect(m){
  if(!m)return '';
@@ -46,7 +54,7 @@ function moveEffect(m){
  if(m.captured)return m.san+'로 '+(m.flags?.includes('e')?'앙파상으로 상대 ':m.to+'의 ')+objectName(names[m.captured])+' 잡아'+(m.check?' 체크까지 해.':'.');
  if(m.check)return m.san+'로 상대 킹에게 체크를 걸어.';
  if(m.flags?.includes('k')||m.flags?.includes('q'))return m.san+'로 캐슬링해 킹과 룩을 동시에 옮겨.';
- return m.san+'로 '+objectName(names[m.piece])+' '+m.to+' 칸에 옮겨.';
+ return objectName(names[m.piece])+' '+m.to+'에 두는 수야('+m.san+').';
 }
 function offer(Chess,fen,move){
  if(!move||!['q','r','b','n'].includes(move.piece))return null;
@@ -81,59 +89,60 @@ export function explainReview({Chess,beforeFen,afterFen,move,report,beforeScore,
   const color=actual.color,side=colorName(color),enemy=colorName(after.turn());
   if(after.isCheckmate())return '🤖 '+mateDetails(after,actual)+'\n'+side+'의 승리야!';
   if(after.isStalemate())return '🤖 '+actual.san+' 뒤에는 '+enemy+'이 체크 상태는 아니지만 둘 수 있는 합법적인 수가 없어. 스테일메이트로 무승부야.';
-  const r=report||{},parts=['🤖 '+side+'의 '+actual.san+'! '+(r.symbol||'')+' '+(r.title||'')];
+  const r=report||{},parts=[];
   const bad=['blunder','collapse','mistake','inaccuracy','missed','losing-exchange','unnecessary'].includes(r.category);
   const lost=mateFor(beforeScore,color),now=mateFor(afterScore,color);
   const best=replayReviewLine(Chess,beforeFen,beforeScore);
   const reply=replayReviewLine(Chess,afterFen,afterScore);
   const bestMove=best.moves[0],different=bestMove&&uci(bestMove)!==uci(actual);
-  if(r.category==='pending'){parts.push('아직 이 수 전후의 평가를 비교하고 있어. '+moveEffect({...actual,check:after.isCheck()})+' 정확한 이유는 분석 후 알려줄게.');return parts.join('\n');}
+  if(r.category==='pending')return '잠깐, 이 수는 아직 분석 중이야. '+moveEffect({...actual,check:after.isCheck()})+' 결과가 나오면 같이 살펴보자.';
   if(bad){
+   if(r.category==='blunder'||r.category==='collapse')parts.push('앗, 여기서 흐름이 크게 바뀌었어. 상대가 어떻게 응수할 수 있는지 같이 보자.');
    if(r.category==='losing-exchange')parts.push('이 교환은 조심해야 했어! 상대의 되잡기 이후 형세가 불리해졌어. 교환하기 전에는 되잡기와 다음 수까지 계산해야 해.');
    if(r.category==='missed')parts.push('기회가 있었어! 추천 수순과 실제 수순을 비교해 보자.');
    if(r.category==='unnecessary')parts.push('지금 이 조용한 수보다 더 효과적인 수가 있었어. 체크와 기물 위협, 엔진 추천을 먼저 비교해 봐.');
    if(now!==null&&now<0&&(lost===null||lost>=0))parts.push('앗, 이 수 때문에 상대에게 '+Math.abs(now)+'수 메이트가 생겼어!');
    else if(lost!==null&&lost>0&&(now===null||now<0))parts.push('아깝다! 이전에는 '+lost+'수 메이트 기회가 있었는데 이 수로 놓쳤어.');
-   else parts.push('아깝다! '+(Number.isFinite(r.loss)?'엔진 평가상 '+(r.loss/100).toFixed(2)+'폰만큼 형세를 잃었어.':'형세가 나빠졌어.'));
+   else if(Number.isFinite(r.loss))parts.push('엔진은 이 수를 두기 전보다 형세가 '+(r.loss/100).toFixed(2)+'폰 정도 불리해졌다고 봤어.');
    if(reply.moves.length){
-    parts.push('상대의 추천 응수: '+moveEffect(reply.moves[0]));
+    parts.push('상대라면 이렇게 응수할 수 있어. '+moveEffect(reply.moves[0]));
     const capture=reply.moves.find(m=>m.color!==color&&m.captured&&values[m.captured]>=3);
-    if(capture&&capture!==reply.moves[0])parts.push('이어 '+capture.san+'로 '+objectName(names[capture.captured])+' 잡는 수가 보여.');
+    if(capture&&capture!==reply.moves[0])parts.push('그 다음에는 '+objectName(names[capture.captured])+' 잡을 기회도 생겨('+capture.san+').');
     const initial=material(after,color),end=material(reply.game,color);
-    if(end<initial)parts.push('표시한 수순에서는 기물 손익이 '+(initial-end)+'점 더 나빠져.');
+    if(end<initial)parts.push('아래 체스판의 예상대로 진행되면 기물 손익도 '+(initial-end)+'점 더 나빠져.');
     if(reply.game.isCheckmate())parts.push(mateDetails(reply.game,reply.moves.at(-1)));
-    parts.push('실제 수 뒤 엔진 예상: '+formatLine(reply.moves));
-   }else parts.push('상대의 구체적인 응수 수순은 아직 확인되지 않았어.');
+    parts.push('아래 체스판에서 상대의 응수부터 한 수씩 확인해 봐.');
+   }else parts.push('아직 상대의 응수는 분석되지 않았어. 모르는 수를 추측해서 보여 주지는 않을게.');
   }else if(['brilliant','chain'].includes(r.category)){
    const proof=r.sacrifice;
    if(proof){
     parts.push('멋지다! '+proof.square+'의 '+objectName(names[proof.piece])+' 내주고, 상대가 '+proof.accepted+'로 잡으면 기물 손익이 '+proof.loss+'점 나빠져. 하지만 추천 수순에서 '+(proof.kind==='mate'?'체크메이트를 만들 수 있어!':'뒤이어 '+proof.payoff+'로 기물을 획득해 희생을 보상해.') );
-    if(reply.moves.length){parts.push('희생을 받아들인 예상 수순: '+formatLine(reply.moves));if(reply.game.isCheckmate())parts.push(mateDetails(reply.game,reply.moves.at(-1)));}
+    if(reply.moves.length){parts.push('아래 체스판에서 희생을 받아들이는 수순을 살펴봐.');if(reply.game.isCheckmate())parts.push(mateDetails(reply.game,reply.moves.at(-1)));}
    }else{
     const o=offer(Chess,beforeFen,actual);
     parts.push(o?'이 수는 '+o.square+'의 '+objectName(o.piece)+' '+o.reply+'로 잡을 수 있게 내주는 희생 후보야.':'희생 후보야.');
     parts.push('구체적인 희생의 보상은 아직 확인되지 않았어.');
-    if(reply.moves.length)parts.push('엔진 예상: '+formatLine(reply.moves));
+    if(reply.moves.length)parts.push('아래 체스판에서 예상 수순을 확인해 봐.');
    }
   }else{
+   if(r.category==='book')parts.push('좋아, 등록된 오프닝의 수순을 따라가고 있어.');
+   else if(r.exact)parts.push('잘 뒀어! 엔진도 이 수를 추천했어.');
    parts.push(moveEffect({...actual,check:after.isCheck()}));
-   if(r.category==='book')parts.push('등록된 오프닝 수순이야.');
-   else if(r.exact)parts.push('엔진 추천과 일치했어.');
-   else if(Number.isFinite(r.loss))parts.push('평가 손실은 '+(r.loss/100).toFixed(2)+'폰이야.');
+   if(r.category!=='book'&&!r.exact&&Number.isFinite(r.loss))parts.push('형세를 크게 잃지는 않았어.');
   }
   if(different){
-   parts.push('대신 '+moveEffect(bestMove));
+   parts.push('다른 선택도 있었어. '+moveEffect(bestMove));
    const o=offer(Chess,beforeFen,bestMove);
    if(o&&bad)parts.push('놓친 희생 후보: '+o.square+'의 '+objectName(o.piece)+' 내주면 상대가 '+o.reply+'로 잡을 수 있어. 이 수가 엔진 추천이지만 탁월수 확정은 추가 분석이 필요해.');
    if(best.moves.length>1){
-    parts.push('추천 수순: '+formatLine(best.moves));
+    parts.push('아래에서 실수 전 추천 수순으로 바꿔 비교해 봐.');
     const payoff=best.moves.slice(2).find(m=>m.color===color&&(m.mate||m.captured&&values[m.captured]>=3||m.check));
     if(payoff)parts.push('이 수순에서 '+moveEffect(payoff));
    }
    if(best.game.isCheckmate())parts.push(mateDetails(best.game,best.moves.at(-1)));
-  }else if(best.moves.length>1&&!bad&&!['brilliant','chain'].includes(r.category))parts.push('추천 수순: '+formatLine(best.moves));
-  if(!bestMove)parts.push('최선 수 데이터는 아직 준비되지 않았어.');
-  if(Number.isFinite(r.depth)&&r.depth>0)parts.push('분석 깊이 '+r.depth+' · 예상 수순은 상대의 선택에 따라 달라질 수 있어.');
+  }
+  if(!bestMove&&bad)parts.push('실수 전 추천 수는 아직 분석 중이야.');
+  if((reply.moves.length||best.moves.length)&&bad)parts.push('물론 상대가 다른 수를 두면 결과도 달라질 수 있어.');
   return parts.join('\n');
  }catch{return '🤖 이 위치의 설명을 계산하지 못했어. 기보와 엔진 분석을 다시 확인해 줘.';}
 }
