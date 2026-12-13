@@ -1,4 +1,4 @@
-import { explainReview,buildReviewPreview } from './rvc-coach.js?v=20261213-preview';
+import { explainReview,buildReviewPreview } from './rvc-coach.js?v=20261213-preview2';
 // RVC bottom-sheet replay: non-interactive immutable game snapshots, no move is
 // applied to the live board. Browser-local progress is controlled by the caller.
 export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>null,onReviewPosition,beginReview,completeReview,onNeedAnalysis,canOpen=()=>true,onClose}){
