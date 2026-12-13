@@ -32,7 +32,8 @@ function run(html,Chess,actualMoveReport,assert) {
   ['Sentini Opening: Corts Variation (센티니 오프닝 · 코르츠 바리에이션)','d4 Nf6 e4 Nxe4 Bd3 d5 c4'],
   ["Sentini Opening: Exchange Variation (센티니 오프닝 · 익스체인지 바리에이션)","d4 Nf6 e4 Nxe4 Bd3 d5 Bxe4"],
   ["Sentini Opening: Main Line (센티니 오프닝 · 메인라인)","d4 Nf6 e4 Nxe4 Bd3 d5 Bxe4 dxe4 Ne2"],
-  ['Earth Opening (어스 오프닝)','c3 e6 e3 d6']
+  ['Earth Opening (어스 오프닝)','c3 e6 e3 d6'],
+  ['Earth Opening: Drill Variation (어스 오프닝 · 드릴 바리에이션)','c3 e6 e3 d6 d4']
  ];
  const replay=str=>{
   const g=new Chess(),moves=str.split(' ').filter(Boolean).map(san=>{
