@@ -337,8 +337,8 @@ import { initBattle } from './battle.js?v=20261210-glitch-goals-2';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js?v=20261210-jerry-rating';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft, createWinterBackup, inspectWinterBackup, restoreWinterBackup } from './winter-event.js?v=rvc-event-x2-1';
-import { initRvcSheet } from './rvc-review.js?v=20261213-preview2';
-import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=20261213-preview2';
+import { initRvcSheet } from './rvc-review.js?v=20261213-full-review';
+import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=20261213-full-review';
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
@@ -936,7 +936,8 @@ function schedule(reviewPosition=rvcSheetController?.position()) {
   if(cached)scores[i]=cached;
   else pending.push({fen,i});
  }
- pending.sort((a,b)=>Math.abs(a.i-focus)-Math.abs(b.i-focus));
+ const priority=i=>Number.isInteger(reviewPosition)&&i===focus-1?-1:Math.abs(i-focus);
+ pending.sort((a,b)=>priority(a.i)-priority(b.i));
  if(ready&&!busy)pump();
 }
 function pump(){
