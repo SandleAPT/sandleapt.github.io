@@ -154,6 +154,21 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
   <p class="winter-items">⚡ 일렉트로: 처음 1000 Elo, 이후 매 수 무작위 난이도! 첫 승리나 패배 뒤에는 영원히 사라져. 체크메이트 승리 시 🎁 행운의 보따리 획득, 패배 시 자유 대국에 드문 이상 현상!</p>
   <p class="winter-items">🧑‍🏫 12월의 Coach는 쿠폰 <code>Event.com12_2026</code>을 사용하면 등장해. 실제 체스 대국에서 이겨야 구운 고기를 전달할 수 있어!</p>
 </section>
+<section class="winter-event" id="januaryEvent" aria-label="1월 행운의 복주머니" style="background:linear-gradient(135deg,#40242f,#202e47);border-color:#c99b68">
+ <h2>🧧 1월 이벤트 · 행운의 복주머니</h2>
+ <p id="januaryStatus" class="winter-items">2027년 1월 1일 시작!</p>
+ <div style="display:flex;align-items:center;gap:15px;flex-wrap:wrap"><span style="font-size:55px" aria-hidden="true">🧧</span><div><strong id="januaryBundles">🎁 행운의 보따리 0개</strong><p id="januaryItems" class="winter-items" style="margin:5px 0"></p></div></div>
+ <p class="winter-items">체스봇을 이겨 보따리를 얻고, 하나씩 열어 복주머니를 채워 봐. 보따리 하나에는 물건 하나만 들어 있어!</p>
+ <div class="buttons">
+  <button id="januaryClaim" type="button">🎁 12월 보따리 가져오기</button>
+  <button id="januaryPlay" type="button">♟️ 봇과 대국</button>
+  <button id="januaryOpen" type="button">🎁 보따리 열기</button>
+  <button id="januaryPhoto" type="button">📸 사진 찍기</button>
+  <button id="januaryDownload" type="button" hidden>🖼️ 사진 다시 저장</button>
+ </div>
+ <p id="januaryMessage" role="status" aria-live="polite" class="winter-items"></p>
+ <p class="winter-items">🎂 2월 예고: 개발자 생일 기념 작은 업데이트와 새로운 이벤트가 찾아와!</p>
+</section>
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
 <div class="battle-quick-area" style="display:grid;gap:8px">
   <button type="button" id="onlineRoomOpen" class="battle-quick-open" style="background:linear-gradient(110deg,#1b4563,#285772);border-color:#91cfe9">🌐 온라인 대국실 <span>접속 플레이어 · 대국 신청</span></button>
@@ -336,6 +351,7 @@ import { initStory2027 } from './story-2027-ui.js?v=20261210-glitch-goals';
 import { initBattle } from './battle.js?v=20261210-glitch-goals-2';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js?v=20261210-jerry-rating';
+import { JAN_ITEMS,januarySeason,januaryProgress,januaryAction } from './january-event.js?v=20261214-1';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft, createWinterBackup, inspectWinterBackup, restoreWinterBackup } from './winter-event.js?v=rvc-event-x2-1';
 import { initRvcSheet } from './rvc-review.js?v=20261213-full-review';
 import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=20261213-full-review';
@@ -1130,6 +1146,7 @@ function setupRvcSheet(){
 }
 initAccount(()=>{});
 let storyBattleTicket=null;
+let januaryBattleAccount=null;
 const storyController=initStory2027({isAdmin:accountIsAdmin,member,Chess,hasStockfish,tokenBalance:purchaseTokenBalance,redeemToken:redeemItemWithToken,tokenOwns:()=>storyTokenOwns(member()?.id,'stockfish'),
  getElo:()=>getEloRecord().elo,hasJerry,canLaunchGoal:()=>!!battle&&!ongoingBattle()&&!storyEngineActive,
  openGoalBattle:kind=>{if(!battle||ongoingBattle()||storyEngineActive)return;if(battle.isActive())battle.stop();battle.showDialog(true,kind);},
@@ -1203,6 +1220,7 @@ battle=initBattle({
  makeMove:uci=>move(uci.slice(0,2),uci.slice(2,4),uci[4]||'q',true),
  onStart:(color,meta)=>{
   storyBattleTicket={gameId:meta?.gameId,goal:storyController?.battleGoal()};
+  januaryBattleAccount=member()?.id||null;
   // iPhone Safari may kill a second large Web Worker. Pause analysis while playing.
   if(engine){engine.terminate();engine=null;}
   ready=false;busy=null;pending=[];
@@ -1212,8 +1230,8 @@ battle=initBattle({
   closePromotion();$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
- onStop:()=>{storyBattleTicket=null;if(liveReview)rvcSheetController?.reset();if(cursor>0)rvcReviewReady=true;selected=null;draw();if(!engine)startEngine();},
- onFinished:data=>{rvcReviewReady=true;recordFinishedBattle(data);draw();},
+ onStop:()=>{storyBattleTicket=null;januaryBattleAccount=null;if(liveReview)rvcSheetController?.reset();if(cursor>0)rvcReviewReady=true;selected=null;draw();if(!engine)startEngine();},
+ onFinished:data=>{rvcReviewReady=true;recordFinishedBattle(data);if(!data.resigned&&januaryBattleAccount&&januaryBattleAccount===member()?.id){const result=januaryAction(januaryBattleAccount,'win',{match:{...data,official:true}});if(result.ok){$('januaryMessage').textContent='🎁 행운의 보따리 1개 획득!';renderJanuary();}}draw();},
  onReviewReady:data=>{storyBattleTicket=null;queueRvcSheet(data);},
  onEventGameFinished:data=>{
    rvcReviewReady=true;
@@ -1307,6 +1325,46 @@ $('winterImportFile').onchange=async event=>{
   renderWinterEvent();
  }catch(e){winterTransferNotice('⚠️ '+e.message);}
 };
+function renderJanuary(){
+ const id=member()?.id,season=januarySeason(),p=januaryProgress(id),active=season==='active'&&!!id&&!p.completed;
+ const space=JAN_ITEMS.length-p.items.length-p.bundles;
+ $('januaryStatus').textContent=p.completed?'🏆 행운의 복주머니 완성!':season==='upcoming'?'2027년 1월 1일 ~ 1월 31일 · 시작 예정':season==='ended'?'1월 이벤트 종료':id?'이벤트 진행 중 · '+p.items.length+'/'+JAN_ITEMS.length+'개 모음':'로그인하고 참여해 줘.';
+ $('januaryBundles').textContent='🎁 행운의 보따리 '+p.bundles+'개';
+ $('januaryItems').textContent=JAN_ITEMS.map(x=>p.items.includes(x.id)?x.icon+' '+x.name:'🔒 미발견').join(' · ');
+ $('januaryClaim').disabled=!active||p.decemberClaimed||!getWinterProgress(id).luckyBundle||space<=0;
+ $('januaryPlay').disabled=!active||space<=0;
+ $('januaryOpen').disabled=!active||p.bundles===0;
+ $('januaryPhoto').disabled=!active||p.items.length!==JAN_ITEMS.length;
+ $('januaryDownload').hidden=!p.completed;
+}
+function januaryDo(action){
+ const id=member()?.id,out=januaryAction(id,action,{decemberBundle:getWinterProgress(id).luckyBundle});
+ $('januaryMessage').textContent=out.ok?action==='open'?'✨ '+out.item.name+' 발견! 복주머니에 넣었어.':action==='photo'?'📸 찰칵! 행운의 복주머니 완성!':'🎁 12월 보따리를 가져왔어!':out.message;
+ renderJanuary();return out;
+}
+function januaryPhoto(){
+ const p=januaryProgress(member()?.id);if(!p.completed)return;
+ try{
+ const canvas=document.createElement('canvas');canvas.width=900;canvas.height=640;const ctx=canvas.getContext('2d');
+ if(!ctx)throw Error('사진 저장을 지원하지 않는 브라우저야.');
+ const gradient=ctx.createLinearGradient(0,0,900,640);gradient.addColorStop(0,'#411c32');gradient.addColorStop(1,'#172b4d');ctx.fillStyle=gradient;ctx.fillRect(0,0,900,640);
+ ctx.textAlign='center';ctx.fillStyle='#ffe7ac';ctx.font='bold 42px sans-serif';ctx.fillText('행운의 복주머니',450,78);
+ ctx.fillStyle='#d74659';ctx.beginPath();ctx.ellipse(450,300,175,148,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f5c96d';ctx.fillRect(365,165,170,16);
+ ctx.font='bold 100px serif';ctx.fillText('福',450,337);ctx.font='26px sans-serif';ctx.fillText('JIHO CHESS LAB · 2027 JAN',450,535);
+ ctx.fillStyle='#fff1d1';ctx.font='24px sans-serif';ctx.fillText(JAN_ITEMS.map(x=>x.name).join(' · '),450,485);
+ const link=document.createElement('a');link.download='JIHO-Lucky-Pouch-2027.png';link.href=canvas.toDataURL('image/png');link.click();
+ }catch(e){$('januaryMessage').textContent='사진 저장 실패. 사진 다시 저장을 눌러 줘. '+e.message;}
+}
+$('januaryClaim').onclick=()=>januaryDo('claim');
+$('januaryOpen').onclick=()=>januaryDo('open');
+$('januaryPlay').onclick=()=>{if(!battle.isActive())battle.showDialog(true);else $('januaryMessage').textContent='현재 대국을 먼저 마쳐 줘.';};
+$('januaryPhoto').onclick=()=>{if(januaryDo('photo').ok)januaryPhoto();};
+$('januaryDownload').onclick=januaryPhoto;
+window.addEventListener('jiho-account-change',renderJanuary);
+window.addEventListener('jiho-winter-event-updated',renderJanuary);
+window.addEventListener('jiho-chess-backup-restored',renderJanuary);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderJanuary();});
+renderJanuary();
 window.addEventListener('jiho-winter-event-updated',()=>{renderWinterEvent();applyAnalysisLevel();});
 window.addEventListener('jiho-account-change',renderWinterEvent);
 renderWinterEvent();
