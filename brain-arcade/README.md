@@ -102,3 +102,6 @@
 
 ## v0.8.3
 - Fix nonogram drag skipping after crossing internal 3px gaps. Preserve the previous cell inside the playable 5×5 bounds, break interpolation outside (including clue headers). Touch-action disabled on the puzzle grid as well as cells. No changes to badges, unlock requirements or save schema. Tests: node brain-arcade/nonogram-gap.test.cjs; node brain-arcade/nonogram-drag.test.cjs; node brain-arcade/hidden-games.test.cjs. Mock pointer checks, real device not verified.
+
+## v0.8.4
+- Ballerina: all simulation, survival, spawn and invulnerability timing use accumulated foreground frame intervals; 30s required. Frame gaps >250ms discarded; <=250ms simulated in <=20ms substeps. Visibility/focus/page lifecycle suspends and resets the frame baseline, cancels stale callbacks and held keys. Loss precedes victory, reward only once, no unlock or save changes. Test: node brain-arcade/ballerina-time.test.cjs. Mock RAF/lifecycle verification only, device lock testing pending.

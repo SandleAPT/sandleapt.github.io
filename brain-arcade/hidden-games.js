@@ -34,19 +34,55 @@
   function click(e){const b=e.target.closest('[data-ng]');if(!b||b.disabled)return;const a=b.dataset.ng;if(a.startsWith('cell:')&&e.detail!==0)return;stop();if(a==='new'){fresh();return}if(a==='fill'||a==='mark')mode=a==='fill'?1:0;else if(a==='check'&&!done){done=solved(board,target);message=done?'🎉 완성! +20 XP':'아직 단서와 맞지 않는 줄이 있어.';if(done)onWin()}else if(a.startsWith('cell:')&&!done){const i=Number(a.slice(5));if(mode){board[i]=1-board[i];marks[i]=false}else{marks[i]=!marks[i];board[i]=0}message=''}draw()}
   root.addEventListener('click',click);root.addEventListener('pointerdown',down);root.addEventListener('pointermove',move);for(const e of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(e,stop);doc.defaultView?.addEventListener('blur',blur);fresh();return ()=>{stop();root.removeEventListener('click',click);root.removeEventListener('pointerdown',down);root.removeEventListener('pointermove',move);for(const e of ['pointerup','pointercancel','lostpointercapture'])root.removeEventListener(e,stop);doc.defaultView?.removeEventListener('blur',blur)}
  }
- function ballerina(root,onWin){let raf=null,started=0,last=0,x=180,y=110,hp=5,objects=[],keys=new Set,spawnAt=0,inv=0,playing=false,closed=false;const doc=root.ownerDocument;
+ function ballerina(root,onWin){
+  const SURVIVE_MS=30000,MAX_GAP_MS=250,MAX_STEP_MS=20;
+  let raf=null,runToken=0,last=null,elapsed=0,x=180,y=110,hp=5,objects=[],keys=new Set,spawnAt=0,inv=0,playing=false,closed=false,blurred=false,pageHidden=false,frozen=false;
+  const doc=root.ownerDocument,win=doc.defaultView;
+  const active=()=>!doc.hidden&&!blurred&&!pageHidden&&!frozen&&(typeof doc.hasFocus!=='function'||doc.hasFocus());
+  function cancelFrame(){runToken++;if(raf!==null){cancelAnimationFrame(raf);raf=null}last=null}
+  function queue(){if(closed||!playing||!active()||raf!==null)return;const token=runToken;raf=requestAnimationFrame(now=>{if(token!==runToken||closed||!playing)return;raf=null;frame(now)})}
+  function hud(paused=false){const el=root.querySelector('#bal-hud');if(el)el.textContent=(paused?'⏸ 일시정지 · ':'')+Math.ceil((SURVIVE_MS-elapsed)/1000)+'초 · '+'♥'.repeat(hp)}
+  function lifecycle(){if(closed)return;keys.clear();cancelFrame();if(playing){hud(!active());queue()}}
+  const blur=()=>{blurred=true;lifecycle()},focus=()=>{blurred=false;lifecycle()},hidePage=()=>{pageHidden=true;lifecycle()},showPage=()=>{pageHidden=false;lifecycle()},freeze=()=>{frozen=true;lifecycle()},resume=()=>{frozen=false;lifecycle()};
   function menu(){root.innerHTML='<div class="panel"><h2>🩰 발레리나</h2><p>무대 위에서 움직이는 별을 피해 30초 동안 춤을 이어가! 기회 5개.</p><p>방향키 / WASD 또는 화면 방향 버튼</p><button data-bal="start" class="primary">공연 시작</button></div>'}
-  function start(){if(playing||closed)return;playing=true;hp=5;objects=[];keys.clear();x=180;y=110;started=last=performance.now();spawnAt=0;inv=0;root.innerHTML='<div class="panel"><h2>🩰 발레리나</h2><p id="bal-hud" role="status">30초 · ♥♥♥♥♥</p><canvas width="360" height="220" style="width:100%;max-width:500px;border-radius:12px;display:block;margin:auto;background:#17243c" aria-label="발레리나 회피 무대"></canvas><div class="row">'+[['up','↑'],['left','←'],['down','↓'],['right','→']].map(([a,t])=>'<button data-bal="'+a+'" style="touch-action:none" aria-label="'+a+'">'+t+'</button>').join('')+'</div></div>';raf=requestAnimationFrame(frame)}
-  function end(won){playing=false;keys.clear();if(won)onWin();root.innerHTML='<div class="panel"><h2>'+(won?'🎉 공연 성공! +20 XP':'공연 종료!')+'</h2><p>다시 도전해 볼까?</p><button data-bal="start" class="primary">다시 시작</button></div>'}
-  function frame(now){if(!playing||closed)return;const dt=Math.min(.05,(now-last)/1000),t=(now-started)/1000;last=now;let dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up'));const norm=Math.hypot(dx,dy)||1;x=Math.max(12,Math.min(348,x+dx/norm*150*dt));y=Math.max(12,Math.min(208,y+dy/norm*150*dt));if(t>=spawnAt){const vertical=Math.random()<.5,side=Math.random()<.5;objects.push(vertical?{x:Math.random()*360,y:side?-12:232,vx:0,vy:side?95:-95}:{x:side?-12:372,y:Math.random()*220,vx:side?95:-95,vy:0});spawnAt=t+Math.max(.27,.7-t*.012)}
-   for(const o of objects){o.x+=o.vx*dt;o.y+=o.vy*dt;if(now>=inv&&Math.hypot(o.x-x,o.y-y)<17){hp--;inv=now+1000;o.hit=true}}
-   objects=objects.filter(o=>!o.hit&&o.x>-30&&o.x<390&&o.y>-30&&o.y<250);if(hp<=0){end(false);return}if(t>=30){end(true);return}const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,360,220);ctx.fillStyle='#17243c';ctx.fillRect(0,0,360,220);ctx.fillStyle='#f3ce78';for(const o of objects){ctx.beginPath();ctx.arc(o.x,o.y,7,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=now<inv?.45:1;ctx.fillStyle='#eaa8db';ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('♪',x,y+5);ctx.globalAlpha=1;root.querySelector('#bal-hud').textContent=Math.ceil(30-t)+'초 · '+ '♥'.repeat(hp);raf=requestAnimationFrame(frame)
+  function start(){if(playing||closed)return;playing=true;hp=5;objects=[];keys.clear();x=180;y=110;cancelFrame();elapsed=0;spawnAt=0;inv=0;root.innerHTML='<div class="panel"><h2>🩰 발레리나</h2><p id="bal-hud" role="status">30초 · ♥♥♥♥♥</p><canvas width="360" height="220" style="width:100%;max-width:500px;border-radius:12px;display:block;margin:auto;background:#17243c" aria-label="발레리나 회피 무대"></canvas><div class="row">'+[['up','↑'],['left','←'],['down','↓'],['right','→']].map(([a,t])=>'<button data-bal="'+a+'" style="touch-action:none" aria-label="'+a+'">'+t+'</button>').join('')+'</div></div>';hud(!active());queue()}
+  function end(won){if(!playing||closed)return;playing=false;cancelFrame();keys.clear();root.innerHTML='<div class="panel"><h2>'+(won?'🎉 공연 성공! +20 XP':'공연 종료!')+'</h2><p>다시 도전해 볼까?</p><button data-bal="start" class="primary">다시 시작</button></div>';if(won)onWin()}
+  // Only simulated, foreground intervals can earn survival time.
+  function frame(now){
+   if(!playing||closed)return;
+   if(!active()){lifecycle();return}
+   if(!Number.isFinite(now)){last=null;keys.clear();queue();return}
+   if(last===null){last=now;draw();queue();return}
+   const gap=now-last;last=now;
+   // A stalled/locked browser must never simulate a long absence as a win.
+   if(gap<0||gap>MAX_GAP_MS){keys.clear();draw();queue();return}
+   const target=Math.min(SURVIVE_MS,elapsed+gap);
+   while(elapsed<target){
+    const next=Math.min(target,elapsed+MAX_STEP_MS),dt=(next-elapsed)/1000;
+    elapsed=next;step(dt);
+    if(hp<=0){end(false);return}
+   }
+   if(elapsed>=SURVIVE_MS){end(true);return}
+   draw();queue()
+  }
+  function step(dt){
+   const t=elapsed/1000;
+   const dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up')),norm=Math.hypot(dx,dy)||1;
+   x=Math.max(12,Math.min(348,x+dx/norm*150*dt));y=Math.max(12,Math.min(208,y+dy/norm*150*dt));
+   if(t>=spawnAt){const vertical=Math.random()<.5,side=Math.random()<.5;objects.push(vertical?{x:Math.random()*360,y:side?-12:232,vx:0,vy:side?95:-95}:{x:side?-12:372,y:Math.random()*220,vx:side?95:-95,vy:0});spawnAt=t+Math.max(.27,.7-t*.012)}
+   for(const o of objects){o.x+=o.vx*dt;o.y+=o.vy*dt;if(elapsed>=inv&&Math.hypot(o.x-x,o.y-y)<17){hp--;inv=elapsed+1000;o.hit=true}}
+   objects=objects.filter(o=>!o.hit&&o.x>-30&&o.x<390&&o.y>-30&&o.y<250)
+  }
+  function draw(){
+   const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,360,220);ctx.fillStyle='#17243c';ctx.fillRect(0,0,360,220);ctx.fillStyle='#f3ce78';
+   for(const o of objects){ctx.beginPath();ctx.arc(o.x,o.y,7,0,Math.PI*2);ctx.fill()}
+   ctx.globalAlpha=elapsed<inv?.45:1;ctx.fillStyle='#eaa8db';ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('♪',x,y+5);ctx.globalAlpha=1;hud()
   }
   const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
-  const key=(e,on)=>{const k=map[e.key]||map[String(e.key).toLowerCase()];if(playing&&k){e.preventDefault();if(on)keys.add(k);else keys.delete(k)}},down=e=>key(e,true),up=e=>key(e,false),clear=()=>keys.clear();
+  const key=(e,on)=>{const k=map[e.key]||map[String(e.key).toLowerCase()];if(playing&&active()&&k){e.preventDefault();if(on)keys.add(k);else keys.delete(k)}},down=e=>key(e,true),up=e=>key(e,false),clear=()=>keys.clear();
   function click(e){if(e.target.closest('[data-bal="start"]'))start()}
-  function press(e){const k=e.target.closest('[data-bal]')?.dataset.bal;if(playing&&['up','down','left','right'].includes(k)){e.preventDefault();keys.add(k);e.target.setPointerCapture?.(e.pointerId)}}
-  root.addEventListener('click',click);root.addEventListener('pointerdown',press);root.addEventListener('pointerup',clear);root.addEventListener('pointercancel',clear);root.addEventListener('lostpointercapture',clear);doc.addEventListener('keydown',down);doc.addEventListener('keyup',up);doc.defaultView?.addEventListener('blur',clear);menu();return ()=>{closed=true;playing=false;cancelAnimationFrame(raf);root.removeEventListener('click',click);root.removeEventListener('pointerdown',press);root.removeEventListener('pointerup',clear);root.removeEventListener('pointercancel',clear);root.removeEventListener('lostpointercapture',clear);doc.removeEventListener('keydown',down);doc.removeEventListener('keyup',up);doc.defaultView?.removeEventListener('blur',clear)}
+  function press(e){const k=e.target.closest('[data-bal]')?.dataset.bal;if(playing&&active()&&['up','down','left','right'].includes(k)){e.preventDefault();keys.add(k);e.target.setPointerCapture?.(e.pointerId)}}
+  root.addEventListener('click',click);root.addEventListener('pointerdown',press);root.addEventListener('pointerup',clear);root.addEventListener('pointercancel',clear);root.addEventListener('lostpointercapture',clear);doc.addEventListener('keydown',down);doc.addEventListener('keyup',up);doc.addEventListener('visibilitychange',lifecycle);doc.addEventListener('freeze',freeze);doc.addEventListener('resume',resume);win?.addEventListener('blur',blur);win?.addEventListener('focus',focus);win?.addEventListener('pagehide',hidePage);win?.addEventListener('pageshow',showPage);menu();return ()=>{closed=true;playing=false;keys.clear();cancelFrame();root.removeEventListener('click',click);root.removeEventListener('pointerdown',press);root.removeEventListener('pointerup',clear);root.removeEventListener('pointercancel',clear);root.removeEventListener('lostpointercapture',clear);doc.removeEventListener('keydown',down);doc.removeEventListener('keyup',up);doc.removeEventListener('visibilitychange',lifecycle);doc.removeEventListener('freeze',freeze);doc.removeEventListener('resume',resume);win?.removeEventListener('blur',blur);win?.removeEventListener('focus',focus);win?.removeEventListener('pagehide',hidePage);win?.removeEventListener('pageshow',showPage)}
  }
  const api={clues,hints,solved,watchIdle,strokeCells,mount:(root,id,onWin)=>id==='nonogram'?nonogram(root,onWin):ballerina(root,onWin)};
  if(typeof module!=='undefined')module.exports=api;else window.BrainHidden=api;
