@@ -1,4 +1,4 @@
-/* CREL v1.3.0 */
+/* CREL v1.4.0 */
 function installSettingsFocus(root){
  const doc=root.document,dialog=doc.getElementById("settingsDialog"),opener=doc.getElementById("settingsOpen");
  if(!dialog||!opener)return null;
@@ -184,15 +184,33 @@ function boot(root){
    try{if(!hintBank)throw Error("Hint module missing");const current=await hintBank.read();if(id===hintRenderId)hintBadge(current.count);}
    catch{if(id===hintRenderId)hintBadge(null);}
  }
+ const evolutionOpen=node("button","secondary","🌳 진화 트리");$("book").after(evolutionOpen);
+ let evolutionPage=0;
+ function evolutionRoutes(){const known=new Set(state.discovered);return Object.entries(data.recipes).filter(([k,id])=>{const [a,b]=k.split("+");return known.has(a)&&known.has(b)&&data.elements[id];});}
+ async function renderEvolution(){
+   const wrap=$("evolutionContent"),known=new Set(state.discovered);let revealed=[];
+   try{revealed=(await hintBank.read()).revealed||[];}catch{}
+   const visible=new Set(revealed),q=$("evolutionSearch").value.trim().toLowerCase();
+   const routes=evolutionRoutes().filter(([k,id])=>(known.has(id)||visible.has(k+"="+id))&&(!q||[...k.split("+"),id].some(x=>data.elements[x].name.toLowerCase().includes(q))));
+   const pages=Math.max(1,Math.ceil(routes.length/60));evolutionPage=Math.min(evolutionPage,pages-1);
+   wrap.replaceChildren();$("evolutionPage").textContent=(evolutionPage+1)+" / "+pages+" · "+routes.length+"개 경로";
+   $("evolutionPrev").disabled=evolutionPage===0;$("evolutionNext").disabled=evolutionPage>=pages-1;
+   for(const [k,id] of routes.slice(evolutionPage*60,evolutionPage*60+60)){const [a,b]=k.split("+"),row=node("div","evolution-route");row.append(node("span","",label(a)+" + "+label(b)),node("span","","→"),node("strong","",label(id)+(known.has(id)?"":" · 미발견")));if(!known.has(id))row.classList.add("revealed");wrap.append(row);}
+   if(!routes.length)wrap.append(node("p","muted","아직 표시할 조합 경로가 없어."));
+ }
+ evolutionOpen.addEventListener("click",()=>{evolutionPage=0;$("evolutionDialog").showModal();renderEvolution();});
+ $("evolutionClose").addEventListener("click",()=>$("evolutionDialog").close());
+ $("evolutionSearch").addEventListener("input",()=>{evolutionPage=0;renderEvolution();});
+ $("evolutionPrev").addEventListener("click",()=>{evolutionPage--;renderEvolution();});
+ $("evolutionNext").addEventListener("click",()=>{evolutionPage++;renderEvolution();});
  $("hint").addEventListener("click",async()=>{
    if(hintBusy)return;
-   const h=engine.hint(state);
-   if(!h){message(settings.infinite?"기본 도감 완성! 새로운 조합으로 AI 원소를 만들어 봐.":"모든 기본 원소를 발견했어!",true);return;}
    if(!hintBank){message("힌트 기능을 불러오지 못했어. 새로고침해 줘.");return;}
    hintBusy=true;$("hint").disabled=true;++hintRenderId;
-   try{const result=await hintBank.spend();hintBadge(result.count);
-     if(result.ok){message("💡 "+label(h.a)+" + "+label(h.b)+" 조합에서 아직 새로운 발견이 가능해! · 남은 힌트 "+result.count+"개",true);try{hintChannel?.postMessage("changed");}catch{}}
-     else message("힌트를 모두 사용했어. 매일 자정에 2개씩 충전돼!");
+   try{const known=new Set(state.discovered),candidates=evolutionRoutes().filter(([k,id])=>!known.has(id)&&rarity(id).rank!==6).map(([k,id])=>k+"="+id);
+     const result=await hintBank.reveal(candidates);hintBadge(result.count);
+     if(result.ok){message("💡 새로운 진화 경로 공개! · 남은 힌트 "+result.count+"개",true);try{hintChannel?.postMessage("changed");}catch{}evolutionPage=0;if(!$("evolutionDialog").open)$("evolutionDialog").showModal();await renderEvolution();}
+     else message(result.reason==="no-route"?"공개할 새 경로가 없어. 원소를 더 발견해 봐.":"힌트를 모두 사용했어. 매일 자정에 2개씩 충전돼!");
    }catch{hintBadge(null);message("힌트를 저장하지 못했어. 다시 시도해 줘.");}
    finally{hintBusy=false;renderHints();}
  });
