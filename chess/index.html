@@ -125,6 +125,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .story-scene{padding:14px 0}.story-scene h2{font-size:20px;color:#decaff}.story-scene button{margin-bottom:8px}
 #story2027Board,.story-challenge-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:420px;aspect-ratio:1;border:2px solid #a28bc8;border-radius:7px;overflow:hidden;margin:12px auto}
 #story2027Board .story-square,.story-challenge-board .story-square{margin:0;padding:0;aspect-ratio:1;border:0;border-radius:0;min-width:0;font:clamp(22px,7vw,40px)/1 'Segoe UI Symbol','DejaVu Sans',serif}
+#aliensOpen[hidden],#battleAliens[hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="./admin-hint.css?v=1">
 </head>
@@ -154,42 +155,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
   <p class="winter-items">⚡ 일렉트로: 처음 1000 Elo, 이후 매 수 무작위 난이도! 첫 승리나 패배 뒤에는 영원히 사라져. 체크메이트 승리 시 🎁 행운의 보따리 획득, 패배 시 자유 대국에 드문 이상 현상!</p>
   <p class="winter-items">🧑‍🏫 12월의 Coach는 쿠폰 <code>Event.com12_2026</code>을 사용하면 등장해. 실제 체스 대국에서 이겨야 구운 고기를 전달할 수 있어!</p>
 </section>
-<section class="winter-event" id="januaryEvent" aria-label="1월 행운의 복주머니" style="background:linear-gradient(135deg,#40242f,#202e47);border-color:#c99b68">
- <h2>🧧 1월 이벤트 · 행운의 복주머니</h2>
- <p id="januaryStatus" class="winter-items">2027년 1월 1일 시작!</p>
- <div style="display:flex;align-items:center;gap:15px;flex-wrap:wrap"><span style="font-size:55px" aria-hidden="true">🧧</span><div><strong id="januaryBundles">🎁 행운의 보따리 0개</strong><p id="januaryItems" class="winter-items" style="margin:5px 0"></p></div></div>
- <p class="winter-items">체스봇을 이겨 보따리를 얻고, 하나씩 열어 복주머니를 채워 봐. 보따리 하나에는 물건 하나만 들어 있어!</p>
- <div class="buttons">
-  <button id="januaryClaim" type="button">🎁 12월 보따리 가져오기</button>
-  <button id="januaryPlay" type="button">♟️ 봇과 대국</button>
-  <button id="januaryOpen" type="button">🎁 보따리 열기</button>
-  <button id="januaryPhoto" type="button">📸 사진 찍기</button>
-  <button id="januaryDownload" type="button" hidden>🖼️ 사진 다시 저장</button>
- </div>
- <p id="januaryMessage" role="status" aria-live="polite" class="winter-items"></p>
- <p class="winter-items">🎂 2월 예고: 개발자 생일 기념 작은 업데이트와 새로운 이벤트가 찾아와!</p>
-</section>
-<section class="winter-event" id="februaryEvent" style="background:linear-gradient(125deg,#492d50,#263b51);border-color:#e8bf84" aria-label="2월 OPT Camping 콜라보 및 생일 이벤트">
- <h2>⛺ 2월 콜라보 · OPT Camping × JIHO CHESS LAB</h2>
- <p id="februaryStatus" class="winter-items">2027년 2월 1일 시작 예정</p>
- <strong id="februaryChapter"></strong><p id="februaryStory" class="winter-items"></p><p id="februaryProgress" class="winter-items"></p>
- <div id="februaryBoard" class="camp-board" hidden aria-label="콜라보 체스 퍼즐"></div>
- <div id="februaryUpdate" hidden style="border:1px solid #f3cc89;border-radius:10px;padding:12px;background:#233b3d">
-  <h3>🔓 OPT Camping 업데이트 공개</h3><p class="winter-items">현재 확인된 개발판 v0.0.12 · 금 곡괭이, 자수정 가공, 복합용광로와 다이아몬드 제련, 저장 보호 개선을 살펴볼 수 있어. 2월 신규 콘텐츠의 상세 내용은 아직 확정되지 않았어.</p><a href="../opt-camping/" target="_blank" rel="noopener noreferrer" style="color:#ffdf94">⛺ OPT Camping 개발판 플레이</a>
- </div>
- <hr style="border:0;border-top:1px solid #b9968b77;margin:16px 0">
- <h2>🎂 2월 특별 · KING'S BIRTHDAY</h2>
- <p id="februaryBirthday" class="winter-items">2월 13일 접속 선물: 구매토큰 1개</p>
- <p class="winter-items">백은 생일 파티, 흑은 캠핑을 방해하는 해적단! 생일 모자를 쓴 백 킹이 오늘의 주인공이야.</p>
- <div class="buttons"><button id="februaryTheme" type="button">🎂 생일 테마 켜기</button><button id="februaryLogin" type="button" hidden>로그인</button></div>
- <label for="februaryGreetingText" class="winter-items">개발자에게 생일 축하 메시지</label><textarea id="februaryGreetingText" maxlength="500" rows="3" placeholder="생일 축하해!" style="width:100%;padding:8px;border-radius:8px;background:#263247;color:#fff;border:1px solid #b99bb9"></textarea>
- <div class="buttons"><button id="februaryGreeting" type="button">💌 축하 메시지 보내기</button></div><p class="winter-items">축하 메시지는 GitHub 공개 게시글 작성 화면으로 연결돼. 개인 정보는 쓰지 말아 줘.</p>
- <p id="februaryMessage" role="status" aria-live="polite" class="winter-items"></p>
-</section>
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
 <div class="battle-quick-area" style="display:grid;gap:8px">
   <button type="button" id="onlineRoomOpen" class="battle-quick-open" style="background:linear-gradient(110deg,#1b4563,#285772);border-color:#91cfe9">🌐 온라인 대국실 <span>접속 플레이어 · 대국 신청</span></button>
-  <button type="button" id="aliensOpen" class="battle-quick-open" disabled style="background:linear-gradient(110deg,#16434a,#2e386f);border-color:#93dcea">🛸 Aliens · 에일리언스 <span id="aliensSeasonStatus">2027년 2월 1일 등장 예정</span></button>
+  <button type="button" id="aliensOpen" hidden class="battle-quick-open" disabled style="background:linear-gradient(110deg,#16434a,#2e386f);border-color:#93dcea">🛸 Aliens · 에일리언스 <span id="aliensSeasonStatus">2027년 2월 1일 등장 예정</span></button>
   <button type="button" id="story2027Open" class="battle-quick-open" hidden disabled style="background:linear-gradient(110deg,#29234d,#443868);border-color:#c4a8ff">🌌 스토리 모드 <span id="story2027Status">2027</span></button>
   <a id="alienJuniorLink" class="battle-quick-open" href="./alien-junior.html" style="background:linear-gradient(110deg,#44316a,#3c4372);border-color:#bba5ff;text-decoration:none">👽 Alien Junior <span>2027년 한정 봇 · 킹 포획 모드</span></a>
 </div>
@@ -270,7 +239,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
       <button type="button" id="battleCoach" aria-pressed="false">🎓 Coach · Elo 평가</button>
       <button type="button" id="battleBots" aria-pressed="false">🧑‍🚀 체스봇 9명</button>
       <button type="button" id="battleWinter" aria-pressed="false">❄️ 12월 한정 봇</button>
-      <button type="button" id="battleAliens" aria-pressed="false" disabled>🛸 Aliens · 2027.02</button>
+      <button type="button" id="battleAliens" hidden aria-pressed="false" disabled>🛸 Aliens · 2027.02</button>
       <a href="./alien-junior.html" class="control" style="text-align:center;text-decoration:none">👽 2027 Alien Junior</a>
     </div>
     <p id="battleModeLabel" class="coach-mode-label">일반 Stockfish 대국</p>
@@ -363,13 +332,11 @@ try {
   }
 }
 import { initSettings } from './settings.js?v=story-admin-20261209-2';
-import { tokenOwns as storyTokenOwns,grantAchievementToken } from './purchase-tokens.js';
+import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
 import { initStory2027 } from './story-2027-ui.js?v=20261210-glitch-goals';
 import { initBattle } from './battle.js?v=20261210-glitch-goals-2';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js?v=20261210-jerry-rating';
-import { initFebruary,birthdayPiece } from './february-ui.js?v=20261214-1';
-import { JAN_ITEMS,januarySeason,januaryProgress,januaryAction } from './january-event.js?v=20261214-1';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft, createWinterBackup, inspectWinterBackup, restoreWinterBackup } from './winter-event.js?v=rvc-event-x2-1';
 import { initRvcSheet } from './rvc-review.js?v=20261213-full-review';
 import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=20261213-full-review';
@@ -380,7 +347,7 @@ import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegu
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js?v=brilliant-verified-20261207';
 import { initAccount, member, purchaseTokenBalance, redeemItemWithToken, hasScenario, hasPremium, hasJerry, hasStockfish, hasWinterCoachUpgrade, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
-import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=20261214-february';
+import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=avatar-packs-20261204-1';
 import { initPresence } from './presence.js?v=online-20261204-1';
 import { installLanguageUI } from './user-language.js?v=ko-labels-20261207';
 import { installCouponControls } from './coupon-ui.js';
@@ -807,12 +774,11 @@ function draw(){
  const p=g.get(sq),b=document.createElement('button');
  b.className='square '+(((files.indexOf(sq[0])+Number(sq[1]))%2)?'dark':'light')+((selected===sq||last?.from===sq||last?.to===sq)?' selected':'');
  b.setAttribute('aria-label',sq+(p?' '+p.color+p.type:''));
- b.classList.add(Number(sq[1])<=4?'party':'pirate');
  if(coachVisible&&scores[cursor]?.best?.slice(2,4)===sq)b.classList.add('coach-hint');
 
  if(i%8===0){const x=document.createElement('small');x.className='coord rank';x.textContent=sq[1];b.append(x);}
  if(i>=56){const x=document.createElement('small');x.className='coord file';x.textContent=sq[0];b.append(x);}
- if(p){b.append(document.body.classList.contains('birthday-theme')?birthdayPiece(p,glyph[p.color+p.type]):makePiece(p,glyph[p.color+p.type]));}
+ if(p){b.append(makePiece(p,glyph[p.color+p.type]));}
  if(lastReport&&last?.to===sq&&lastReport.category!=='pending'){
    const mark=document.createElement('span');
    mark.className='rvc-marker '+lastReport.category;
@@ -1165,7 +1131,6 @@ function setupRvcSheet(){
 }
 initAccount(()=>{});
 let storyBattleTicket=null;
-let januaryBattleAccount=null;
 const storyController=initStory2027({isAdmin:accountIsAdmin,member,Chess,hasStockfish,tokenBalance:purchaseTokenBalance,redeemToken:redeemItemWithToken,tokenOwns:()=>storyTokenOwns(member()?.id,'stockfish'),
  getElo:()=>getEloRecord().elo,hasJerry,canLaunchGoal:()=>!!battle&&!ongoingBattle()&&!storyEngineActive,
  openGoalBattle:kind=>{if(!battle||ongoingBattle()||storyEngineActive)return;if(battle.isActive())battle.stop();battle.showDialog(true,kind);},
@@ -1239,7 +1204,6 @@ battle=initBattle({
  makeMove:uci=>move(uci.slice(0,2),uci.slice(2,4),uci[4]||'q',true),
  onStart:(color,meta)=>{
   storyBattleTicket={gameId:meta?.gameId,goal:storyController?.battleGoal()};
-  januaryBattleAccount=member()?.id||null;
   // iPhone Safari may kill a second large Web Worker. Pause analysis while playing.
   if(engine){engine.terminate();engine=null;}
   ready=false;busy=null;pending=[];
@@ -1249,8 +1213,8 @@ battle=initBattle({
   closePromotion();$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
- onStop:()=>{storyBattleTicket=null;januaryBattleAccount=null;if(liveReview)rvcSheetController?.reset();if(cursor>0)rvcReviewReady=true;selected=null;draw();if(!engine)startEngine();},
- onFinished:data=>{rvcReviewReady=true;recordFinishedBattle(data);if(!data.resigned&&januaryBattleAccount&&januaryBattleAccount===member()?.id){const result=januaryAction(januaryBattleAccount,'win',{match:{...data,official:true}});if(result.ok){$('januaryMessage').textContent='🎁 행운의 보따리 1개 획득!';renderJanuary();}}draw();},
+ onStop:()=>{storyBattleTicket=null;if(liveReview)rvcSheetController?.reset();if(cursor>0)rvcReviewReady=true;selected=null;draw();if(!engine)startEngine();},
+ onFinished:data=>{rvcReviewReady=true;recordFinishedBattle(data);draw();},
  onReviewReady:data=>{storyBattleTicket=null;queueRvcSheet(data);},
  onEventGameFinished:data=>{
    rvcReviewReady=true;
@@ -1344,46 +1308,6 @@ $('winterImportFile').onchange=async event=>{
   renderWinterEvent();
  }catch(e){winterTransferNotice('⚠️ '+e.message);}
 };
-function renderJanuary(){
- const id=member()?.id,season=januarySeason(),p=januaryProgress(id),active=season==='active'&&!!id&&!p.completed;
- const space=JAN_ITEMS.length-p.items.length-p.bundles;
- $('januaryStatus').textContent=p.completed?'🏆 행운의 복주머니 완성!':season==='upcoming'?'2027년 1월 1일 ~ 1월 31일 · 시작 예정':season==='ended'?'1월 이벤트 종료':id?'이벤트 진행 중 · '+p.items.length+'/'+JAN_ITEMS.length+'개 모음':'로그인하고 참여해 줘.';
- $('januaryBundles').textContent='🎁 행운의 보따리 '+p.bundles+'개';
- $('januaryItems').textContent=JAN_ITEMS.map(x=>p.items.includes(x.id)?x.icon+' '+x.name:'🔒 미발견').join(' · ');
- $('januaryClaim').disabled=!active||p.decemberClaimed||!getWinterProgress(id).luckyBundle||space<=0;
- $('januaryPlay').disabled=!active||space<=0;
- $('januaryOpen').disabled=!active||p.bundles===0;
- $('januaryPhoto').disabled=!active||p.items.length!==JAN_ITEMS.length;
- $('januaryDownload').hidden=!p.completed;
-}
-function januaryDo(action){
- const id=member()?.id,out=januaryAction(id,action,{decemberBundle:getWinterProgress(id).luckyBundle});
- $('januaryMessage').textContent=out.ok?action==='open'?'✨ '+out.item.name+' 발견! 복주머니에 넣었어.':action==='photo'?'📸 찰칵! 행운의 복주머니 완성!':'🎁 12월 보따리를 가져왔어!':out.message;
- renderJanuary();return out;
-}
-function januaryPhoto(){
- const p=januaryProgress(member()?.id);if(!p.completed)return;
- try{
- const canvas=document.createElement('canvas');canvas.width=900;canvas.height=640;const ctx=canvas.getContext('2d');
- if(!ctx)throw Error('사진 저장을 지원하지 않는 브라우저야.');
- const gradient=ctx.createLinearGradient(0,0,900,640);gradient.addColorStop(0,'#411c32');gradient.addColorStop(1,'#172b4d');ctx.fillStyle=gradient;ctx.fillRect(0,0,900,640);
- ctx.textAlign='center';ctx.fillStyle='#ffe7ac';ctx.font='bold 42px sans-serif';ctx.fillText('행운의 복주머니',450,78);
- ctx.fillStyle='#d74659';ctx.beginPath();ctx.ellipse(450,300,175,148,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f5c96d';ctx.fillRect(365,165,170,16);
- ctx.font='bold 100px serif';ctx.fillText('福',450,337);ctx.font='26px sans-serif';ctx.fillText('JIHO CHESS LAB · 2027 JAN',450,535);
- ctx.fillStyle='#fff1d1';ctx.font='24px sans-serif';ctx.fillText(JAN_ITEMS.map(x=>x.name).join(' · '),450,485);
- const link=document.createElement('a');link.download='JIHO-Lucky-Pouch-2027.png';link.href=canvas.toDataURL('image/png');link.click();
- }catch(e){$('januaryMessage').textContent='사진 저장 실패. 사진 다시 저장을 눌러 줘. '+e.message;}
-}
-$('januaryClaim').onclick=()=>januaryDo('claim');
-$('januaryOpen').onclick=()=>januaryDo('open');
-$('januaryPlay').onclick=()=>{if(!battle.isActive())battle.showDialog(true);else $('januaryMessage').textContent='현재 대국을 먼저 마쳐 줘.';};
-$('januaryPhoto').onclick=()=>{if(januaryDo('photo').ok)januaryPhoto();};
-$('januaryDownload').onclick=januaryPhoto;
-window.addEventListener('jiho-account-change',renderJanuary);
-window.addEventListener('jiho-winter-event-updated',renderJanuary);
-window.addEventListener('jiho-chess-backup-restored',renderJanuary);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderJanuary();});
-renderJanuary();
 window.addEventListener('jiho-winter-event-updated',()=>{renderWinterEvent();applyAnalysisLevel();});
 window.addEventListener('jiho-account-change',renderWinterEvent);
 renderWinterEvent();
@@ -1409,7 +1333,6 @@ applyAppearance();applyAnalysisLevel();if(!engine)startEngine();
 installLanguageUI(member);
 installCouponControls();
 installGlitchMode({getMember:member,isAdmin:accountIsAdmin,getFen:()=>current().fen(),isBattleActive:()=>!!battle?.isActive(),Chess});
-initFebruary({Chess,member,isAdmin:accountIsAdmin,grant:grantAchievementToken,draw,openAccount});
 window.__jihoAppReady=true;
 </script>
 </body></html>
