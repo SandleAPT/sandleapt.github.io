@@ -23,17 +23,73 @@ rocket,satellite,moon:'<circle r="29" fill="#c4cadd" stroke="#e4e9f5" stroke-wid
 };
 const layers=[
 ["mountain","mountain",140,130,1],["volcano","volcano",240,119,.7],["tree","tree",110,195,1],["forest","forest",150,175,.8],["flower","flower",98,242,.8],["plant","plant",170,207,.7],["animal","animal",116,230,.7],["bird","bird",205,107,.65],["fish","fish",140,305,.7],["human","human",220,228,.75],["family","family",260,260,.85],["house","house",220,193,.85],["village","village",285,203,.8],["city","city",310,151,.85],["farm","farm",163,260,.9],["road","road",237,296,.95],["car","car",236,284,.6],["train","train",309,229,.7],["electricity","electricity",279,192,.85],["lamp","lamp",194,243,.6],["factory","factory",345,196,.7],["windmill","windmill",323,117,.65],["cloud","cloud",92,126,.8],["rain","rain",82,160,.7],["snow","snow",162,105,.7],["rainbow","rainbow",205,81,.8],["rocket","rocket",355,72,.8],["satellite","satellite",95,58,.7],["moon","moon",400,108,.8],["moonbase","base",411,144,.65],["marsbase","base",414,270,.8],["orbitalCity","ring",75,302,.7],["deepSpaceShip","ship",52,212,.75],["alienAlliance","alien",315,290,.7],["galacticCivilization","galaxy",398,49,.8],["wormholeGate","portal",53,98,.65],["cosmicCivilization","galaxy",410,358,.9],["dysonSwarm","ring",240,42,.6],["spacePort","base",335,260,.8],["lunarCity","city",408,175,.45],["marsCity","city",418,302,.5],["orbitalPower","satellite",55,355,.55],["solarSail","ship",355,350,.6],["spaceElevator","electricity",350,301,.55]];
-function painted(id){const atlas=root.CrelPaintedSprites,index=atlas?.ids.indexOf(id)??-1;if(index<0)return "";const x=(index%6)*40,y=Math.floor(index/6)*40;return '<svg data-painted="'+id+'" x="-36" y="-36" width="72" height="72" viewBox="'+x+' '+y+' 40 40" overflow="hidden"><use href="#crelPaintedAtlas" xlink:href="#crelPaintedAtlas"/></svg>';}
-function atlasDef(){const uri=root.CrelPaintedSprites?.uri;return uri?'<image id="crelPaintedAtlas" width="240" height="200" href="'+uri+'" xlink:href="'+uri+'"/>':"";}
-const referenceNeeds=["water","earth","air","cloud","tree","human","city","moon","mars"];
-function referenceReady(known){return !!root.CrelReferencePlanet&&referenceNeeds.every(id=>known.has(id));}
-function referenceMarkup(known,stage){
- const ref=root.CrelReferencePlanet;
- const excluded=new Set([...referenceNeeds,"satellite","forest","house","village"]);
- const additional=layers.filter(([id])=>known.has(id)&&!excluded.has(id)).map(([id,shape,x,y,s])=>'<g data-feature="'+id+'" transform="translate('+x+' '+y+') scale('+(s*.68)+')">'+(painted(id)||art[shape])+'</g>').join("");
- return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 320" role="img" aria-label="입체 행성과 발견한 우주 시설"><defs>'+atlasDef()+'</defs><image data-reference="planet" width="320" height="320" href="'+ref.base+'" xlink:href="'+ref.base+'"/>'+(known.has("satellite")?'<image data-reference="satellite" x="116" y="92" width="129" height="121" href="'+ref.satellite+'" xlink:href="'+ref.satellite+'"/>':'')+'<g transform="scale(.695652 .8)">'+additional+'</g></svg>';
+/* Full-resolution, original 3D era artwork. Each illustration is gated by its depicted elements. */
+const eraArt=[
+ {name:"태초의 행성",box:[8,0,352,216],needs:[],baked:["earth","fire","lava","stone"]},
+ {name:"물의 탄생",box:[405,0,347,216],needs:["cloud"],ocean:true,baked:["water","sea","ocean","cloud"]},
+ {name:"식물의 탄생",box:[790,0,347,216],needs:["cloud","plant","tree"],ocean:true,baked:["water","sea","ocean","cloud","plant","tree","forest"]},
+ {name:"생명의 탄생",box:[1180,0,349,216],needs:["cloud","plant","tree","animal","bird","fish","insect"],ocean:true,baked:["water","sea","ocean","cloud","plant","tree","forest","animal","bird","fish","insect"]},
+ {name:"인간과 가족",box:[8,329,352,206],needs:["cloud","plant","tree","human","family","house"],ocean:true,baked:["water","sea","ocean","cloud","plant","tree","forest","human","family","house"]},
+ {name:"문명의 발전",box:[405,329,347,206],needs:["plant","tree","house","village","farm","tool","city","castle","windmill"],ocean:true,baked:["water","sea","ocean","plant","tree","forest","house","village","farm","city","castle","windmill"]},
+ {name:"산업과 전기의 시대",box:[790,329,347,206],needs:["plant","tree","house","city","factory","electricity","train"],ocean:true,baked:["water","sea","ocean","plant","tree","forest","house","city","factory","electricity","train","smoke"]},
+ {name:"현대의 지구",box:[1180,329,349,206],needs:["plant","tree","city","train","road","computer","internet"],ocean:true,baked:["water","sea","ocean","plant","tree","forest","city","train","road"]},
+ {name:"우주 탐험의 시대",box:[8,655,352,226],needs:["plant","tree","cloud","city","rocket","satellite","spaceProbe"],ocean:true,baked:["water","sea","ocean","plant","tree","cloud","city","rocket","satellite","spaceProbe"]},
+ {name:"달 기지 건설",box:[405,655,347,226],needs:["plant","moon","moonbase","astronaut","moonRover"],ocean:true,baked:["water","sea","ocean","plant","moon","moonbase","astronaut","moonRover"]},
+ {name:"화성 개척 시대",box:[790,655,347,226],needs:["plant","mars","marsbase","marsGreenhouse","marsHabitat","marsRover"],ocean:true,baked:["mars","marsbase","marsGreenhouse","marsHabitat","marsRover"]},
+ {name:"우주 문명의 시대",box:[1180,655,349,226],needs:["plant","moon","mars","station","galaxy","spaceship","saturn","ring"],ocean:true,baked:["earthPlanet","plant","water","sea","ocean","moon","mars","station","galaxy","spaceship","saturn","ring"]}
+];
+const spriteIds=["mountain","volcano","water","cloud","rain","rainbow","tree","forest","flower","plant","animal","bird","fish","human","family","house","village","city","farm","road","car","train","electricity","lamp","factory","windmill","rocket","satellite","moon","moonbase"];
+let spriteUrl="",spriteLoad=null,lastRender=null;
+function pickEra(known){for(let i=eraArt.length-1;i>=0;i--){const e=eraArt[i];if(e.needs.every(id=>known.has(id))&&(!e.ocean||known.has("sea")||known.has("ocean")))return i;}return 0;}
+function loadSprites(){
+ if(spriteLoad||!root.fetch||!root.URL?.createObjectURL||!root.Blob)return;
+ spriteLoad=Promise.all(["planet-sprites-a.bin?v=155","planet-sprites-b.bin?v=155"].map(async url=>{
+  const r=await root.fetch(url);if(!r.ok)throw Error("sprite asset");return r.arrayBuffer();
+ })).then(parts=>{
+  if(parts[0].byteLength!==1675434||parts[1].byteLength!==1675429)throw Error("incomplete sprites");
+  spriteUrl=root.URL.createObjectURL(new root.Blob(parts,{type:"image/png"}));
+  if(lastRender)render(lastRender.el,lastRender.known,lastRender.stage);
+ }).catch(()=>{ /* Existing raster atlas remains available if the HD download fails. */ });
 }
-function markup(known,stage){if(referenceReady(known))return referenceMarkup(known,stage);const green=known.has("plant")||known.has("tree"),water=known.has("water");const stars=Array.from({length:80},(_,i)=>'<circle cx="'+((i*83+19)%460)+'" cy="'+((i*47+31)%400)+'" r="'+(i%9===0?1.7:.7)+'" fill="#e3ebff" opacity="'+(.35+(i%5)*.12)+'"/>').join("");const waterArt=water?'<g data-feature="water" transform="translate(170 294) scale(1.12)">'+painted("water")+'</g>':"";const objects=layers.filter(([id])=>known.has(id)).map(([id,shape,x,y,s])=>'<g data-feature="'+id+'" transform="translate('+x+' '+y+') scale('+s+')">'+(painted(id)||art[shape])+'</g>').join("");const mars=known.has("marsbase")?'<circle cx="415" cy="285" r="38" fill="#b97156"/><path d="M390 269Q410 255 435 280" stroke="#e3a17c" fill="none" stroke-width="5"/>':"";const orbit=stage>=7?'<ellipse cx="230" cy="200" rx="191" ry="76" transform="rotate(-24 230 200)" fill="none" stroke="#94b5e6" stroke-width="1.5" stroke-dasharray="5 6" opacity=".6"/>':"";return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 460 400" role="img" aria-label="발견 원소로 발전하는 행성"><defs>'+atlasDef()+'<radialGradient id="cpbg"><stop stop-color="#2d4779"/><stop offset="1" stop-color="#080f25"/></radialGradient><radialGradient id="cpplanet" cx=".35" cy=".25"><stop stop-color="'+(green?'#b0dc89':'#d5b28c')+'"/><stop offset=".75" stop-color="'+(green?'#419c72':'#92745e')+'"/><stop offset="1" stop-color="#35465d"/></radialGradient><clipPath id="cpsurface"><circle cx="230" cy="200" r="145"/></clipPath><radialGradient id="cpocean"><stop stop-color="#8ce2ed"/><stop offset="1" stop-color="#367eb9"/></radialGradient></defs><rect width="460" height="400" rx="22" fill="url(#cpbg)"/>'+stars+orbit+mars+'<circle cx="230" cy="200" r="152" fill="#75aef0" opacity=".22"/><circle cx="230" cy="200" r="145" fill="url(#cpplanet)"/><g clip-path="url(#cpsurface)"><path d="M65 226Q148 160 211 223T390 200V350H70Z" fill="'+(water?'url(#cpocean)':'#9b8069')+'"/><path d="M97 166Q145 137 182 160T250 149Q300 133 345 170" fill="none" stroke="#f4d8a4" stroke-width="2" opacity=".4"/>'+(green?'<path d="M90 210Q130 166 177 183T252 174T363 204L347 252Q290 226 250 251T158 238L110 255Z" fill="#63b784"/>':'')+'</g>'+waterArt+objects+'<circle cx="230" cy="200" r="145" fill="none" stroke="#b4dcff" stroke-opacity=".25" stroke-width="2"/></svg>';}
-function render(el,known,stage){const key=layers.filter(([id])=>known.has(id)).map(x=>x[0]).join(",")+"|"+known.has("water")+"|"+stage+"|"+referenceNeeds.map(id=>Number(known.has(id))).join("");if(el.dataset.art===key)return;el.dataset.art=key;el.innerHTML=markup(known,stage);}
-const api={markup,render,layers};if(typeof module==="object"&&module.exports)module.exports=api;else root.CrelPlanetArt=api;
+function painted(id){
+ const index=spriteIds.indexOf(id);if(index<0)return "";
+ if(spriteUrl){const x=(index%6)*229,y=Math.floor(index/6)*229;return '<svg data-painted="'+id+'" x="-36" y="-36" width="72" height="72" viewBox="'+x+' '+y+' 229 229" overflow="hidden"><image width="1374" height="1145" href="'+spriteUrl+'" xlink:href="'+spriteUrl+'"/></svg>';}
+ const atlas=root.CrelPaintedSprites;if(!atlas?.uri)return "";
+ const j=atlas.ids.indexOf(id);if(j<0)return "";
+ return '<svg data-painted="'+id+'" x="-36" y="-36" width="72" height="72" viewBox="'+((j%6)*40)+' '+(Math.floor(j/6)*40)+' 40 40" overflow="hidden"><image width="240" height="200" href="'+atlas.uri+'" xlink:href="'+atlas.uri+'"/></svg>';
+}
+function sceneImage(e){return '<svg x="0" y="0" width="460" height="300" viewBox="'+e.box.join(" ")+'" preserveAspectRatio="xMidYMid slice" overflow="hidden"><image width="1536" height="1024" href="planet-eras.png?v=155" xlink:href="planet-eras.png?v=155"/></svg>';}
+function marsArt(){const ref=root.CrelReferencePlanet?.base;if(!ref)return '<circle r="29" fill="#b97156"/><path d="M-22 -5Q0 -20 22 5" fill="none" stroke="#e9ae8f" stroke-width="4"/>';return '<svg x="-32" y="-32" width="64" height="64" viewBox="22 22 62 62"><defs><clipPath id="crelMarsMask"><circle cx="53" cy="53" r="30"/></clipPath></defs><image width="320" height="320" href="'+ref+'" xlink:href="'+ref+'" clip-path="url(#crelMarsMask)"/></svg>';}
+function blackholeArt(){return '<g transform="rotate(-22)"><ellipse rx="38" ry="15" fill="#8d62e0" opacity=".42"/><ellipse rx="31" ry="10" fill="none" stroke="#f6aa7d" stroke-width="5"/><ellipse rx="23" ry="7" fill="none" stroke="#ffe3b4" stroke-width="2"/><circle r="13" fill="#080914" stroke="#e3a1e2" stroke-width="1.5"/></g>';}
+function markup(known,stage){
+ const idx=pickEra(known),e=eraArt[idx],baked=new Set(e.baked);
+ const on=(id,content,x,y,s=1)=>'<g data-feature="'+id+'" transform="translate('+x+' '+y+') scale('+s+')">'+content+'</g>';
+ const geo=known.has("sea")||known.has("ocean");
+ let overlays="";
+ // Plant changes the world immediately, but the tree-filled scene remains locked until trees are discovered.
+ if(known.has("plant")&&idx<2){overlays+='<path data-feature="plant-green" d="M48 182Q105 147 157 177T238 164Q305 149 382 181L360 195Q295 183 238 198T142 202L65 203Z" fill="#5fbf76" opacity=".7"/>';}
+ if(geo&&!baked.has("water")&&!baked.has("sea"))overlays+=on("water",painted("water"),156,223,.65);
+ for(const [id,shape,x,y,s] of layers){
+  if(!known.has(id)||baked.has(id)||id==="moon"||id==="satellite"||id==="moonbase"||id==="marsbase")continue;
+  const content=painted(id)||art[shape];if(!content)continue;
+  overlays+=on(id,content,Math.max(30,Math.min(430,x)),Math.max(30,Math.min(270,y*.70)),s*.7);
+ }
+ // These celestial objects are independent discoveries, never inferred from age or civilization.
+ if(known.has("moon")&&!baked.has("moon"))overlays+=on("moon",painted("moon")||art.moon,410,43,.84);
+ if(known.has("mars")&&!baked.has("mars"))overlays+=on("mars",marsArt(),48,43,.95);
+ if(known.has("satellite")&&!baked.has("satellite"))overlays+=on("satellite",painted("satellite")||art.satellite,329,87,1.1);
+ if(known.has("moon")&&known.has("moonbase")&&!baked.has("moonbase"))overlays+=on("moonbase",painted("moonbase")||art.base,414,73,.57);
+ if(known.has("mars")&&known.has("marsbase")&&!baked.has("marsbase"))overlays+=on("marsbase",painted("moonbase")||art.base,49,72,.57);
+ if(known.has("blackhole"))overlays+=on("blackhole",blackholeArt(),400,251,.82);
+ return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 460 300" role="img" aria-label="'+e.name+'" data-era-art="'+idx+'"><rect width="460" height="300" fill="#080f25" rx="14"/>'+sceneImage(e)+overlays+'</svg>';
+}
+function render(el,known,stage){
+ if(!el)return;
+ const key="155|"+pickEra(known)+"|"+[...new Set([...spriteIds,...layers.map(x=>x[0]),"mars","blackhole","sea","ocean"])].filter(id=>known.has(id)).join(",")+"|"+(spriteUrl?"hd":"preview");
+ lastRender={el,known:new Set(known),stage};
+ if(el.dataset.art!==key){el.dataset.art=key;el.innerHTML=markup(known,stage);}
+ const title=el.ownerDocument?.getElementById("worldArtStage");if(title){const idx=pickEra(known);title.textContent=(known.has("plant")&&idx<2?"식물의 탄생 · 지구 형성":eraArt[idx].name)+" · "+(idx+1)+"/12";}
+ loadSprites();
+}
+const api={markup,render,layers,pickEra,eraArt};if(typeof module==="object"&&module.exports)module.exports=api;else root.CrelPlanetArt=api;
 })(globalThis);

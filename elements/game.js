@@ -1,4 +1,4 @@
-/* CREL v1.5.4 */
+/* CREL v1.5.5 */
 function installSettingsFocus(root){
  const doc=root.document,dialog=doc.getElementById("settingsDialog"),opener=doc.getElementById("settingsOpen");
  if(!dialog||!opener)return null;
