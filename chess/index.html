@@ -60,6 +60,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .battle-box{display:flex;flex-direction:column;align-items:stretch}
 .battle-box .battle-launch{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(100deg,#176449,#358967);color:white;border:1px solid #81dfb3;border-radius:11px;padding:14px 17px;font-size:17px;font-weight:800;cursor:pointer;width:100%}
 .battle-box .battle-launch span{font-size:25px;line-height:1}
+.battle-box .battle-launch[hidden]{display:none!important}
 .battle-message{font-size:12px;color:#afd9c7;margin-top:7px}
 .battle-dialog button:focus-visible,.battle-launch:focus-visible{outline:3px solid #e9ca79;outline-offset:3px}
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}button.control,.promote button{background:#243144;color:#f1f6fb;border:1px solid #3a4a60;border-radius:9px;padding:10px 11px;font-weight:650;font-size:12px;cursor:pointer}button:disabled{opacity:.3}.actions a.control{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -230,7 +231,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
   <button type="button" id="battleOpen" class="battle-launch">♟️ 체스 대국 <span aria-hidden="true">›</span></button>
   <div id="battleStatus" class="battle-message" role="status">자유 대국 · 엔진 대결 대기</div><div id="coachBoardOpponent" class="coach-opponent" hidden></div>
   <button type="button" id="battleResign" class="battle-resign" hidden>🏳️ 기권 · 패배 인정</button>
-  <button type="button" id="rvcPostgameOpen" class="battle-launch" hidden>🔍 대국 종료 · RVC 리뷰 시작</button>
+  <button type="button" id="rvcPostgameOpen" class="battle-launch" hidden disabled>🔍 대국 종료 · RVC 리뷰 시작</button>
 </div>
 <div id="battleDialog" class="battle-dialog" hidden>
   <section class="battle-dialog-card" role="dialog" aria-modal="true" aria-labelledby="battleDialogTitle">
@@ -810,7 +811,7 @@ function draw(){
  $('score').textContent=evalString(s);$('depthInfo').textContent=s?'분석 깊이 '+s.depth:'분석 대기';
  $('advantage').textContent=!s?'엔진 평가 대기':s.cp>70?'백 우세':s.cp< -70?'흑 우세':'균형 잡힌 형세';
  const postgameButton=$('rvcPostgameOpen');
- if(postgameButton){postgameButton.hidden=!moves.length||!rvcAllowed();postgameButton.textContent=ongoingBattle()?'🔍 관리자 · 대국 중 RVC':'🔍 대국 종료 · RVC 리뷰 시작';}
+ if(postgameButton){const available=moves.length>0&&rvcAllowed();postgameButton.hidden=!available;postgameButton.disabled=!available;postgameButton.textContent=ongoingBattle()?'🔍 관리자 · 대국 중 RVC':'🔍 대국 종료 · RVC 리뷰 시작';}
  $('rvcAnalysisExtra').hidden=!rvcVisible();
  $('rvcLegend').hidden=!rvcVisible();
  const list=$('moves');list.replaceChildren();
