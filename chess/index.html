@@ -348,7 +348,7 @@ try {
 import { initSettings } from './settings.js?v=story-admin-20261209-2';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
 import { initStory2027 } from './story-2027-ui.js?v=20261210-glitch-goals';
-import { initBattle } from './battle.js?v=20261214-bomb';
+import { initBattle } from './battle.js?v=20261214-bomb2';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js?v=20261210-jerry-rating';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft, createWinterBackup, inspectWinterBackup, restoreWinterBackup } from './winter-event.js?v=rvc-event-x2-1';
@@ -676,7 +676,7 @@ function material(g,color){const values={p:1,n:3,b:3,r:5,q:9,k:0};return g.board
 const boardAt=i=>new Chess(fenAt(i));
 function reviewReport(i){
  const report=moveReport(i,moves,scores,boardAt);
- if(isBook(i+1)&&!['mate','collapse','missed','losing-exchange','unnecessary'].includes(report.category)){
+ if(!moves[i]?.bomb&&isBook(i+1)&&!['mate','collapse','missed','losing-exchange','unnecessary'].includes(report.category)){
    return {...report,symbol:'🔖',title:'오프닝 북',category:'book',description:'등록된 합법적인 오프닝 수순에 포함돼. '+(report.loss===null?'Stockfish 분석은 진행 중이야.':report.description)};
  }
  return report;
@@ -1063,7 +1063,6 @@ $('pgn').onclick=()=>{
 };
 function restoreGame(uciMoves,options={}){
  bombEffectShown=false;bombSelecting=false;
- battle?.stop();customFen=null;
  if(!Array.isArray(uciMoves)||uciMoves.length>5000)return false;
  let game=new Chess();const restored=[];let restoredBomb=false;
  try{
@@ -1077,6 +1076,7 @@ function restoreGame(uciMoves,options={}){
    restored.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:game.fen(),color:m.color,from:m.from,to:m.to});
   }
  }catch{return false;}
+ battle?.stop();customFen=null;
  rvcSheetController?.reset();lastReviewMeta=null;rvcReviewReady=false;
  if(typeof options.flipped==='boolean')flipped=options.flipped;
  moves=restored;cursor=moves.length;selected=null;scores={};bombUsedThisGame=restoredBomb;bombRewardClaimed=true;
@@ -1300,6 +1300,7 @@ battle=initBattle({
      creditStoryGoal(result.gameId,{kind:'coach',completed:!result.resigned,mode:update.mode,elo:update.after});
    }
  },
+ onBombAvailability:renderBombInventory,
  showMessage:text=>{$('message').textContent=text;}
 });
 $('battleQuickOpen').onclick=()=>battle.showDialog(true);
