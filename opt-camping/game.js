@@ -18,10 +18,10 @@ try{journal=OPTSave.recovery(localStorage,slot,globalThis.crypto?.randomUUID?.()
 function recoveryEntries(){const list=journal?.list(session.revision,session.raw)||[];if(volatileRecovery&&volatileRecovery.raw!==session.raw)list.unshift({...volatileRecovery,key:null,restorable:volatileRecovery.base===session.revision&&volatileRecovery.baseRaw===session.raw});return list.filter(e=>{try{return OPTSave.decode(e.raw).worldSeed===p.worldSeed;}catch{return false;}});}
 function refreshRecovery(){
  const list=recoveryEntries(),select=$("recoveryChoice"),old=select.value;select.replaceChildren();
- for(const [i,e] of list.entries()){const option=document.createElement("option");option.value=String(i);option.textContent=new Date(e.at).toLocaleString("ko-KR")+" · "+(e.restorable?"복구 가능":"충돌 백업");select.append(option);}
- if(old!==""&&list[Number(old)])select.value=old;
+ for(const e of list){const option=document.createElement("option");option.value=e.key||"volatile";option.textContent=new Date(e.at).toLocaleString("ko-KR")+" · "+(e.restorable?"복구 가능":"충돌 백업");select.append(option);}
+ if(list.some(e=>(e.key||"volatile")===old))select.value=old;
  $("recoveryPanel").hidden=!list.length;
- const chosen=list[Number(select.value)]||list[0];
+ const chosen=list.find(e=>(e.key||"volatile")===select.value)||list[0];
  $("recoverPending").disabled=pending||!chosen?.restorable||(blocked&&!recoveryHold);
  $("downloadPending").disabled=!chosen;
  $("skipRecovery").hidden=!recoveryHold;
@@ -58,7 +58,7 @@ async function save(manual=false){
  confirmed=raw;journal?.discard(journal.key,raw);if(volatileRecovery?.raw===raw)volatileRecovery=null;saveError=false;pending=false;status("🛡️ 저장 완료 · #"+session.revision);refreshRecovery();
  $("hint").textContent=manual?"이 기기에 안전하게 저장했어.":queuedHint||"저장 완료";
  if(queuedForge!==null)$("forgeResult").textContent=queuedForge;return true;
- }catch(e){pending=false;applyState(JSON.parse(confirmed));clear();for(const id of ["forge","puzzle","resident","map","collection","bagDialog"])if($(id).open)$(id).close();setBlocked((e.message==="conflict"?"다른 탭이 먼저 저장했어. 최신 저장은 유지했어.":"저장 실패! 마지막 확인된 상태로 돌아갔어.")+(journaled?" 미완료 진행은 복구 백업에서 확인해 줘.":" 미완료 진행은 이 탭에만 남아 있어. 탭을 닫기 전에 백업을 받아 줘."));refreshRecovery();return false;}
+ }catch(e){pending=false;applyState(JSON.parse(confirmed));clear();for(const id of ["forge","puzzle","resident","map","collection","bagDialog"])if($(id).open)$(id).close();setBlocked((e.message==="conflict"?"다른 탭이 먼저 저장했어. 최신 저장은 유지했어.":"저장 실패! 마지막 확인된 상태로 돌아갔어.")+(raw===recoveryRecord.baseRaw?" 이 탭에는 새로 저장할 진행이 없었어. 다시 열어 줘.":journaled?" 미완료 진행은 복구 백업에서 확인해 줘.":" 미완료 진행은 이 탭에만 남아 있어. 탭을 닫기 전에 백업을 받아 줘."));refreshRecovery();return false;}
  finally{queuedHint=null;queuedForge=null;}
 }
 function available(x,y,t){return M.available(p,x,y,t);}
