@@ -128,7 +128,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 #story2027Board .story-square,.story-challenge-board .story-square{margin:0;padding:0;aspect-ratio:1;border:0;border-radius:0;min-width:0;font:clamp(22px,7vw,40px)/1 'Segoe UI Symbol','DejaVu Sans',serif}
 #aliensOpen[hidden],#battleAliens[hidden]{display:none!important}
 .jiho-game-links{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.jiho-game-links a{display:inline-flex;align-items:center;gap:5px;padding:9px 11px;border:1px solid #80bfa1;border-radius:11px;background:#234f42;color:#e8fff3;font-size:12px;font-weight:750;text-decoration:none}.jiho-game-links a:hover{background:#316653}.jiho-game-links a:focus-visible{outline:2px solid #f3d97d;outline-offset:3px}.jiho-game-links a[hidden]{display:none!important}#brainArcadeLink{background:#34345a;border-color:#aaa5e7}#crelLink{background:#214f56;border-color:#7bc9ca}
-.bomb-inventory[hidden],.bomb-effect[hidden]{display:none!important}.bomb-inventory{margin:8px 0;padding:10px;border:1px solid #bda16a;background:#342f3d;border-radius:10px;color:#ffe1a6;font-size:13px;font-weight:800}
+ .square.bomb-target{outline:3px solid #d89b47;outline-offset:-3px}.bomb-inventory[hidden],.bomb-effect[hidden]{display:none!important}.bomb-inventory{margin:8px 0;padding:10px;border:1px solid #bda16a;background:#342f3d;border-radius:10px;color:#ffe1a6;font-size:13px;font-weight:800}
 .bomb-effect{position:fixed;inset:0;z-index:100040;display:grid;place-content:center;justify-items:center;pointer-events:none;text-align:center;gap:9px}.bomb-burst{font-size:clamp(70px,23vw,160px);animation:bomb-pop .65s ease-out both}.bomb-effect-text{max-width:88vw;background:#292c3e;color:#ffe6ac;border:2px solid #e3bf73;border-radius:16px;padding:13px 19px;font-weight:800;box-shadow:0 4px 25px #0007;animation:bomb-message .3s ease-out both}.bomb-effect:not([hidden]) .bomb-burst{filter:drop-shadow(0 0 12px #e5c471)}
 @keyframes bomb-pop{0%{transform:scale(.25);opacity:.3}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}@keyframes bomb-message{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}@media(prefers-reduced-motion:reduce){.bomb-burst,.bomb-effect-text{animation:none}}
 </style>
@@ -272,7 +272,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 </div>
 <div class="actions"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button><a class="control scenario-cta" id="scenario" href="./scenario.html" target="_blank" rel="noopener noreferrer" aria-label="시나리오 에디터 새 탭에서 열기"><span class="scenario-cta-icon" aria-hidden="true">🧩</span><span class="scenario-cta-copy"><strong>시나리오 에디터 열기</strong><small>자유 배치 · 호드 모드 · 파일 다운로드</small></span><span class="scenario-cta-arrow" aria-hidden="true">↗</span></a></div>
 <div id="promotion" class="promote" hidden></div><p id="message" class="error"></p><div id="moveWarning" class="move-warning" role="alert" aria-live="polite"></div></section>
-<aside><div class="panel"><div class="label">실시간 스톡피쉬 분석</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra" id="rvcAnalysisExtra" hidden><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><div id="bombInventory" class="bomb-inventory" aria-live="polite" hidden></div><div id="bombEffect" class="bomb-effect" role="status" aria-live="polite" hidden><div class="bomb-burst" aria-hidden="true">💥</div><div class="bomb-effect-text" id="bombEffectText"></div></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8">8 · Premium</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
+<aside><div class="panel"><div class="label">실시간 스톡피쉬 분석</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra" id="rvcAnalysisExtra" hidden><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><div class="bomb-inventory" id="bombPanel"><div id="bombInventory" aria-live="polite"></div><button type="button" class="control" id="bombUse" disabled>💣 아이템 사용</button><p id="bombHelp" class="tip">대국당 한 번 · 상대 킹 제외 · 사용하면 내 차례 종료</p></div><div id="bombEffect" class="bomb-effect" role="status" aria-live="polite" hidden><div class="bomb-burst" aria-hidden="true">💥</div><div class="bomb-effect-text" id="bombEffectText"></div></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8">8 · Premium</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
 <div class="panel"><div class="line"><h2>📖 기보</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="notation" id="moves"></div><div class="legend" id="rvcLegend" hidden><span>🔖 오프닝</span><span>?? 블런더</span><span style="color:#ff4a58">?? 지는 길로 가는 교환</span><span style="color:#ffa259">X 놓친 수</span><span>? 실수</span><span>👍 좋은 수</span><span>⭐️ 최선</span><span style="color:#4aa5ff">! 참 좋은 수</span><span style="color:#55e8cd">!! 탁월</span><span>!!! 연속 희생</span><span>?! 불확실 / 필요 없는 수</span><span>??? 체스를 포기한 수</span></div></div></aside></main>
 <footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
 <script>
@@ -348,21 +348,21 @@ try {
 import { initSettings } from './settings.js?v=story-admin-20261209-2';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
 import { initStory2027 } from './story-2027-ui.js?v=20261210-glitch-goals';
-import { initBattle } from './battle.js?v=20261210-glitch-goals-2';
+import { initBattle } from './battle.js?v=20261214-bomb';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js?v=20261210-jerry-rating';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft, createWinterBackup, inspectWinterBackup, restoreWinterBackup } from './winter-event.js?v=rvc-event-x2-1';
-import { initRvcSheet } from './rvc-review.js?v=20261213-full-review';
-import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=20261213-full-review';
+import { initRvcSheet } from './rvc-review.js?v=20261214-bomb';
+import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=20261214-bomb';
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
 import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegularBotDefeat } from './elo-rating.js';
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
-import { moveReport, accuracyFor, bestMoveSan } from './analysis.js?v=brilliant-verified-20261207';
+import { moveReport, accuracyFor, bestMoveSan } from './analysis.js?v=20261214-bomb';
 import { initAccount, member, purchaseTokenBalance, redeemItemWithToken, hasScenario, hasPremium, hasJerry, hasStockfish, hasWinterCoachUpgrade, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
-import { isBombOpening,bombInventory,claimBombItem } from './bomb-item.js?v=20261214';
-import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=bomb-item-20261214';
+import { isBombOpening,bombInventory,claimBombItem,spendBombItem,bombPosition } from './bomb-item.js?v=20261214-use3';
+import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=bomb-item-use3-20261214';
 import { initPresence } from './presence.js?v=online-20261204-1';
 import { installLanguageUI } from './user-language.js?v=ko-labels-20261207';
 import { installCouponControls } from './coupon-ui.js';
@@ -610,6 +610,7 @@ const rvcAllowed=()=>ongoingBattle()?accountIsAdmin():!!(lastReviewMeta||gameOve
 const stopAnalysisEngine=()=>{if(engine){engine.terminate();engine=null;}ready=false;busy=null;pending=[];};
 const rvcVisible=()=>!!(accountIsAdmin()&&getAdminTools().rvcLive);
 let customFen=null;
+let bombEffectTimer=null,bombEffectShown=false,bombRewardClaimed=false,bombSelecting=false,bombUsedThisGame=false;
 let standardDepth=6;
 let winterCoachEnabled=false,winterRewardKey=null;
 const cache=new Map();
@@ -783,6 +784,7 @@ function draw(){
  if(unusual)warning.innerHTML='🌀 UNUSUAL OPENING — '+unusual+'<small>챌린지 경고: 특이한 초반 수야. 공식 체스에서는 합법적인 수이므로 진행할 수 있어!</small>';
  else warning.textContent='';
  const g=current(), repeated=isThreefoldDraw(),squares=[];
+ renderBombInventory();
  for(let r=0;r<8;r++)for(let f=0;f<8;f++)squares.push(files[flipped?7-f:f]+(flipped?r+1:8-r));
  const last=cursor?moves[cursor-1]:null,choices=selected?g.moves({square:selected,verbose:true}):[],targets=new Set(choices.map(m=>m.to));
  const board=$('board');board.replaceChildren();
@@ -792,6 +794,7 @@ function draw(){
  b.className='square '+(((files.indexOf(sq[0])+Number(sq[1]))%2)?'dark':'light')+((selected===sq||last?.from===sq||last?.to===sq)?' selected':'');
  b.setAttribute('aria-label',sq+(p?' '+p.color+p.type:''));
  if(coachVisible&&scores[cursor]?.best?.slice(2,4)===sq)b.classList.add('coach-hint');
+ if(bombSelecting&&p&&p.color!==g.turn()&&p.type!=='k'&&bombPosition(Chess,g.fen(),sq))b.classList.add('bomb-target');
 
  if(i%8===0){const x=document.createElement('small');x.className='coord rank';x.textContent=sq[1];b.append(x);}
  if(i>=56){const x=document.createElement('small');x.className='coord file';x.textContent=sq[0];b.append(x);}
@@ -841,6 +844,7 @@ function draw(){
  }
 }
 function tap(sq){
+ if(bombSelecting){useBombAt(sq);return;}
  if(promotionPending||battle?.isLocked())return;
  const g=current();
  if(gameOverWithHistory(g))return;
@@ -912,22 +916,41 @@ function maybeElectroAnomaly(){
     $('message').textContent='⚡ 일렉트로의 이상 현상! 기물이 저절로 합법적인 수를 뒀어: '+chosen.san;
  },950);
 }
-let bombEffectTimer=null,bombEffectShown=false;
+function canUseBombNow(){return !!member()?.id&&bombInventory(member()?.id).bomb>0&&!bombUsedThisGame&&!moves.some(m=>m.bomb)&&cursor===moves.length&&!promotionPending&&!gameOverWithHistory(current())&&(!battle?.isActive()||battle.canUseBomb?.())&&!storyEngineActive;}
 function renderBombInventory(){
- const box=$('bombInventory'),count=bombInventory(member()?.id).bomb;
- box.hidden=!count;box.textContent=count?'💣 폭탄 아이템 × '+count+' · 3월 이벤트용':'';
+ const box=$('bombInventory'),p=bombInventory(member()?.id),button=$('bombUse');
+ box.textContent=member()?.id?'💣 보유 '+p.bomb+'개 · 획득 '+p.earned+'/3':'💣 로그인 후 Bomb Opening 보상 획득';
+ const allowed=canUseBombNow();if(!allowed)bombSelecting=false;
+ button.disabled=!allowed;button.textContent=bombSelecting?'✕ 폭탄 선택 취소':'💣 아이템 사용';button.setAttribute('aria-pressed',String(bombSelecting));
+ $('bombHelp').textContent=bombSelecting?'제거할 상대 기물을 선택해. 킹은 제외야.':bombUsedThisGame||moves.some(m=>m.bomb)?'이번 대국에서는 이미 사용했어.':'대국당 한 번 · 상대 킹 제외 · 사용하면 내 차례 종료';
 }
 function rewardBombOpening(){
- if(!isBombOpening(moves,customFen))return;
+ if(bombRewardClaimed||!isBombOpening(moves,customFen))return;
  const outcome=claimBombItem(member()?.id,moves,{customFen});
+ if(outcome.status==='ok'||outcome.status==='limit')bombRewardClaimed=true;
  if(bombEffectShown&&outcome.status!=='ok')return;
  bombEffectShown=true;
  const effect=$('bombEffect'),text=$('bombEffectText');
- text.textContent=outcome.status==='ok'?'💣 폭탄 아이템 획득! · 3월 이벤트용':outcome.status==='owned'?'💥 BOMB OPENING! · 폭탄 아이템 보유 중':outcome.status==='login'?'💥 BOMB OPENING! · 로그인하면 아이템을 얻을 수 있어.':'💥 BOMB OPENING! · 아이템 저장 실패, 다시 시도해 줘.';
+ text.textContent=outcome.status==='ok'?'💣 폭탄 아이템 획득! · 지금 사용 가능':outcome.status==='limit'?'💥 BOMB OPENING! · 총 3회 획득 완료':outcome.status==='login'?'💥 BOMB OPENING! · 로그인하면 아이템을 얻을 수 있어.':'💥 BOMB OPENING! · 아이템 저장 실패, 다시 시도해 줘.';
  effect.hidden=false;clearTimeout(bombEffectTimer);bombEffectTimer=setTimeout(()=>{effect.hidden=true;},2400);
  renderBombInventory();
 }
+function useBombAt(sq){
+ if(!canUseBombNow()){bombSelecting=false;draw();return;}
+ const action=bombPosition(Chess,current().fen(),sq);
+ if(!action){$('message').textContent='상대 킹이나 내 기물, 또는 내 킹을 위험하게 만드는 기물은 제거할 수 없어.';return;}
+ if(!window.confirm(sq+'의 상대 기물을 제거하고 아이템 1개를 사용할까?'))return;
+ if(!spendBombItem(member()?.id)){$('message').textContent='폭탄 저장에 실패했어. 기물은 제거하지 않았어.';return;}
+ bombUsedThisGame=true;bombSelecting=false;selected=null;
+ moves.push(action);cursor=moves.length;closePromotion();
+ $('message').textContent='💣 특수 규칙 · '+sq+' 기물 제거!';
+ const effect=$('bombEffect');$('bombEffectText').textContent='💥 기물 제거 · '+sq;effect.hidden=false;clearTimeout(bombEffectTimer);bombEffectTimer=setTimeout(()=>{effect.hidden=true;},2400);
+ settingsController?.resetBack();schedule();draw();battle?.afterMove();
+ if(!battle?.isActive()&&gameOverWithHistory(current()))queueRvcSheet({event:false,official:false,gameId:null,result:current().isCheckmate()?'checkmate':'draw'});
+}
 function move(from,to,promotion='q',byEngine=false){
+ if(moves.slice(cursor).some(m=>m.bomb)){if(!byEngine)$('message').textContent='폭탄 사용 이전 위치에서 새 수를 두려면 새 대국을 시작해 줘.';return false;}
+ bombSelecting=false;
  if(!byEngine&&battle?.isLocked())return false;
  const g=current();let m;
  if(gameOverWithHistory(g))return false;
@@ -1025,7 +1048,7 @@ $('back').onclick=()=>{
  cursor=Math.max(0,cursor-1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();
 };
 $('next').onclick=()=>{if(battle?.isActive())return;cursor=Math.min(moves.length,cursor+1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();};
-$('reset').onclick=()=>{rvcSheetController?.reset();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;bombEffectShown=false;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;draw();schedule();};
+$('reset').onclick=()=>{rvcSheetController?.reset();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;bombEffectShown=false;bombRewardClaimed=false;bombSelecting=false;bombUsedThisGame=false;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;draw();schedule();};
 $('flip').onclick=()=>{flipped=!flipped;draw();};
 $('winterCoachToggle').onclick=()=>{if(!hasWinterCoachUpgrade()||battle?.isActive())return;winterCoachEnabled=!winterCoachEnabled;draw();};
 $('depth').onchange=e=>{
@@ -1033,17 +1056,21 @@ $('depth').onchange=e=>{
  applyAnalysisLevel();
 };
 $('pgn').onclick=()=>{
+ if(moves.some(m=>m.bomb)){const blob=new Blob([JSON.stringify({format:'jiho-chess-bomb-variant',moves:moves.map(m=>m.uci),fen:fenAt(moves.length)},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jiho-bomb-variant.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);return;}
  const game=new Chess();for(const m of moves)game.move(m.uci);
  const blob=new Blob([game.pgn()],{type:'application/x-chess-pgn'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='jiho-stockfish-game.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
 };
 function restoreGame(uciMoves,options={}){
- bombEffectShown=false;
+ bombEffectShown=false;bombSelecting=false;
  battle?.stop();customFen=null;
  if(!Array.isArray(uciMoves)||uciMoves.length>5000)return false;
- const game=new Chess(),restored=[];
+ let game=new Chess();const restored=[];let restoredBomb=false;
  try{
   for(const uci of uciMoves){
+   if(typeof uci==='string'&&/^bomb:[a-h][1-8]$/.test(uci)){
+    if(restoredBomb)return false;const action=bombPosition(Chess,game.fen(),uci.slice(5));if(!action)return false;restored.push(action);game=new Chess(action.fen);restoredBomb=true;continue;
+   }
    if(typeof uci!=='string'||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci))return false;
    const m=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'});
    if(!m)return false;
@@ -1052,7 +1079,7 @@ function restoreGame(uciMoves,options={}){
  }catch{return false;}
  rvcSheetController?.reset();lastReviewMeta=null;rvcReviewReady=false;
  if(typeof options.flipped==='boolean')flipped=options.flipped;
- moves=restored;cursor=moves.length;selected=null;scores={};
+ moves=restored;cursor=moves.length;selected=null;scores={};bombUsedThisGame=restoredBomb;bombRewardClaimed=true;
  closePromotion();$('message').textContent='';
  settingsController?.resetBack();draw();schedule();return true;
 }
@@ -1187,7 +1214,7 @@ settingsController=initSettings({
  restoreMoves:restoreGame,
  cursorAtStart:()=>cursor===0,
  resetView:()=>{
-  rvcSheetController?.reset();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;bombEffectShown=false;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;
+  rvcSheetController?.reset();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;bombEffectShown=false;bombRewardClaimed=false;bombSelecting=false;bombUsedThisGame=false;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;
   draw();schedule();
  },
  onAdmin:()=>{storyController?.refresh();applyAnalysisLevel();draw();}
@@ -1242,13 +1269,13 @@ battle=initBattle({
   ready=false;busy=null;pending=[];
   $('status').textContent='🤖 대국 중 · 분석 일시 정지';
   rvcSheetController?.reset();lastReviewMeta=null;
-  customFen=null;moves=[];cursor=0;bombEffectShown=false;selected=null;scores={};rvcReviewReady=false;rvcAuthorizedGame=false;rvcEnabled=false;flipped=color==='b';
+  customFen=null;moves=[];cursor=0;bombEffectShown=false;bombRewardClaimed=false;bombSelecting=false;bombUsedThisGame=false;selected=null;scores={};rvcReviewReady=false;rvcAuthorizedGame=false;rvcEnabled=false;flipped=color==='b';
   closePromotion();$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
  onStop:()=>{storyBattleTicket=null;if(liveReview)rvcSheetController?.reset();if(cursor>0)rvcReviewReady=true;selected=null;draw();if(!engine)startEngine();},
- onFinished:data=>{rvcReviewReady=true;recordFinishedBattle(data);draw();},
- onReviewReady:data=>{storyBattleTicket=null;queueRvcSheet(data);},
+ onFinished:data=>{rvcReviewReady=true;if(!bombUsedThisGame)recordFinishedBattle(data);draw();},
+ onReviewReady:data=>{storyBattleTicket=null;queueRvcSheet(bombUsedThisGame?{...data,official:false,variant:'bomb'}:data);},
  onEventGameFinished:data=>{
    rvcReviewReady=true;
    const id=member()?.id;
@@ -1260,6 +1287,7 @@ battle=initBattle({
    renderWinterEvent();
  },
  onRegularDefeat:result=>{
+   if(bombUsedThisGame)return;
    const update=recordRegularBotDefeat(result);
    if(update)$('message').textContent='🤖 봇에게 졌어. 내 Elo '+update.before+' → '+update.after+' ('+(update.after-update.before)+')';
  },
@@ -1343,7 +1371,9 @@ $('winterImportFile').onchange=async event=>{
 };
 window.addEventListener('jiho-winter-event-updated',()=>{renderWinterEvent();applyAnalysisLevel();});
 window.addEventListener('jiho-account-change',renderWinterEvent);
-window.addEventListener('jiho-account-change',renderBombInventory);
+$('bombUse').onclick=()=>{if(!canUseBombNow())return;bombSelecting=!bombSelecting;selected=null;draw();};
+window.addEventListener('jiho-account-change',()=>{bombSelecting=false;renderBombInventory();});
+window.addEventListener('storage',event=>{if(event.key==='jiho-chess-bomb-item-v1:'+member()?.id)renderBombInventory();});
 window.addEventListener('jiho-chess-backup-restored',renderBombInventory);
 renderBombInventory();
 renderWinterEvent();
