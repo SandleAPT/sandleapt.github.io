@@ -1,4 +1,4 @@
-import { explainReview,buildReviewPreview,summarizeReviewPreview } from './rvc-coach.js?v=20261213-full-review';
+import { explainReview,buildReviewPreview,summarizeReviewPreview } from './rvc-coach.js?v=20261214-bomb';
 // RVC bottom-sheet replay: non-interactive immutable game snapshots, no move is
 // applied to the live board. Browser-local progress is controlled by the caller.
 export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>null,onReviewPosition,beginReview,completeReview,onNeedAnalysis,canOpen=()=>true,onClose}){
@@ -92,7 +92,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
   const move=state.moves[i],r=report(i);
   // Until Stockfish finishes, keep unknown moves visible instead of skipping
   // a blunder that has not yet received its engine grade.
-  return ['pending','blunder','mistake','inaccuracy','brilliant','chain','collapse','mate','great','missed','losing-exchange','unnecessary'].includes(r.category)||move.san.includes('#')||move.san.includes('+');
+  return ['bomb','pending','blunder','mistake','inaccuracy','brilliant','chain','collapse','mate','great','missed','losing-exchange','unnecessary'].includes(r.category)||move.san.includes('#')||move.san.includes('+');
  };
  const bubble=()=>{
   if(!state?.started&&state?.meta?.live)return '🤖 대국 일시 정지! 지금까지 둔 수를 복습하고, 닫으면 대국을 이어서 할 수 있어.';
