@@ -17,6 +17,13 @@ const globalKeys=[['appearance','jiho-chess-appearance-v2'],['settings','jiho-ch
 function readJson(key){
  try{const data=localStorage.getItem(key);return data===null?null:JSON.parse(data);}catch{return null;}
 }
+// Restore an older backup without resurrecting a spent item on this device.
+// Independent devices still require a server-authoritative wallet for global limits.
+function mergeBombWallet(local,incoming){
+ const normalize=p=>{const earned=Number.isInteger(p?.earned)?Math.max(0,Math.min(3,p.earned)):p?.bomb===1?1:0;const spent=Number.isInteger(p?.spent)?Math.max(0,Math.min(earned,p.spent)):0;return {earned,spent};};
+ const a=normalize(local),b=normalize(incoming),earned=Math.max(a.earned,b.earned),spent=Math.max(a.spent,b.spent);
+ return {earned,spent,bomb:earned-spent};
+}
 const limit=2000000;
 export function createChessBackup(user,moves=[]){
  if(!user?.id||typeof user.id!=='string')throw Error('계정에 로그인한 뒤 CloudSave를 사용해 줘.');
@@ -52,7 +59,7 @@ export function importChessBackup(text,user,{restoreProfile,restoreMoves}={}){
  const restored={};for(const [kind,prefix] of perProfile){
   const value=data.progress[kind];
   if(value!==null&&value!==undefined&&typeof value==='object'&&!Array.isArray(value)){
-   restored[prefix+user.id]=JSON.stringify(value);
+   restored[prefix+user.id]=JSON.stringify(kind==='bombItem'?mergeBombWallet(readJson(prefix+user.id),value):value);
   }
  }
  for(const [kind,key] of globalKeys){
