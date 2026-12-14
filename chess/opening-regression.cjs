@@ -33,7 +33,8 @@ function run(html,Chess,actualMoveReport,assert) {
   ["Sentini Opening: Exchange Variation (센티니 오프닝 · 익스체인지 바리에이션)","d4 Nf6 e4 Nxe4 Bd3 d5 Bxe4"],
   ["Sentini Opening: Main Line (센티니 오프닝 · 메인라인)","d4 Nf6 e4 Nxe4 Bd3 d5 Bxe4 dxe4 Ne2"],
   ['Earth Opening (어스 오프닝)','c3 e6 e3 d6'],
-  ['Earth Opening: Drill Variation (어스 오프닝 · 드릴 바리에이션)','c3 e6 e3 d6 d4']
+  ['Earth Opening: Drill Variation (어스 오프닝 · 드릴 바리에이션)','c3 e6 e3 d6 d4'],
+  ["Bomb Opening (폭탄의 오프닝)","e4 a5 a4 b5 b4 c5 c4 d5 d4 e5 f4 f5 g4 g5 h4 h5"]
  ];
  const replay=str=>{
   const g=new Chess(),moves=str.split(' ').filter(Boolean).map(san=>{
@@ -68,6 +69,13 @@ function run(html,Chess,actualMoveReport,assert) {
  eq(model.openingAt(7),'Sentini Opening: Exchange Variation (센티니 오프닝 · 익스체인지 바리에이션)','exchange');
  eq(model.openingAt(8),'Sentini Opening: Exchange Variation (센티니 오프닝 · 익스체인지 바리에이션)','recapture');
  eq(model.openingAt(9),'Sentini Opening: Main Line (센티니 오프닝 · 메인라인)','extended main line');
+ // Bomb Opening requires the exact full sixteen-ply sequence.
+ replay('e4 a5 a4 b5 b4 c5 c4 d5 d4 e5 f4 f5 g4 g5 h4 h5');
+ eq(model.openingAt(15).includes('Bomb Opening'),false,'Bomb not yet complete');
+ eq(model.openingAt(16),'Bomb Opening (폭탄의 오프닝)','Bomb complete');
+ replay('e4 a5 a4 b5 b4 c5 c4 d5 d4 e5 f4 f5 g4 g5 h4 h6');
+ eq(model.openingAt(16).includes('Bomb Opening'),false,'Bomb wrong final move');
+ eq(model.isBook(16),false,'Bomb wrong final move not book');
  // Do not overwrite the existing high-priority classifications.
  replay(fixtures[0][1]);
  for(const category of ['mate','collapse','missed','losing-exchange','unnecessary']){
