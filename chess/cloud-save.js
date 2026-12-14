@@ -7,6 +7,7 @@ const perProfile=[
  ['achievements','jiho-chess-achievements-v1:'],
  ['purchaseTokens','jiho-chess-purchase-tokens-v1:'],
  ['winterEvent','jiho-winter-event-v1:'],
+ ['bombItem','jiho-chess-bomb-item-v1:'],
  ['januaryEvent','jiho-january-lucky-v1:'],
  ['februaryEvent','jiho-february-camping-v1:'],
  ['glitch','jiho-glitch-v1:'],
