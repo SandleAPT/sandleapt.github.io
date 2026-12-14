@@ -124,6 +124,7 @@ function specialGrade(i,m,before,after,loss,exact,makeBoard){
 }
 export function moveReport(i,moves,scores,makeBoard){
   const m=moves[i],before=scores[i],after=scores[i+1];
+  if(m?.bombFoul)return {symbol:'🚫',title:'킹 제거 · 반칙패',category:'bomb',description:'킹을 제거한 쪽이 특수 대국 규칙에 따라 즉시 패배했어. 정확도 평가에서는 제외해.',loss:null,best:before?.best||null,depth:before?.depth||0,exact:false};
   if(m?.bomb||m?.uci?.startsWith('bomb:'))return {symbol:'💣',title:'폭탄 아이템',category:'bomb',description:'특수 규칙으로 상대 기물을 제거했어. 일반 체스 정확도에는 포함되지 않아.',loss:null,best:before?.best||null,depth:before?.depth||0,exact:false};
   // Checkmate is a rules-based fact, independent of Stockfish availability.
   // In a terminal position the engine may never return a final score; don't
