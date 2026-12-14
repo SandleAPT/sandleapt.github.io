@@ -1,12 +1,13 @@
+import { BIRTHDAY_ART } from './birthday-art.js';
 import {CAMPING_CHAPTERS,februarySeason,birthdayDay,campingProgress,campingMove,birthdayReward} from './february-event.js?v=20261214';
 const glyphs={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
 export function birthdayPiece(piece,glyph){
- const wrap=document.createElement('span');wrap.className='birthday-piece '+(piece.color==='w'?'party-piece':'pirate-piece');
- const base=document.createElement('span');base.className='piece p'+piece.color;base.textContent=glyph;
- const decor=document.createElement('span');decor.className='birthday-decor';decor.setAttribute('aria-hidden','true');
- decor.textContent=piece.color==='w'?({k:'🎉',q:'🎀',r:'🎁',b:'🕯️',n:'🎈',p:'⭐'}[piece.type]):({k:'🏴‍☠️',q:'⚓',r:'⛵',b:'🧭',n:'🌊',p:'🪙'}[piece.type]);
- if(piece.color==='w'&&piece.type==='k'){decor.classList.add('birthday-hat');decor.textContent='';}
- wrap.append(base,decor);return wrap;
+ const col='kqrbnp'.indexOf(piece.type),row=piece.color==='w'?0:1;
+ const wrap=document.createElement('span');wrap.className='birthday-piece '+(row===0?'party-piece':'pirate-piece');
+ if(col<0){wrap.textContent=glyph;return wrap;}
+ const sprite=document.createElement('span');sprite.className='birthday-art-sprite';sprite.style.backgroundImage='url("'+BIRTHDAY_ART+'")';
+ sprite.style.backgroundSize='600% 200%';sprite.style.backgroundPosition=(col*20)+'% '+(row*100)+'%';
+ sprite.setAttribute('aria-hidden','true');wrap.append(sprite);return wrap;
 }
 export function initFebruary({Chess,member,isAdmin,grant,draw,openAccount}){
  const $=id=>document.getElementById(id),section=$('februaryEvent'),board=$('februaryBoard');if(!section)return;
@@ -18,7 +19,7 @@ body.birthday-theme #board .square.pirate.light,.camp-square.pirate.light{backgr
 body.birthday-theme #board .square.pirate.dark,.camp-square.pirate.dark{background:repeating-linear-gradient(0deg,#50677b 0 8px,#41566b 8px 9px)!important}
 body.birthday-theme #board{border-color:#e2ba72;box-shadow:0 0 15px #e8b8ca66}
 .birthday-piece{width:100%;height:100%;display:grid;place-items:center;position:relative;pointer-events:none}
-.birthday-piece .piece{position:relative;font-size:clamp(22px,5vw,52px);line-height:1;z-index:1}
+.birthday-art-sprite{display:block;width:95%;aspect-ratio:1;background-repeat:no-repeat;pointer-events:none;position:relative;z-index:1}.birthday-piece .piece{position:relative;font-size:clamp(22px,5vw,52px);line-height:1;z-index:1}
 .birthday-decor{position:absolute;z-index:2;top:3%;right:4%;font-size:clamp(9px,2vw,20px);line-height:1}
 .birthday-hat{right:auto;left:50%;top:1%;transform:translateX(-50%) rotate(-12deg);width:31%;height:31%;background:repeating-linear-gradient(125deg,#e4508c 0 4px,#ffd877 4px 8px);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 1px 1px #59424b)}
 .camp-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:360px;width:100%;margin:10px auto;aspect-ratio:1;border:2px solid #d5b779;border-radius:8px;overflow:hidden}
