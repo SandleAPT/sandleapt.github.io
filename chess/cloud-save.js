@@ -7,6 +7,7 @@ const perProfile=[
  ['achievements','jiho-chess-achievements-v1:'],
  ['purchaseTokens','jiho-chess-purchase-tokens-v1:'],
  ['winterEvent','jiho-winter-event-v1:'],
+ ['januaryEvent','jiho-january-lucky-v1:'],
  ['glitch','jiho-glitch-v1:'],
  ['savedGame','jiho-chess-saved-game-v1-']
 ];
