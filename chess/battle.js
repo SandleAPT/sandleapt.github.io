@@ -4,7 +4,7 @@ const isGlitch=bot=>bot?.id===GLITCH_JERRY.id;
 export const GLITCH_SEARCH='go movetime 6500';
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, getCoachCheckpoint, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, isAdmin=()=>false, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, canChallengeGlitch=()=>false, getGlitchGoal=()=>null, onGlitchGoal=()=>false, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, onReviewReady, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, getCoachCheckpoint, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, isAdmin=()=>false, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, canChallengeGlitch=()=>false, getGlitchGoal=()=>null, onGlitchGoal=()=>false, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, onReviewReady, onBombAvailability, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -260,7 +260,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(startupTimer)clearTimeout(startupTimer);
     startupTimer=null;
     if(worker)worker.terminate();
-    worker=null;ready=true;thinking=false;requestedFen=null;practiceFallback=true;
+    worker=null;ready=true;thinking=false;requestedFen=null;practiceFallback=true;onBombAvailability?.();
     label('⚠️ Stockfish 연결 불가 · 연습용 AI 대국');
     showMessage?.('Stockfish를 불러오지 못해서 연습용 AI로 전환했어. '+reason);
     tryPlay();
@@ -383,7 +383,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
             if(!unrestricted)worker.postMessage('setoption name UCI_Elo value ' + Math.max(1320, elo));
             worker.postMessage('isready');
           }
-          if(line.startsWith('readyok')) {if(startupTimer)clearTimeout(startupTimer);startupTimer=null;ready = true;tryPlay();}
+          if(line.startsWith('readyok')) {if(startupTimer)clearTimeout(startupTimer);startupTimer=null;ready = true;tryPlay();onBombAvailability?.();}
           if(line.startsWith('bestmove ') && thinking) {
             if(searchTimer)clearTimeout(searchTimer);searchTimer=null;
             thinking = false;
