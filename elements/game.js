@@ -1,4 +1,4 @@
-/* CREL v1.4.0 */
+/* CREL v1.4.1 */
 function installSettingsFocus(root){
  const doc=root.document,dialog=doc.getElementById("settingsDialog"),opener=doc.getElementById("settingsOpen");
  if(!dialog||!opener)return null;
@@ -117,7 +117,18 @@ function boot(root){
    slots[i]=id;last=null;renderSlots();
    if(slots.filter(Boolean).length>=2)message("준비 완료! 조합하기를 눌러 봐.");else message(label(id)+" 선택 · 원소를 하나 더 골라 봐.");
  }
- function bindElement(b,id){b.type="button";b.dataset.element=id;b.setAttribute("aria-label",data.elements[id].name+" 선택");b.addEventListener("click",()=>choose(id));b.draggable=true;b.addEventListener("dragstart",ev=>{ev.dataTransfer.setData("text/plain",id);ev.dataTransfer.effectAllowed="copy";});}
+ function bindEvolutionPress(b,id,click){
+ let timer=null,x=0,y=0,suppress=false;
+ const cancel=()=>{if(timer!==null)root.clearTimeout(timer);timer=null;};
+ b.addEventListener("pointerdown",e=>{cancel();suppress=false;if(e.button!==0)return;x=e.clientX;y=e.clientY;timer=root.setTimeout(()=>{timer=null;suppress=true;openEvolution(id);},500);});
+ b.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)cancel();});
+ for(const event of ["pointerup","pointercancel","pointerleave","dragstart"])b.addEventListener(event,cancel);
+ b.addEventListener("contextmenu",e=>{e.preventDefault();cancel();suppress=true;openEvolution(id);});
+ b.addEventListener("click",e=>{if(suppress){suppress=false;e.preventDefault();return;}click();});
+ b.addEventListener("keydown",e=>{if(e.key==="F2"||e.key==="ContextMenu"){e.preventDefault();openEvolution(id);}});
+ b.title=(b.title?b.title+" · ":"")+"꾹 누르기 / 우클릭: 진화 트리";
+ }
+ function bindElement(b,id){b.type="button";b.dataset.element=id;b.setAttribute("aria-label",data.elements[id].name+" 선택");bindEvolutionPress(b,id,()=>choose(id));b.draggable=true;b.addEventListener("dragstart",ev=>{ev.dataTransfer.setData("text/plain",id);ev.dataTransfer.effectAllowed="copy";});}
  function renderFavorites(){
    const wrap=$("favorites"),left=wrap.scrollLeft;wrap.replaceChildren();
    for(const id of prefs.favorites){const e=data.elements[id],b=node("button","favorite-chip"+(slots.includes(id)?" picked":""));b.append(node("span","emoji",e.icon),node("span","favorite-name",e.name));decorateRarity(b,id);bindElement(b,id);wrap.append(b);}
@@ -185,31 +196,37 @@ function boot(root){
    catch{if(id===hintRenderId)hintBadge(null);}
  }
  const evolutionOpen=node("button","secondary","🌳 진화 트리");$("book").after(evolutionOpen);
- let evolutionPage=0;
+ let evolutionPage=0,evolutionFocus=null,evolutionRender=0;
  function evolutionRoutes(){const known=new Set(state.discovered);return Object.entries(data.recipes).filter(([k,id])=>{const [a,b]=k.split("+");return known.has(a)&&known.has(b)&&data.elements[id];});}
+ function openEvolution(id){if(!state.discovered.includes(id))return;evolutionFocus=id;evolutionPage=0;$("evolutionSearch").value="";if($("periodicDialog").open)$("periodicDialog").close();if(!$("evolutionDialog").open)$("evolutionDialog").showModal();renderEvolution();}
  async function renderEvolution(){
-   const wrap=$("evolutionContent"),known=new Set(state.discovered);let revealed=[];
-   try{revealed=(await hintBank.read()).revealed||[];}catch{}
-   const visible=new Set(revealed),q=$("evolutionSearch").value.trim().toLowerCase();
-   const routes=evolutionRoutes().filter(([k,id])=>(known.has(id)||visible.has(k+"="+id))&&(!q||[...k.split("+"),id].some(x=>data.elements[x].name.toLowerCase().includes(q))));
-   const pages=Math.max(1,Math.ceil(routes.length/60));evolutionPage=Math.min(evolutionPage,pages-1);
-   wrap.replaceChildren();$("evolutionPage").textContent=(evolutionPage+1)+" / "+pages+" · "+routes.length+"개 경로";
-   $("evolutionPrev").disabled=evolutionPage===0;$("evolutionNext").disabled=evolutionPage>=pages-1;
-   for(const [k,id] of routes.slice(evolutionPage*60,evolutionPage*60+60)){const [a,b]=k.split("+"),row=node("div","evolution-route");row.append(node("span","",label(a)+" + "+label(b)),node("span","","→"),node("strong","",label(id)+(known.has(id)?"":" · 미발견")));if(!known.has(id))row.classList.add("revealed");wrap.append(row);}
-   if(!routes.length)wrap.append(node("p","muted","아직 표시할 조합 경로가 없어."));
+ const serial=++evolutionRender,focus=evolutionFocus,known=new Set(state.discovered),wrap=$("evolutionContent");let revealed=[];
+ try{revealed=(await hintBank.read()).revealed||[];}catch{}
+ if(serial!==evolutionRender)return;
+ const visible=new Set(revealed),q=$("evolutionSearch").value.trim().toLowerCase();
+ const routes=evolutionRoutes().filter(([k,id])=>k.split("+").includes(focus)&&(known.has(id)||visible.has(k+"="+id))&&(!q||[...k.split("+"),id].some(x=>data.elements[x].name.toLowerCase().includes(q))));
+ const pages=Math.max(1,Math.ceil(routes.length/12));evolutionPage=Math.max(0,Math.min(evolutionPage,pages-1));
+ wrap.replaceChildren();$("evolutionPage").textContent=(evolutionPage+1)+" / "+pages+" · "+routes.length+"개 경로";$("evolutionPrev").disabled=evolutionPage===0;$("evolutionNext").disabled=evolutionPage>=pages-1;
+ $("evolutionTitle").textContent="🌳 "+(focus?label(focus):"원소")+" 진화 트리";
+ const branches=node("div","evo-branches");
+ function tile(id,extra=""){const b=node("button","evo-node "+extra,label(id));b.type="button";b.disabled=!known.has(id);if(!b.disabled){decorateRarity(b,id);b.addEventListener("click",()=>openEvolution(id));}return b;}
+ for(const [k,id] of routes.slice(evolutionPage*12,evolutionPage*12+12)){const [a,b]=k.split("+"),partner=a===focus?b:a,branch=node("div","evo-branch"+(!known.has(id)?" revealed":""));branch.append(tile(id,"evo-result"),node("div","evo-stem"),node("span","evo-plus","+"),tile(partner),node("div","evo-stem"));branches.append(branch);}
+ if(routes.length)wrap.append(branches,node("div","evo-trunk"));else wrap.append(node("p","muted","아직 발견한 진화 경로가 없어. 힌트로 하나 공개할 수 있어."));
+ if(focus)wrap.append(tile(focus,"evo-root"));
  }
- evolutionOpen.addEventListener("click",()=>{evolutionPage=0;$("evolutionDialog").showModal();renderEvolution();});
+ evolutionOpen.addEventListener("click",()=>openEvolution(slots.find(Boolean)||state.discovered[0]));
  $("evolutionClose").addEventListener("click",()=>$("evolutionDialog").close());
  $("evolutionSearch").addEventListener("input",()=>{evolutionPage=0;renderEvolution();});
  $("evolutionPrev").addEventListener("click",()=>{evolutionPage--;renderEvolution();});
  $("evolutionNext").addEventListener("click",()=>{evolutionPage++;renderEvolution();});
+ $("evolutionHint").addEventListener("click",()=>$("hint").click());
  $("hint").addEventListener("click",async()=>{
    if(hintBusy)return;
    if(!hintBank){message("힌트 기능을 불러오지 못했어. 새로고침해 줘.");return;}
    hintBusy=true;$("hint").disabled=true;++hintRenderId;
-   try{const known=new Set(state.discovered),candidates=evolutionRoutes().filter(([k,id])=>!known.has(id)&&rarity(id).rank!==6).map(([k,id])=>k+"="+id);
+   try{const known=new Set(state.discovered),candidates=evolutionRoutes().filter(([k,id])=>!known.has(id)&&rarity(id).rank!==6&&(!$("evolutionDialog").open||k.split("+").includes(evolutionFocus))).map(([k,id])=>k+"="+id);
      const result=await hintBank.reveal(candidates);hintBadge(result.count);
-     if(result.ok){message("💡 새로운 진화 경로 공개! · 남은 힌트 "+result.count+"개",true);try{hintChannel?.postMessage("changed");}catch{}evolutionPage=0;if(!$("evolutionDialog").open)$("evolutionDialog").showModal();await renderEvolution();}
+     if(result.ok){message("💡 새로운 진화 경로 공개! · 남은 힌트 "+result.count+"개",true);try{hintChannel?.postMessage("changed");}catch{}const focus=result.route.split("=")[0].split("+")[0];if(!$("evolutionDialog").open)openEvolution(focus);else{evolutionPage=0;$("evolutionSearch").value="";await renderEvolution();}}
      else message(result.reason==="no-route"?"공개할 새 경로가 없어. 원소를 더 발견해 봐.":"힌트를 모두 사용했어. 매일 자정에 2개씩 충전돼!");
    }catch{hintBadge(null);message("힌트를 저장하지 못했어. 다시 시도해 줘.");}
    finally{hintBusy=false;renderHints();}
@@ -220,7 +237,7 @@ function boot(root){
  root.setInterval?.(renderHints,30000);
  renderHints();
  const periodicOpen=node("button","secondary","주기율표");$("book").after(periodicOpen);
- periodicOpen.addEventListener("click",()=>{const wrap=$("periodicContent"),known=new Set(state.discovered);wrap.replaceChildren();for(const [i,g] of data.groups.entries()){const ids=Object.keys(data.elements).filter(id=>data.elements[id].group===g);if(!ids.length)continue;wrap.append(node("h3","",g+" · "+ids.filter(id=>known.has(id)).length+"/"+ids.length));const grid=node("div","periodic-grid");for(const id of ids){const e=data.elements[id],b=node("button","",known.has(id)?e.icon+" "+e.name:"?");b.disabled=!known.has(id);b.style.borderColor="hsl("+i*40+" 65% 50%)";if(!b.disabled){decorateRarity(b,id);b.addEventListener("click",()=>{$("periodicDialog").close();choose(id);});}grid.append(b);}wrap.append(grid);}$("periodicDialog").showModal();});
+ periodicOpen.addEventListener("click",()=>{const wrap=$("periodicContent"),known=new Set(state.discovered);wrap.replaceChildren();for(const [i,g] of data.groups.entries()){const ids=Object.keys(data.elements).filter(id=>data.elements[id].group===g);if(!ids.length)continue;wrap.append(node("h3","",g+" · "+ids.filter(id=>known.has(id)).length+"/"+ids.length));const grid=node("div","periodic-grid");for(const id of ids){const e=data.elements[id],b=node("button","",known.has(id)?e.icon+" "+e.name:"?");b.disabled=!known.has(id);b.style.borderColor="hsl("+i*40+" 65% 50%)";if(!b.disabled){decorateRarity(b,id);bindEvolutionPress(b,id,()=>{$("periodicDialog").close();choose(id);});}grid.append(b);}wrap.append(grid);}$("periodicDialog").showModal();});
  $("periodicClose").addEventListener("click",()=>$("periodicDialog").close());$("periodicZoom").addEventListener("input",()=>{$("periodicContent").style.setProperty("--cell",$("periodicZoom").value+"px");});
  $("book").addEventListener("click",()=>{book=!book;renderAll();});
  $("search").addEventListener("input",renderCollection);
