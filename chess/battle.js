@@ -532,5 +532,5 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   ratingSet(1200);
   chooseMode(false);
   refresh();
-  return {start,stop,resign,afterMove,isLocked,isActive,showDialog,pauseForReview,resumeAfterReview,isReviewPaused:()=>reviewPaused};
+  return {start,stop,resign,afterMove,isLocked,isActive,showDialog,pauseForReview,resumeAfterReview,isReviewPaused:()=>reviewPaused,canUseBomb:()=>active&&!resultRecorded&&!assessmentMode&&!eventMode&&!botMode&&!isLocked()};
 }
