@@ -16,10 +16,10 @@ globalThis.OPTSave=(()=>{
  // is killed before IndexedDB commits. It is never an authoritative save.
  function recovery(storage,slot,tabId){
   const prefix="opt-camping:recovery:v1:"+(slot===null?"main":String(slot))+":",key=prefix+tabId;
-  function parse(raw){try{const rec=JSON.parse(raw);if(!rec||!Number.isSafeInteger(rec.base)||rec.base<0||!Number.isFinite(rec.at)||!decode(rec.raw))return null;return rec;}catch{return null;}}
-  function stage(raw,base){try{if(!decode(raw)||!Number.isSafeInteger(base)||base<0)return false;storage.setItem(key,JSON.stringify({base,raw,at:Date.now()}));return true;}catch{return false;}}
+  function parse(raw){try{const rec=JSON.parse(raw);if(!rec||!Number.isSafeInteger(rec.base)||rec.base<0||!Number.isFinite(rec.at)||!Object.prototype.hasOwnProperty.call(rec,"baseRaw")||!decode(rec.raw))return null;return rec;}catch{return null;}}
+  function stage(raw,base,baseRaw){try{if(!decode(raw)||!Number.isSafeInteger(base)||base<0)return false;decode(baseRaw);storage.setItem(key,JSON.stringify({base,baseRaw,raw,at:Date.now()}));return true;}catch{return false;}}
   function discard(k,expectedRaw){try{const rec=parse(storage.getItem(k));if(k.startsWith(prefix)&&rec?.raw===expectedRaw)storage.removeItem(k);}catch{}}
-  function list(revision,authoritativeRaw){const out=[];try{for(let i=storage.length-1;i>=0;i--){const k=storage.key(i);if(!k?.startsWith(prefix))continue;const rec=parse(storage.getItem(k));if(!rec)continue;if(rec.raw===authoritativeRaw){discard(k,rec.raw);continue;}out.push({...rec,key:k,restorable:rec.base===revision});}}catch{}return out.sort((a,b)=>b.at-a.at);}
+  function list(revision,authoritativeRaw){const out=[];try{for(let i=storage.length-1;i>=0;i--){const k=storage.key(i);if(!k?.startsWith(prefix))continue;const rec=parse(storage.getItem(k));if(!rec)continue;if(rec.raw===authoritativeRaw){discard(k,rec.raw);continue;}out.push({...rec,key:k,restorable:rec.base===revision&&rec.baseRaw===authoritativeRaw});}}catch{}return out.sort((a,b)=>b.at-a.at);}
   return {stage,discard,list,key};
  }
  return {open,decode,recovery,DB,STORE,CURRENT,PREVIOUS};
