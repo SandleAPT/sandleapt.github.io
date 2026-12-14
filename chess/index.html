@@ -126,12 +126,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 #story2027Board,.story-challenge-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:420px;aspect-ratio:1;border:2px solid #a28bc8;border-radius:7px;overflow:hidden;margin:12px auto}
 #story2027Board .story-square,.story-challenge-board .story-square{margin:0;padding:0;aspect-ratio:1;border:0;border-radius:0;min-width:0;font:clamp(22px,7vw,40px)/1 'Segoe UI Symbol','DejaVu Sans',serif}
 #aliensOpen[hidden],#battleAliens[hidden]{display:none!important}
-#optCampingLink{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #80bfa1;border-radius:11px;background:#234f42;color:#e8fff3;font-size:13px;font-weight:750;text-decoration:none}#optCampingLink:hover{background:#316653}#optCampingLink:focus-visible{outline:2px solid #f3d97d;outline-offset:3px}
+.jiho-game-links{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.jiho-game-links a{display:inline-flex;align-items:center;gap:5px;padding:9px 11px;border:1px solid #80bfa1;border-radius:11px;background:#234f42;color:#e8fff3;font-size:12px;font-weight:750;text-decoration:none}.jiho-game-links a:hover{background:#316653}.jiho-game-links a:focus-visible{outline:2px solid #f3d97d;outline-offset:3px}.jiho-game-links a[hidden]{display:none!important}#brainArcadeLink{background:#34345a;border-color:#aaa5e7}#crelLink{background:#214f56;border-color:#7bc9ca}
 </style>
 <link rel="stylesheet" href="./admin-hint.css?v=1">
 </head>
 <body><div class="wrap">
-<header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span><a id="optCampingLink" href="../opt-camping/" target="_blank" rel="noopener noreferrer" aria-label="OPT Camping 새 탭에서 열기">⛺ OPT Camping 바로가기 <span aria-hidden="true">↗</span></a></header>
+<header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span><nav class="jiho-game-links" aria-label="다른 게임 바로가기"><a id="brainArcadeLink" href="../brain-arcade/" target="_blank" rel="noopener noreferrer">🧠 Brain Arcade <span aria-hidden="true">↗</span></a><a id="crelLink" href="../elements/" target="_blank" rel="noopener noreferrer">🌍 CREL <span aria-hidden="true">↗</span></a><a id="optCampingLink" hidden href="../opt-camping/" target="_blank" rel="noopener noreferrer" aria-label="2월 한정 OPT Camping 새 탭에서 열기">⛺ OPT Camping <span aria-hidden="true">↗</span></a></nav></header>
 <section class="winter-event" aria-label="12월 겨울간식 모먼트">
   <h2>❄️ 2026년 12월 한정 · 겨울간식 모먼트</h2>
   <p id="winterCountdown">2026년 12월 동안만 신규 대국과 제작이 가능해.</p>
@@ -301,6 +301,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
  setTimeout(()=>{
   if(!window.__jihoAppReady)report('게임 모듈이 완전히 시작되지 않았어. 페이지를 새로고침해 줘.');
  },7000);
+})();
+</script>
+<script>
+(function(){
+ const start=Date.parse('2027-01-31T15:00:00Z'),end=Date.parse('2027-02-28T15:00:00Z');
+ const campingAvailable=now=>Number.isFinite(now)&&now>=start&&now<end;
+ const refresh=()=>{const link=document.getElementById('optCampingLink');if(link)link.hidden=!campingAvailable(Date.now());};
+ refresh();setInterval(refresh,60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 })();
 </script>
 <script type="importmap">
