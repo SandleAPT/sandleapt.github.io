@@ -169,6 +169,23 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
  <p id="januaryMessage" role="status" aria-live="polite" class="winter-items"></p>
  <p class="winter-items">🎂 2월 예고: 개발자 생일 기념 작은 업데이트와 새로운 이벤트가 찾아와!</p>
 </section>
+<section class="winter-event" id="februaryEvent" style="background:linear-gradient(125deg,#492d50,#263b51);border-color:#e8bf84" aria-label="2월 OPT Camping 콜라보 및 생일 이벤트">
+ <h2>⛺ 2월 콜라보 · OPT Camping × JIHO CHESS LAB</h2>
+ <p id="februaryStatus" class="winter-items">2027년 2월 1일 시작 예정</p>
+ <strong id="februaryChapter"></strong><p id="februaryStory" class="winter-items"></p><p id="februaryProgress" class="winter-items"></p>
+ <div id="februaryBoard" class="camp-board" hidden aria-label="콜라보 체스 퍼즐"></div>
+ <div id="februaryUpdate" hidden style="border:1px solid #f3cc89;border-radius:10px;padding:12px;background:#233b3d">
+  <h3>🔓 OPT Camping 업데이트 공개</h3><p class="winter-items">현재 확인된 개발판 v0.0.12 · 금 곡괭이, 자수정 가공, 복합용광로와 다이아몬드 제련, 저장 보호 개선을 살펴볼 수 있어. 2월 신규 콘텐츠의 상세 내용은 아직 확정되지 않았어.</p><a href="../opt-camping/" target="_blank" rel="noopener noreferrer" style="color:#ffdf94">⛺ OPT Camping 개발판 플레이</a>
+ </div>
+ <hr style="border:0;border-top:1px solid #b9968b77;margin:16px 0">
+ <h2>🎂 2월 특별 · KING'S BIRTHDAY</h2>
+ <p id="februaryBirthday" class="winter-items">2월 13일 접속 선물: 구매토큰 1개</p>
+ <p class="winter-items">백은 생일 파티, 흑은 캠핑을 방해하는 해적단! 생일 모자를 쓴 백 킹이 오늘의 주인공이야.</p>
+ <div class="buttons"><button id="februaryTheme" type="button">🎂 생일 테마 켜기</button><button id="februaryLogin" type="button" hidden>로그인</button></div>
+ <label for="februaryGreetingText" class="winter-items">개발자에게 생일 축하 메시지</label><textarea id="februaryGreetingText" maxlength="500" rows="3" placeholder="생일 축하해!" style="width:100%;padding:8px;border-radius:8px;background:#263247;color:#fff;border:1px solid #b99bb9"></textarea>
+ <div class="buttons"><button id="februaryGreeting" type="button">💌 축하 메시지 보내기</button></div><p class="winter-items">축하 메시지는 GitHub 공개 게시글 작성 화면으로 연결돼. 개인 정보는 쓰지 말아 줘.</p>
+ <p id="februaryMessage" role="status" aria-live="polite" class="winter-items"></p>
+</section>
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
 <div class="battle-quick-area" style="display:grid;gap:8px">
   <button type="button" id="onlineRoomOpen" class="battle-quick-open" style="background:linear-gradient(110deg,#1b4563,#285772);border-color:#91cfe9">🌐 온라인 대국실 <span>접속 플레이어 · 대국 신청</span></button>
@@ -346,11 +363,12 @@ try {
   }
 }
 import { initSettings } from './settings.js?v=story-admin-20261209-2';
-import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
+import { tokenOwns as storyTokenOwns,grantAchievementToken } from './purchase-tokens.js';
 import { initStory2027 } from './story-2027-ui.js?v=20261210-glitch-goals';
 import { initBattle } from './battle.js?v=20261210-glitch-goals-2';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js?v=20261210-jerry-rating';
+import { initFebruary,birthdayPiece } from './february-ui.js?v=20261214-1';
 import { JAN_ITEMS,januarySeason,januaryProgress,januaryAction } from './january-event.js?v=20261214-1';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft, createWinterBackup, inspectWinterBackup, restoreWinterBackup } from './winter-event.js?v=rvc-event-x2-1';
 import { initRvcSheet } from './rvc-review.js?v=20261213-full-review';
@@ -362,7 +380,7 @@ import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegu
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js?v=brilliant-verified-20261207';
 import { initAccount, member, purchaseTokenBalance, redeemItemWithToken, hasScenario, hasPremium, hasJerry, hasStockfish, hasWinterCoachUpgrade, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
-import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=20261214-january';
+import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=20261214-february';
 import { initPresence } from './presence.js?v=online-20261204-1';
 import { installLanguageUI } from './user-language.js?v=ko-labels-20261207';
 import { installCouponControls } from './coupon-ui.js';
@@ -789,11 +807,12 @@ function draw(){
  const p=g.get(sq),b=document.createElement('button');
  b.className='square '+(((files.indexOf(sq[0])+Number(sq[1]))%2)?'dark':'light')+((selected===sq||last?.from===sq||last?.to===sq)?' selected':'');
  b.setAttribute('aria-label',sq+(p?' '+p.color+p.type:''));
+ b.classList.add(Number(sq[1])<=4?'party':'pirate');
  if(coachVisible&&scores[cursor]?.best?.slice(2,4)===sq)b.classList.add('coach-hint');
 
  if(i%8===0){const x=document.createElement('small');x.className='coord rank';x.textContent=sq[1];b.append(x);}
  if(i>=56){const x=document.createElement('small');x.className='coord file';x.textContent=sq[0];b.append(x);}
- if(p){b.append(makePiece(p,glyph[p.color+p.type]));}
+ if(p){b.append(document.body.classList.contains('birthday-theme')?birthdayPiece(p,glyph[p.color+p.type]):makePiece(p,glyph[p.color+p.type]));}
  if(lastReport&&last?.to===sq&&lastReport.category!=='pending'){
    const mark=document.createElement('span');
    mark.className='rvc-marker '+lastReport.category;
@@ -1390,6 +1409,7 @@ applyAppearance();applyAnalysisLevel();if(!engine)startEngine();
 installLanguageUI(member);
 installCouponControls();
 installGlitchMode({getMember:member,isAdmin:accountIsAdmin,getFen:()=>current().fen(),isBattleActive:()=>!!battle?.isActive(),Chess});
+initFebruary({Chess,member,isAdmin:accountIsAdmin,grant:grantAchievementToken,draw,openAccount});
 window.__jihoAppReady=true;
 </script>
 </body></html>
