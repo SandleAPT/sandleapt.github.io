@@ -99,3 +99,6 @@
 
 ## v0.8.2
 - Nonogram continuous mouse/touch/pen strokes: first cell selects paint/erase or mark/unmark for whole stroke, intervening cells interpolated, repeated cells not toggled, pointer capture, cancellation and keyboard click support. Existing unlocks, XP, puzzles unchanged. Regression: node brain-arcade/nonogram-drag.test.cjs. Real device not verified.
+
+## v0.8.3
+- Fix nonogram drag skipping after crossing internal 3px gaps. Preserve the previous cell inside the playable 5×5 bounds, break interpolation outside (including clue headers). Touch-action disabled on the puzzle grid as well as cells. No changes to badges, unlock requirements or save schema. Tests: node brain-arcade/nonogram-gap.test.cjs; node brain-arcade/nonogram-drag.test.cjs; node brain-arcade/hidden-games.test.cjs. Mock pointer checks, real device not verified.
