@@ -26,7 +26,7 @@ export function createChessBackup(user,moves=[]){
  const backup={
   format:'jiho-chess-lab-backup',version:1,accountId:user.id,createdAt:new Date().toISOString(),
   profile,progress:entries,preferences:global,
-  game:{moves:Array.isArray(moves)?moves.filter(m=>typeof m==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m)).slice(0,5000):[]}
+  game:{moves:Array.isArray(moves)?moves.filter(m=>typeof m==='string'&&/^(?:[a-h][1-8][a-h][1-8][qrbn]?|bomb:[a-h][1-8])$/.test(m)).slice(0,5000):[]}
  };
  const content=JSON.stringify(backup,null,2);
  if(content.length>limit)throw Error('백업 파일이 너무 커. 프로필 사진 개수를 줄인 뒤 다시 시도해 줘.');
@@ -40,7 +40,7 @@ export function validateChessBackup(text,expectedId){
  if(!data.profile||typeof data.profile!=='object'||Array.isArray(data.profile))throw Error('계정 정보 형식이 잘못됐어.');
  if(!data.progress||typeof data.progress!=='object'||Array.isArray(data.progress))throw Error('진행 정보 형식이 잘못됐어.');
  if(!data.game||!Array.isArray(data.game.moves)||data.game.moves.length>5000||
-    !data.game.moves.every(m=>typeof m==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m)))throw Error('백업 기보 형식이 잘못됐어.');
+    !data.game.moves.every(m=>typeof m==='string'&&/^(?:[a-h][1-8][a-h][1-8][qrbn]?|bomb:[a-h][1-8])$/.test(m)))throw Error('백업 기보 형식이 잘못됐어.');
  return data;
 }
 export function importChessBackup(text,user,{restoreProfile,restoreMoves}={}){
