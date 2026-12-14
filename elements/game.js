@@ -1,4 +1,4 @@
-/* CREL v1.4.1 */
+/* CREL v1.5.0 */
 function installSettingsFocus(root){
  const doc=root.document,dialog=doc.getElementById("settingsDialog"),opener=doc.getElementById("settingsOpen");
  if(!dialog||!opener)return null;
@@ -239,6 +239,15 @@ function boot(root){
  const periodicOpen=node("button","secondary","주기율표");$("book").after(periodicOpen);
  periodicOpen.addEventListener("click",()=>{const wrap=$("periodicContent"),known=new Set(state.discovered);wrap.replaceChildren();for(const [i,g] of data.groups.entries()){const ids=Object.keys(data.elements).filter(id=>data.elements[id].group===g);if(!ids.length)continue;wrap.append(node("h3","",g+" · "+ids.filter(id=>known.has(id)).length+"/"+ids.length));const grid=node("div","periodic-grid");for(const id of ids){const e=data.elements[id],b=node("button","",known.has(id)?e.icon+" "+e.name:"?");b.disabled=!known.has(id);b.style.borderColor="hsl("+i*40+" 65% 50%)";if(!b.disabled){decorateRarity(b,id);bindEvolutionPress(b,id,()=>{$("periodicDialog").close();choose(id);});}grid.append(b);}wrap.append(grid);}$("periodicDialog").showModal();});
  $("periodicClose").addEventListener("click",()=>$("periodicDialog").close());$("periodicZoom").addEventListener("input",()=>{$("periodicContent").style.setProperty("--cell",$("periodicZoom").value+"px");});
+ const worldKey="crel:world:v1",worldDialog=$("worldDialog");let world={supplied:[],age:0,stage:0};
+ try{const v=JSON.parse(root.localStorage.getItem(worldKey)||"null");if(v&&Array.isArray(v.supplied)&&Number.isSafeInteger(v.age)&&v.age>=0&&Number.isInteger(v.stage)&&v.stage>=0&&v.stage<=4)world=v;}catch{}
+ const eras=["태초의 세계","자연 형성","생명 탄생","문명 발전","우주 시대"],icons=["🌑","🌍","🌱","🏙️","🪐"],requirements=[["earth","water","air"],["life","plant"],["human","house"],["rocket","space"]],thresholds=[10,30,60,120];
+ function worldSave(next){try{root.localStorage.setItem(worldKey,JSON.stringify(next));world=next;return true;}catch{$("worldStatus").textContent="세계 저장 실패 · 다시 시도해 줘.";return false;}}
+ function worldRender(){const stage=world.stage;$("worldPlanet").textContent=icons[stage];$("worldEra").textContent=eras[stage];$("worldAge").textContent=world.age+"년";$("worldSupplied").textContent=world.supplied.filter(id=>data.elements[id]).map(label).join(" · ")||"아직 공급한 원소가 없어";$("worldGoal").textContent=stage===4?"우주 시대 도달!": "다음 시대: "+requirements[stage].map(id=>data.elements[id]?label(id):id).join(" + ")+" · "+thresholds[stage]+"년";const select=$("worldSelect"),prev=select.value;select.replaceChildren();for(const id of state.discovered.filter(id=>!world.supplied.includes(id))){const option=node("option","",label(id));option.value=id;select.append(option);}if([...select.options].some(o=>o.value===prev))select.value=prev;$("worldSupply").disabled=!select.options.length;}
+ const worldOpen=node("button","secondary","🌍 세계 창조");$("book").after(worldOpen);
+ worldOpen.addEventListener("click",()=>{worldRender();worldDialog.showModal();});$("worldClose").addEventListener("click",()=>worldDialog.close());
+ $("worldSupply").addEventListener("click",()=>{const id=$("worldSelect").value;if(!state.discovered.includes(id)||world.supplied.includes(id))return;if(worldSave({...world,supplied:[...world.supplied,id]})){$("worldStatus").textContent=label(id)+" 공급 완료";worldRender();}});
+ root.setInterval(()=>{if(!worldDialog.open||doc.hidden||!world.supplied.length)return;let next={...world,age:world.age+1};if(next.stage<4&&next.age>=thresholds[next.stage]&&requirements[next.stage].every(id=>next.supplied.includes(id)))next.stage++;if(worldSave(next)){if(next.stage!==Number($("worldPlanet").dataset.stage)){$("worldPlanet").dataset.stage=String(next.stage);}worldRender();}},1000);
  $("book").addEventListener("click",()=>{book=!book;renderAll();});
  $("search").addEventListener("input",renderCollection);
  $("sort").addEventListener("change",()=>{if(prefsApi.sorts.includes($("sort").value)){prefs={...prefs,sort:$("sort").value};save();renderCollection();}});
