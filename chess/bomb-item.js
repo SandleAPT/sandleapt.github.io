@@ -37,7 +37,9 @@ export function bombPosition(Chess,fen,square){
  if(!/^[a-h][1-8]$/.test(square||""))return null;
  try{
   const g=new Chess(fen),color=g.turn(),piece=g.get(square);
-  if(g.isGameOver()||!piece||piece.color===color||piece.type==="k")return null;
+  if(g.isGameOver()||!piece||piece.color===color)return null;
+  // King targeting is a terminal variant foul; retain the valid pre-foul FEN.
+  if(piece.type==="k")return {fen:g.fen(),color,from:square,to:square,san:"💣 "+square+" · 반칙패",uci:"bomb:"+square,bomb:true,bombFoul:true,winner:color==="w"?"b":"w"};
   g.remove(square);
   if(g.isCheck())return null;
   const f=g.fen().split(" ");
