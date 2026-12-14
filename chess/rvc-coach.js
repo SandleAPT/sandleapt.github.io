@@ -93,6 +93,7 @@ export function summarizeReviewPreview(Chess,frames,score,index=0){
 const varied=(choices,seed)=>choices[(Math.abs(seed)||0)%choices.length];
 export function explainReview({Chess,beforeFen,afterFen,move,report,beforeScore,afterScore}){
  try{
+  if(move.bombFoul)return '🚫 상대 킹을 제거했어! 이 게임에서는 킹을 제거한 쪽이 즉시 반칙패야. 체크메이트와는 다른 종료 판정이야.';
   if(move.bomb||move.uci?.startsWith('bomb:'))return '💣 이 턴에는 폭탄 아이템으로 상대 기물을 제거했어. 일반 체스 수가 아니기 때문에 정확도 평가에서는 제외해. 아래에서 제거 이후의 포지션과 엔진 추천 수를 확인해 봐.';
   const before=new Chess(beforeFen),after=new Chess(afterFen),actual=legalMove(before,move.uci);
   if(!actual)return '기보를 확인할 수 없어. 이 수의 이유는 단정하지 않을게.';
