@@ -1,4 +1,4 @@
-/* CREL v1.2.0 */
+/* CREL v1.3.0 */
 function installSettingsFocus(root){
  const doc=root.document,dialog=doc.getElementById("settingsDialog"),opener=doc.getElementById("settingsOpen");
  if(!dialog||!opener)return null;
@@ -98,11 +98,13 @@ function boot(root){
    $("modeStatus").textContent=settings.infinite?"무한 모드 ON · 실제 결제 없음":settings.purchased?"무한 모드 OFF · 생성한 원소는 유지돼.":"모의 구매 후 활성화할 수 있어.";
  }
  function node(tag,cls,txt){const el=doc.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
+ const rarity=(function rarity(data){const depth=new Map(data.initial.map(id=>[id,0]));let changed=true;while(changed){changed=false;for(const [k,id] of Object.entries(data.recipes)){const [a,b]=k.split("+");if(!depth.has(a)||!depth.has(b))continue;const d=1+Math.max(depth.get(a),depth.get(b));if(d<(depth.get(id)??Infinity)){depth.set(id,d);changed=true;}}}const names=["일반","희귀","레어","에픽","전설","레전더리","시크릿"],colors=["#9ca3af","#22c55e","#3b82f6","#a855f7","#f59e0b","#ef4444","#ec4899"];return id=>{const d=depth.get(id);const rank=d===undefined?0:d<=2?0:d<=4?1:d<=6?2:d<=8?3:d<=10?4:d<=13?5:6;return {rank,name:names[rank],color:colors[rank]};};})(data);
+ function decorateRarity(el,id){const r=rarity(id);el.dataset.rarity=String(r.rank);el.style.setProperty("--rarity",r.color);el.title=r.name+" · "+data.elements[id].name;}
  function label(id){const e=data.elements[id];return e.icon+" "+e.name;}
  function message(str,good=false){$("message").textContent=str;$("message").classList.toggle("good",good);}
  function renderSlots(){
    slots.forEach((id,i)=>{const el=$("slot"+i);el.replaceChildren(node("span","",id?data.elements[id].icon:"＋"),node("small","",id?data.elements[id].name:"원소 "+(i+1)));el.classList.toggle("selected",!!id);el.setAttribute("aria-label",id?label(id)+" 제거":"원소 "+(i+1)+" 빈 칸");});
-   const el=$("result");el.replaceChildren(node("span","",last?data.elements[last].icon:"?"),node("small","",last?data.elements[last].name:"발견"));el.classList.toggle("found",!!last);
+   const el=$("result");if(last)decorateRarity(el,last);else{delete el.dataset.rarity;el.style.removeProperty("--rarity");el.removeAttribute("title");}el.replaceChildren(node("span","",last?data.elements[last].icon:"?"),node("small","",last?data.elements[last].name:"발견"));el.classList.toggle("found",!!last);
    $("combine").disabled=slots.filter(Boolean).length<2;$("reuse").disabled=!last;
    for(const b of doc.querySelectorAll("[data-element]"))b.classList.toggle("picked",slots.includes(b.dataset.element));
  }
@@ -118,7 +120,7 @@ function boot(root){
  function bindElement(b,id){b.type="button";b.dataset.element=id;b.setAttribute("aria-label",data.elements[id].name+" 선택");b.addEventListener("click",()=>choose(id));b.draggable=true;b.addEventListener("dragstart",ev=>{ev.dataTransfer.setData("text/plain",id);ev.dataTransfer.effectAllowed="copy";});}
  function renderFavorites(){
    const wrap=$("favorites"),left=wrap.scrollLeft;wrap.replaceChildren();
-   for(const id of prefs.favorites){const e=data.elements[id],b=node("button","favorite-chip"+(slots.includes(id)?" picked":""));b.append(node("span","emoji",e.icon),node("span","favorite-name",e.name));bindElement(b,id);wrap.append(b);}
+   for(const id of prefs.favorites){const e=data.elements[id],b=node("button","favorite-chip"+(slots.includes(id)?" picked":""));b.append(node("span","emoji",e.icon),node("span","favorite-name",e.name));decorateRarity(b,id);bindElement(b,id);wrap.append(b);}
    if(!prefs.favorites.length)wrap.append(node("span","favorite-empty","도감의 ☆를 눌러 원소를 추가해."));
    wrap.scrollLeft=left;$("favoriteCount").textContent=String(prefs.favorites.length);
  }
@@ -139,7 +141,7 @@ function boot(root){
      if(!card||card.dataset.known!==String(known)){
        card=node("div","element-card");card.dataset.card=id;card.dataset.known=String(known);
        const b=node("button","tile");b.type="button";b.disabled=!known;
-       b.append(node("span","emoji",known?e.icon:"❔"),node("span","",known?e.name:"미발견"),node("small","",e.group));card.append(b);
+       b.append(node("span","emoji",known?e.icon:"❔"),node("span","",known?e.name:"미발견"),node("small","",known?e.group+" · "+rarity(id).name:e.group));if(known)decorateRarity(b,id);card.append(b);
        if(known){bindElement(b,id);const star=node("button","favorite-toggle");star.type="button";star.dataset.favorite=id;paintStar(star,id);star.addEventListener("click",()=>updateFavorite(id));card.append(star);}
        else b.setAttribute("aria-label","미발견 "+e.group+" 원소");
      }
@@ -200,7 +202,7 @@ function boot(root){
  root.setInterval?.(renderHints,30000);
  renderHints();
  const periodicOpen=node("button","secondary","주기율표");$("book").after(periodicOpen);
- periodicOpen.addEventListener("click",()=>{const wrap=$("periodicContent"),known=new Set(state.discovered);wrap.replaceChildren();for(const [i,g] of data.groups.entries()){const ids=Object.keys(data.elements).filter(id=>data.elements[id].group===g);if(!ids.length)continue;wrap.append(node("h3","",g+" · "+ids.filter(id=>known.has(id)).length+"/"+ids.length));const grid=node("div","periodic-grid");for(const id of ids){const e=data.elements[id],b=node("button","",known.has(id)?e.icon+" "+e.name:"?");b.disabled=!known.has(id);b.style.borderColor="hsl("+i*40+" 65% 50%)";if(!b.disabled)b.addEventListener("click",()=>{$("periodicDialog").close();choose(id);});grid.append(b);}wrap.append(grid);}$("periodicDialog").showModal();});
+ periodicOpen.addEventListener("click",()=>{const wrap=$("periodicContent"),known=new Set(state.discovered);wrap.replaceChildren();for(const [i,g] of data.groups.entries()){const ids=Object.keys(data.elements).filter(id=>data.elements[id].group===g);if(!ids.length)continue;wrap.append(node("h3","",g+" · "+ids.filter(id=>known.has(id)).length+"/"+ids.length));const grid=node("div","periodic-grid");for(const id of ids){const e=data.elements[id],b=node("button","",known.has(id)?e.icon+" "+e.name:"?");b.disabled=!known.has(id);b.style.borderColor="hsl("+i*40+" 65% 50%)";if(!b.disabled){decorateRarity(b,id);b.addEventListener("click",()=>{$("periodicDialog").close();choose(id);});}grid.append(b);}wrap.append(grid);}$("periodicDialog").showModal();});
  $("periodicClose").addEventListener("click",()=>$("periodicDialog").close());$("periodicZoom").addEventListener("input",()=>{$("periodicContent").style.setProperty("--cell",$("periodicZoom").value+"px");});
  $("book").addEventListener("click",()=>{book=!book;renderAll();});
  $("search").addEventListener("input",renderCollection);
