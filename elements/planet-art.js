@@ -27,12 +27,12 @@ const layers=[
 const eraArt=[
  {name:"태초의 행성",box:[8,0,352,216],needs:[],baked:["earth","fire","lava","stone"]},
  {name:"물의 탄생",box:[405,0,347,216],needs:["cloud"],ocean:true,baked:["water","sea","ocean","cloud"]},
- {name:"식물의 탄생",box:[790,0,347,216],needs:["cloud","plant","tree"],ocean:true,baked:["water","sea","ocean","cloud","plant","tree","forest"]},
- {name:"생명의 탄생",box:[1180,0,349,216],needs:["cloud","plant","tree","animal","bird","fish","insect"],ocean:true,baked:["water","sea","ocean","cloud","plant","tree","forest","animal","bird","fish","insect"]},
- {name:"인간과 가족",box:[8,329,352,206],needs:["cloud","plant","tree","human","family","house"],ocean:true,baked:["water","sea","ocean","cloud","plant","tree","forest","human","family","house"]},
- {name:"문명의 발전",box:[405,329,347,206],needs:["plant","tree","house","village","farm","tool","city","castle","windmill"],ocean:true,baked:["water","sea","ocean","plant","tree","forest","house","village","farm","city","castle","windmill"]},
- {name:"산업과 전기의 시대",box:[790,329,347,206],needs:["plant","tree","house","city","factory","electricity","train"],ocean:true,baked:["water","sea","ocean","plant","tree","forest","house","city","factory","electricity","train","smoke"]},
- {name:"현대의 지구",box:[1180,329,349,206],needs:["plant","tree","city","train","road","computer","internet"],ocean:true,baked:["water","sea","ocean","plant","tree","forest","city","train","road"]},
+ {name:"식물의 탄생",box:[790,0,347,216],needs:["forest","cloud","plant","tree"],ocean:true,baked:["water","sea","ocean","cloud","plant","tree","forest"]},
+ {name:"생명의 탄생",box:[1180,0,349,216],needs:["forest","cloud","plant","tree","animal","bird","fish","insect"],ocean:true,baked:["water","sea","ocean","cloud","plant","tree","forest","animal","bird","fish","insect"]},
+ {name:"인간과 가족",box:[8,329,352,206],needs:["forest","cloud","plant","tree","human","family","house"],ocean:true,baked:["water","sea","ocean","cloud","plant","tree","forest","human","family","house"]},
+ {name:"문명의 발전",box:[405,329,347,206],needs:["forest","plant","tree","house","village","farm","tool","city","castle","windmill"],ocean:true,baked:["water","sea","ocean","plant","tree","forest","house","village","farm","city","castle","windmill"]},
+ {name:"산업과 전기의 시대",box:[790,329,347,206],needs:["smoke","forest","plant","tree","house","city","factory","electricity","train"],ocean:true,baked:["water","sea","ocean","plant","tree","forest","house","city","factory","electricity","train","smoke"]},
+ {name:"현대의 지구",box:[1180,329,349,206],needs:["forest","plant","tree","city","train","road","computer","internet"],ocean:true,baked:["water","sea","ocean","plant","tree","forest","city","train","road"]},
  {name:"우주 탐험의 시대",box:[8,655,352,226],needs:["plant","tree","cloud","city","rocket","satellite","spaceProbe"],ocean:true,baked:["water","sea","ocean","plant","tree","cloud","city","rocket","satellite","spaceProbe"]},
  {name:"달 기지 건설",box:[405,655,347,226],needs:["plant","moon","moonbase","astronaut","moonRover"],ocean:true,baked:["water","sea","ocean","plant","moon","moonbase","astronaut","moonRover"]},
  {name:"화성 개척 시대",box:[790,655,347,226],needs:["plant","mars","marsbase","marsGreenhouse","marsHabitat","marsRover"],ocean:true,baked:["mars","marsbase","marsGreenhouse","marsHabitat","marsRover"]},
@@ -85,7 +85,7 @@ function markup(known,stage){
 }
 function render(el,known,stage){
  if(!el)return;
- const key="155|"+pickEra(known)+"|"+[...new Set([...spriteIds,...layers.map(x=>x[0]),"mars","blackhole","sea","ocean"])].filter(id=>known.has(id)).join(",")+"|"+(spriteUrl?"hd":"preview");
+ const key="156|"+pickEra(known)+"|"+[...new Set([...spriteIds,...layers.map(x=>x[0]),"mars","blackhole","sea","ocean"])].filter(id=>known.has(id)).join(",")+"|"+(spriteUrl?"hd":"preview");
  lastRender={el,known:new Set(known),stage};
  if(el.dataset.art!==key){el.dataset.art=key;el.innerHTML=markup(known,stage);}
  const title=el.ownerDocument?.getElementById("worldArtStage");if(title){const idx=pickEra(known);title.textContent=(known.has("plant")&&idx<2?"식물의 탄생 · 지구 형성":eraArt[idx].name)+" · "+(idx+1)+"/12";}
