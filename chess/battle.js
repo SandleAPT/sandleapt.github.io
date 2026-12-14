@@ -4,7 +4,7 @@ const isGlitch=bot=>bot?.id===GLITCH_JERRY.id;
 export const GLITCH_SEARCH='go movetime 6500';
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, getCoachCheckpoint, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, isAdmin=()=>false, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, canChallengeGlitch=()=>false, getGlitchGoal=()=>null, onGlitchGoal=()=>false, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, onReviewReady, onBombAvailability, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, getCoachCheckpoint, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, isAdmin=()=>false, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, canChallengeGlitch=()=>false, getGlitchGoal=()=>null, onGlitchGoal=()=>false, isCheckmate, isBombFoul=()=>false, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, onReviewReady, onBombAvailability, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -240,7 +240,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       else if(!eventMode&&result!=='draw'&&result!==player)onRegularDefeat?.(data);
     }
     refresh();
-    label(glitchClear?'👾 글리치 제리 목표 달성! 스토리에서 이어서 플레이해 줘.':result==='draw'?'🤝 무승부 · 대국 완료':result===player?'🎉 승리! · 대국 완료':activeBot?activeBot.name+' 승리 · 대국 완료':'🤖 Stockfish 승리 · 대국 완료');
+    label(isBombFoul()?'🚫 킹 제거 · 반칙패!':glitchClear?'👾 글리치 제리 목표 달성! 스토리에서 이어서 플레이해 줘.':result==='draw'?'🤝 무승부 · 대국 완료':result===player?'🎉 승리! · 대국 완료':activeBot?activeBot.name+' 승리 · 대국 완료':'🤖 Stockfish 승리 · 대국 완료');
     // Free the battle Stockfish worker before starting the review analyser.
     // The game itself remains finished; no moves can be entered after mate/draw.
     destroyWorker();
