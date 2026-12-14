@@ -1,4 +1,4 @@
-import { explainReview,buildReviewPreview,summarizeReviewPreview } from './rvc-coach.js?v=20261214-bomb';
+import { explainReview,buildReviewPreview,summarizeReviewPreview } from './rvc-coach.js?v=20261214-king-foul';
 // RVC bottom-sheet replay: non-interactive immutable game snapshots, no move is
 // applied to the live board. Browser-local progress is controlled by the caller.
 export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>null,onReviewPosition,beginReview,completeReview,onNeedAnalysis,canOpen=()=>true,onClose}){
@@ -109,7 +109,8 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
   }
   if(preview.position!==position)preview={position,mode:'after',key:'',index:0,frames:[]};
   const beforePosition=Math.max(0,position-1),beforeScore=getScore(beforePosition),afterScore=getScore(position);
-  const after=buildReviewPreview(Chess,state.fens[position],afterScore,12);
+  const foul=state.moves[position-1]?.bombFoul?state.moves[position-1]:null;
+  const after=buildReviewPreview(Chess,state.fens[position],foul?null:afterScore,12);
   const before=buildReviewPreview(Chess,state.fens[beforePosition],beforeScore,12);
   const actual=position?state.moves[position-1]:null,recommended=before[1]?.move;
   find('rvcBestLine').textContent='⭐ 최선의 수: '+(recommended?recommended.san+(beforeScore?.depth?' · 깊이 '+beforeScore.depth:''):'분석 대기 · 아직 확인되지 않음')+(actual?'   |   실제 수: '+actual.san+(recommended?.uci===actual.uci?' ✓ 일치':''):' · 첫 수 추천');
@@ -128,7 +129,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
    const cell=document.createElement('div');cell.className='rvc-replay-cell '+((row+col)%2?'dark':'light');cell.setAttribute('aria-label',sq+(piece?' '+piece.color+piece.type:''));
    if(frame.move?.from===sq)cell.classList.add('from');if(frame.move?.to===sq)cell.classList.add('to');
    if(upcoming?.from===sq)cell.classList.add('hint-from');if(upcoming?.to===sq)cell.classList.add('hint-to');
-   if(piece){const span=document.createElement('span');span.className='rvc-replay-piece '+(piece.color==='w'?'white':'black');span.textContent=pieceGlyph[piece.color+piece.type];cell.append(span);}
+   if(piece&&!(foul&&preview.mode==='after'&&foul.to===sq)){const span=document.createElement('span');span.className='rvc-replay-piece '+(piece.color==='w'?'white':'black');span.textContent=pieceGlyph[piece.color+piece.type];cell.append(span);}
    if(row===7||col===0){const label=document.createElement('small');label.className='rvc-preview-coord';label.textContent=(col===0?sq[1]:'')+(row===7?sq[0]:'');cell.append(label);}
    fragment.append(cell);
   }
@@ -136,7 +137,8 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
   const info=summarizeReviewPreview(Chess,frames,preview.mode==='before'?beforeScore:afterScore,preview.index);
   find('rvcPreviewHelp').textContent=info.terminal?'이 위치는 대국이 끝난 상태야. 추천 수 탭에서 이전 선택을 볼 수 있어.':frames.length<2?'아직 확인된 예상 수가 없어. 엔진 분석이 완료되면 여기에 표시돼.':preview.mode==='after'?'실제로 둔 수 직후부터 시작해. 반격, 체크메이트 또는 기물 우위가 어떻게 이어지는지 확인해 봐.':'실제 수를 두기 전 위치야. 그 대신 추천한 최선의 수부터 재생해 봐. 실제 수와 같을 수도 있어.';
   find('rvcPreviewOutcome').textContent='현재: '+info.material+' · '+(info.next?'다음 추천: '+info.next+' · ':'')+'예상 결과: '+info.forecast;
-  find('rvcPreviewLabel').textContent=preview.index+'/'+(frames.length-1)+' · '+(frame.move?frame.move.number+(frame.move.color==='w'?'. ':'... ')+frame.move.san:preview.mode==='after'?'실제 수 직후':'실제 수 이전')+' · '+(g.isCheckmate()?'체크메이트':g.turn()==='w'?'백 차례':'흑 차례');
+  if(foul&&preview.mode==='after'){find('rvcPreviewHelp').textContent='킹 제거로 반칙패가 확정되어 이후 수순은 없어.';find('rvcPreviewOutcome').textContent='🚫 반칙패 · '+(foul.winner==='w'?'백':'흑')+' 승리';}
+  find('rvcPreviewLabel').textContent=preview.index+'/'+(frames.length-1)+' · '+(frame.move?frame.move.number+(frame.move.color==='w'?'. ':'... ')+frame.move.san:preview.mode==='after'?'실제 수 직후':'실제 수 이전')+' · '+(foul&&preview.mode==='after'?'반칙패':g.isCheckmate()?'체크메이트':g.turn()==='w'?'백 차례':'흑 차례');
   find('rvcPreviewPrev').disabled=preview.index===0;find('rvcPreviewNext').disabled=preview.index>=frames.length-1;find('rvcPreviewReset').disabled=preview.index===0;
   section.hidden=false;
  };
@@ -157,7 +159,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
    const square=document.createElement('div');square.className='rvc-replay-cell '+((row+col)%2?'dark':'light');
    if(started&&last?.from===sq)square.classList.add('from');
    if(started&&last?.to===sq)square.classList.add('to');
-   if(piece){const glyph=document.createElement('span');glyph.className='rvc-replay-piece '+(piece.color==='w'?'white':'black');glyph.textContent=pieceGlyph[piece.color+piece.type];square.append(glyph);}
+   if(piece&&!(last?.bombFoul&&last.to===sq)){const glyph=document.createElement('span');glyph.className='rvc-replay-piece '+(piece.color==='w'?'white':'black');glyph.textContent=pieceGlyph[piece.color+piece.type];square.append(glyph);}
    if(started&&last?.to===sq){
     const r=report(position-1);if(r?.category&&r.category!=='pending'){
      const badge=document.createElement('span');badge.className='rvc-replay-eval '+r.category;badge.textContent=r.symbol;square.append(badge);
