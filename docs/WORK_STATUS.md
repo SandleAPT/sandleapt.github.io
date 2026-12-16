@@ -1,5 +1,11 @@
 # 공동 작업 현황
 
+### CHESS-20261216-RVC — 새 대국 복습 버튼 초기화
+
+- GPT, 완료(코드 및 자동검증), 2026-12-16 15:24:12 KST. 공개판 첫 접속은 hidden/disabled 정상 확인; 사용자 보고 영어 New game 경로의 정확한 브라우저 재현은 미확인. RVC 표시·클릭 동일 조건, 비활성 CSS 및 숨김 시 문구 제거, 새 대국/설정 초기화/봇전 시작에 이전 기보와 RVC 상태를 콜백보다 먼저 초기화. 종료 메타 등록 즉시 버튼 동기화, 다른 수순으로 분기 시 이전 결과와 예약 미리보기 무효화. 기존 관리자 진행 중 복습 권한, 체크메이트/기권/삼중 반복 및 저장 형식 유지.
+- 변경: chess/index.html, chess/rvc-reset.test.cjs, chess/admin-live-rvc.test.cjs(기존 최신 미리보기 의존성 모의 fixture 보완), docs/WORK_STATUS.md. 신규 11건(5개 언어 포함), 관리자 17건, 오프닝 444건, 모듈 문법 검사 통과. 기존 rvc-brilliant/coach/extra-grades 테스트의 설명 문자열 기대값 불일치는 변경 전부터 존재하는 별도 이슈로 미수정. 브라우저 로그인/새 대국 실제 경로 및 Pages 반영은 별도 확인.
+- 다음: Pages 새 버전 확인 후 영어 New game → 빈 기보에서 버튼 없음 → 실제 종료 후 복습 미리보기 → 다시 New game 확인. 재현: node chess/rvc-reset.test.cjs; node chess/admin-live-rvc.test.cjs; node chess/opening-regression.cjs.
+
 ### NOVEL-20261216-02 — 개인 집필 서재
 
 - GPT, done(코드·저장 로직·main 반영), 2026-12-16 15:18:12 KST. 신규/수정 novels/index.html, library.css, seed.js, store.js, app.js, library.test.cjs. 개인 서재에 기존 1~3화 사본 및 귀신의 혼돈 빈 폴더, 폴더 생성·하위폴더·이름 변경·이동·빈 폴더 삭제, 글 작성/편집/자동저장·읽기·이동·삭제, 백업 JSON 다운로드·충돌 없는 별도 가져오기, 공개 원본 별도 읽기, 모바일/다크 대응.

@@ -60,7 +60,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .battle-box{display:flex;flex-direction:column;align-items:stretch}
 .battle-box .battle-launch{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(100deg,#176449,#358967);color:white;border:1px solid #81dfb3;border-radius:11px;padding:14px 17px;font-size:17px;font-weight:800;cursor:pointer;width:100%}
 .battle-box .battle-launch span{font-size:25px;line-height:1}
-.battle-box .battle-launch[hidden]{display:none!important}
+.battle-box .battle-launch[hidden],#rvcPostgameOpen:disabled{display:none!important}
 .battle-message{font-size:12px;color:#afd9c7;margin-top:7px}
 .battle-dialog button:focus-visible,.battle-launch:focus-visible{outline:3px solid #e9ca79;outline-offset:3px}
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}button.control,.promote button{background:#243144;color:#f1f6fb;border:1px solid #3a4a60;border-radius:9px;padding:10px 11px;font-weight:650;font-size:12px;cursor:pointer}button:disabled{opacity:.3}.actions a.control{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -234,7 +234,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
   <button type="button" id="battleOpen" class="battle-launch">♟️ 체스 대국 <span aria-hidden="true">›</span></button>
   <div id="battleStatus" class="battle-message" role="status">자유 대국 · 엔진 대결 대기</div><div id="coachBoardOpponent" class="coach-opponent" hidden></div>
   <button type="button" id="battleResign" class="battle-resign" hidden>🏳️ 기권 · 패배 인정</button>
-  <button type="button" id="rvcPostgameOpen" class="battle-launch" hidden disabled>🔍 대국 종료 · RVC 리뷰 시작</button>
+  <button type="button" id="rvcPostgameOpen" class="battle-launch" hidden disabled></button>
 </div>
 <div id="battleDialog" class="battle-dialog" hidden>
   <section class="battle-dialog-card" role="dialog" aria-modal="true" aria-labelledby="battleDialogTitle">
@@ -686,8 +686,24 @@ function grade(i){
  const report=reviewReport(i);
  return [report.symbol,report.title,report.category];
 }
+// Keep availability, visibility and click authorization in sync independently
+// of the translated label. A hidden button has no stale postgame text.
+const rvcButtonAvailable=()=>moves.length>0&&rvcAllowed();
+function syncRvcButton(available=rvcButtonAvailable()){
+ const button=$('rvcPostgameOpen');
+ if(!button)return;
+ button.hidden=!available;
+ button.disabled=!available;
+ button.textContent=available?(ongoingBattle()?'🔍 관리자 · 대국 중 RVC':'🔍 대국 종료 · RVC 리뷰 시작'):'';
+}
+function clearRvcForNewGame(){
+ lastReviewMeta=null;
+ rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;
+ syncRvcButton(false);
+ rvcSheetController?.reset();
+}
 $('rvcPostgameOpen').onclick=()=>{
- if(!moves.length||!rvcAllowed())return;
+ if(!rvcButtonAvailable())return;
  if(ongoingBattle()){
   if(!accountIsAdmin()||!battle.pauseForReview()){$('message').textContent='상대가 수를 두고 내 차례가 되면 관리자 RVC를 열 수 있어.';return;}
   liveReview=true;stopAnalysisEngine();
@@ -764,6 +780,7 @@ function renderBestMoveArrow(board,game){
  board.append(svg);
 }
 function draw(){
+ syncRvcButton();
  const tools=getAdminTools();
  const reward=hasWinterCoachUpgrade(),coachToggle=$('winterCoachToggle');
  const coachVisible=!battle?.isActive()&&((accountIsAdmin()&&tools.coach)||(reward&&winterCoachEnabled));
@@ -820,8 +837,6 @@ function draw(){
  updateEvaluationBar({bar:$('evaluationBar'),whiteBar:$('whiteBar'),blackBar:$('blackBar'),top:$('boardTopSide'),bottom:$('boardBottomSide')},s,flipped,!!battle?.isActive(),gameOverWithHistory(g));
  $('score').textContent=evalString(s);$('depthInfo').textContent=s?'분석 깊이 '+s.depth:'분석 대기';
  $('advantage').textContent=!s?'엔진 평가 대기':s.cp>70?'백 우세':s.cp< -70?'흑 우세':'균형 잡힌 형세';
- const postgameButton=$('rvcPostgameOpen');
- if(postgameButton){const available=moves.length>0&&rvcAllowed();postgameButton.hidden=!available;postgameButton.disabled=!available;postgameButton.textContent=ongoingBattle()?'🔍 관리자 · 대국 중 RVC':'🔍 대국 종료 · RVC 리뷰 시작';}
  $('rvcAnalysisExtra').hidden=!rvcVisible();
  $('rvcLegend').hidden=!rvcVisible();
  const list=$('moves');list.replaceChildren();
@@ -942,6 +957,7 @@ function useBombAt(sq){
  if(!action){$('message').textContent='내 기물이나 내 킹을 위험하게 만드는 기물은 제거할 수 없어.';return;}
  if(!window.confirm(action.bombFoul?'상대 킹을 제거하면 아이템 1개를 소비하고 즉시 반칙패해. 정말 사용할까?':sq+'의 상대 기물을 제거하고 아이템 1개를 사용할까?'))return;
  if(!spendBombItem(member()?.id)){$('message').textContent='폭탄 저장에 실패했어. 기물은 제거하지 않았어.';return;}
+ if(lastReviewMeta)clearRvcForNewGame();
  bombUsedThisGame=true;bombSelecting=false;selected=null;
  moves.push(action);cursor=moves.length;closePromotion();
  $('message').textContent=action.bombFoul?'🚫 킹 제거 · 사용한 쪽 반칙패!':'💣 특수 규칙 · '+sq+' 기물 제거!';
@@ -956,6 +972,9 @@ function move(from,to,promotion='q',byEngine=false){
  const g=current();let m;
  if(gameOverWithHistory(g))return false;
  try{m=g.move({from,to,promotion});}catch{$('message').textContent='⚠️ ILLEGAL MOVE — 체스 규칙상 둘 수 없는 수야.';return false;}
+ // A different continuation from an earlier position is not the completed
+ // game represented by lastReviewMeta (including a pending review callback).
+ if(cursor<moves.length||lastReviewMeta)clearRvcForNewGame();
  moves=moves.slice(0,cursor);
  moves.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:g.fen(),color:m.color,from:m.from,to:m.to});
  cursor=moves.length;selected=null;closePromotion();$('message').textContent='';settingsController?.resetBack();schedule();draw();rewardBombOpening();battle?.afterMove();
@@ -1050,7 +1069,15 @@ $('back').onclick=()=>{
  cursor=Math.max(0,cursor-1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();
 };
 $('next').onclick=()=>{if(battle?.isActive())return;cursor=Math.min(moves.length,cursor+1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();};
-$('reset').onclick=()=>{rvcSheetController?.reset();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;bombEffectShown=false;bombRewardClaimed=false;bombSelecting=false;bombUsedThisGame=false;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;draw();schedule();};
+function resetGame(){
+ // Clear move history before any callbacks from closing RVC or stopping the
+ // battle can render. Hide the old control even if a later render fails.
+ customFen=null;moves=[];cursor=0;
+ clearRvcForNewGame();battle?.stop();
+ bombEffectShown=false;bombRewardClaimed=false;bombSelecting=false;bombUsedThisGame=false;selected=null;scores={};
+ closePromotion();draw();schedule();
+}
+$('reset').onclick=resetGame;
 $('flip').onclick=()=>{flipped=!flipped;draw();};
 $('winterCoachToggle').onclick=()=>{if(!hasWinterCoachUpgrade()||battle?.isActive())return;winterCoachEnabled=!winterCoachEnabled;draw();};
 $('depth').onchange=e=>{
@@ -1080,7 +1107,7 @@ function restoreGame(uciMoves,options={}){
   }
  }catch{return false;}
  battle?.stop();customFen=null;
- rvcSheetController?.reset();lastReviewMeta=null;rvcReviewReady=false;
+ clearRvcForNewGame();
  if(typeof options.flipped==='boolean')flipped=options.flipped;
  moves=restored;cursor=moves.length;selected=null;scores={};bombUsedThisGame=restoredBomb;bombRewardClaimed=true;
  closePromotion();$('message').textContent='';
@@ -1159,9 +1186,11 @@ function setupShareMenu(){
  });
 }
 function queueRvcSheet(meta={}){
+ if(!moves.length)return;
  const accountId=member()?.id||null;
  const snapshotMeta={...meta,accountId,flipped};
  lastReviewMeta=snapshotMeta;rvcReviewReady=true;
+ syncRvcButton();
  // Defer opening until the move callbacks have finished and the board rendered.
  setTimeout(()=>{
   if(lastReviewMeta!==snapshotMeta||!moves.length)return;
@@ -1173,7 +1202,7 @@ function setupRvcSheet(){
  return initRvcSheet({
   Chess,
   getSnapshot:()=>({flipped:lastReviewMeta?.flipped??flipped,moves:moves.map(m=>({...m})),fens:Array.from({length:moves.length+1},(_,i)=>fenAt(i))}),
-  canOpen:meta=>!!moves.length&&rvcAllowed()&&(meta?.live?ongoingBattle()&&accountIsAdmin()&&liveReview&&battle?.isReviewPaused()&&meta.accountId===(member()?.id||null):!ongoingBattle()),
+  canOpen:meta=>rvcButtonAvailable()&&(meta?.live?ongoingBattle()&&accountIsAdmin()&&liveReview&&battle?.isReviewPaused()&&meta.accountId===(member()?.id||null):!ongoingBattle()),
   onClose:meta=>{if(meta?.live){liveReview=false;stopAnalysisEngine();battle?.resumeAfterReview();draw();}},
   getReport:i=>reviewReport(i),
   getScore:i=>scores[i]||null,
@@ -1216,10 +1245,7 @@ settingsController=initSettings({
  getFlipped:()=>flipped,
  restoreMoves:restoreGame,
  cursorAtStart:()=>cursor===0,
- resetView:()=>{
-  rvcSheetController?.reset();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;bombEffectShown=false;bombRewardClaimed=false;bombSelecting=false;bombUsedThisGame=false;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;
-  draw();schedule();
- },
+ resetView:resetGame,
  onAdmin:()=>{storyController?.refresh();applyAnalysisLevel();draw();}
 });
 battle=initBattle({
@@ -1272,8 +1298,8 @@ battle=initBattle({
   if(engine){engine.terminate();engine=null;}
   ready=false;busy=null;pending=[];
   $('status').textContent='🤖 대국 중 · 분석 일시 정지';
-  rvcSheetController?.reset();lastReviewMeta=null;
-  customFen=null;moves=[];cursor=0;bombEffectShown=false;bombRewardClaimed=false;bombSelecting=false;bombUsedThisGame=false;selected=null;scores={};rvcReviewReady=false;rvcAuthorizedGame=false;rvcEnabled=false;flipped=color==='b';
+  customFen=null;moves=[];cursor=0;clearRvcForNewGame();
+  bombEffectShown=false;bombRewardClaimed=false;bombSelecting=false;bombUsedThisGame=false;selected=null;scores={};flipped=color==='b';
   closePromotion();$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
