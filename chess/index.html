@@ -71,7 +71,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .scenario-cta-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0;flex:1}
 .scenario-cta-copy strong{font-size:15px;letter-spacing:.1px}
 .scenario-cta-copy small{font-size:11px;font-weight:500;color:#c0f0da}
-.scenario-cta-arrow{font-size:23px;font-weight:600;color:#c0f6d9}.panel{background:#182131;border:1px solid #303d51;border-radius:15px;padding:18px;margin-bottom:13px}.label{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8bd9b0}.score{font-size:39px;font-weight:800;margin:8px 0 3px}.openbox{background:#21342f;border:1px solid #36594b;padding:12px;border-radius:10px;margin:14px 0;color:#bff5d0}.openbox strong{display:block;color:white;margin-top:4px}h2{font-size:17px;margin:2px 0 13px}.tip{color:#acb9cb;font-size:11px;line-height:1.7}.notation{max-height:340px;overflow:auto}.move-row{display:grid;grid-template-columns:29px 1fr 1fr;gap:5px;margin:5px 0}.num{color:#97aabe;padding-top:9px;font-size:12px}.move{background:#253347;border:1px solid transparent;border-radius:8px;color:white;text-align:left;padding:8px;min-width:0}.move.active{background:#315343;border-color:#7ad6a1}.move b{display:block}.move small{font-size:11px;color:#b4d9c2}.move small.bad{color:#ff9d94}.move .book-tag{color:#c7b9ff;display:block;margin-top:2px}
+.scenario-cta-arrow{font-size:23px;font-weight:600;color:#c0f6d9}.panel{background:#182131;border:1px solid #303d51;border-radius:15px;padding:18px;margin-bottom:13px}.label{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8bd9b0}.score{font-size:39px;font-weight:800;margin:8px 0 3px}.openbox{background:#21342f;border:1px solid #36594b;padding:12px;border-radius:10px;margin:14px 0;color:#bff5d0}.openbox strong{display:block;color:white;margin-top:4px}.opening-candidate{display:block;font-size:12px;color:#bff5d0;line-height:1.5;margin-top:5px}.opening-candidate[hidden]{display:none!important}h2{font-size:17px;margin:2px 0 13px}.tip{color:#acb9cb;font-size:11px;line-height:1.7}.notation{max-height:340px;overflow:auto}.move-row{display:grid;grid-template-columns:29px 1fr 1fr;gap:5px;margin:5px 0}.num{color:#97aabe;padding-top:9px;font-size:12px}.move{background:#253347;border:1px solid transparent;border-radius:8px;color:white;text-align:left;padding:8px;min-width:0}.move.active{background:#315343;border-color:#7ad6a1}.move b{display:block}.move small{font-size:11px;color:#b4d9c2}.move small.bad{color:#ff9d94}.move .book-tag{color:#c7b9ff;display:block;margin-top:2px}
 .rvc-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin:10px 0}
 .rvc-toolbar button{padding:8px 12px;background:#173650;border:1px solid #74b8d2;border-radius:10px;color:#e8fbff;font-weight:750}
 .rvc-review-note{font-size:12px;color:#b6dbe9;line-height:1.6}
@@ -272,7 +272,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 </div>
 <div class="actions"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button><a class="control scenario-cta" id="scenario" href="./scenario.html" target="_blank" rel="noopener noreferrer" aria-label="시나리오 에디터 새 탭에서 열기"><span class="scenario-cta-icon" aria-hidden="true">🧩</span><span class="scenario-cta-copy"><strong>시나리오 에디터 열기</strong><small>자유 배치 · 호드 모드 · 파일 다운로드</small></span><span class="scenario-cta-arrow" aria-hidden="true">↗</span></a></div>
 <div id="promotion" class="promote" hidden></div><p id="message" class="error"></p><div id="moveWarning" class="move-warning" role="alert" aria-live="polite"></div></section>
-<aside><div class="panel"><div class="label">실시간 스톡피쉬 분석</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra" id="rvcAnalysisExtra" hidden><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><div class="bomb-inventory" id="bombPanel"><div id="bombInventory" aria-live="polite"></div><button type="button" class="control" id="bombUse" disabled>💣 아이템 사용</button><p id="bombHelp" class="tip">대국당 한 번 · 킹 제거 시 사용자가 즉시 반칙패</p></div><div id="bombEffect" class="bomb-effect" role="status" aria-live="polite" hidden><div class="bomb-burst" aria-hidden="true">💥</div><div class="bomb-effect-text" id="bombEffectText"></div></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8">8 · Premium</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
+<aside><div class="panel"><div class="label">실시간 스톡피쉬 분석</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra" id="rvcAnalysisExtra" hidden><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong><small id="openingCandidate" class="opening-candidate" hidden data-no-translate></small></div><div class="bomb-inventory" id="bombPanel"><div id="bombInventory" aria-live="polite"></div><button type="button" class="control" id="bombUse" disabled>💣 아이템 사용</button><p id="bombHelp" class="tip">대국당 한 번 · 킹 제거 시 사용자가 즉시 반칙패</p></div><div id="bombEffect" class="bomb-effect" role="status" aria-live="polite" hidden><div class="bomb-burst" aria-hidden="true">💥</div><div class="bomb-effect-text" id="bombEffectText"></div></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8">8 · Premium</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
 <div class="panel"><div class="line"><h2>📖 기보</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="notation" id="moves"></div><div class="legend" id="rvcLegend" hidden><span>🔖 오프닝</span><span>?? 블런더</span><span style="color:#ff4a58">?? 지는 길로 가는 교환</span><span style="color:#ffa259">X 놓친 수</span><span>? 실수</span><span>👍 좋은 수</span><span>⭐️ 최선</span><span style="color:#4aa5ff">! 참 좋은 수</span><span style="color:#55e8cd">!! 탁월</span><span>!!! 연속 희생</span><span>?! 불확실 / 필요 없는 수</span><span>??? 체스를 포기한 수</span></div></div></aside></main>
 <footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
 <script>
@@ -352,7 +352,7 @@ import { initBattle } from './battle.js?v=20261214-king-foul';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js?v=20261210-jerry-rating';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft, createWinterBackup, inspectWinterBackup, restoreWinterBackup } from './winter-event.js?v=rvc-event-x2-1';
-import { initRvcSheet } from './rvc-review.js?v=20261214-king-foul';
+import { initRvcSheet } from './rvc-review.js?v=20261217-opening-label';
 import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=20261214-king-foul';
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
@@ -364,7 +364,7 @@ import { initAccount, member, purchaseTokenBalance, redeemItemWithToken, hasScen
 import { isBombOpening,bombInventory,claimBombItem,spendBombItem,bombPosition } from './bomb-item.js?v=20261214-king-foul';
 import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=bomb-item-use3-20261214-2';
 import { initPresence } from './presence.js?v=online-20261204-1';
-import { installLanguageUI } from './user-language.js?v=ko-labels-20261207';
+import { installLanguageUI, languageFor } from './user-language.js?v=ko-labels-20261207';
 import { installCouponControls } from './coupon-ui.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
@@ -668,6 +668,26 @@ function openingAt(n){
   confirmed.sort((a,b)=>b[1].length-a[1].length);
   return confirmed.length ? confirmed[0][0] : '미분류 오프닝';
 }
+// A custom opening cannot replace a confirmed standard opening until its
+// defining sequence is complete. Show its possible continuation separately.
+function customOpeningCandidateAt(n){
+ if(customFen||n<2||n>moves.length)return null;
+ const sans=moves.slice(0,n).map(m=>m.san);
+ const base=openingLines.find(([name,line])=>
+  /^(Earth Opening|Sentini Opening) \(/.test(name)&&n<line.length&&openingMatches(sans,line));
+ return base?{name:base[0],remaining:base[1].slice(n)}:null;
+}
+function renderOpeningBookmark(n){
+ $('opening').textContent=n?openingAt(n):'시작 포지션';
+ const hint=$('openingCandidate'),candidate=customOpeningCandidateAt(n);
+ if(!hint)return;
+ hint.hidden=!candidate;
+ if(!candidate){hint.textContent='';return;}
+ const lang=languageFor(member()?.id);
+ const labels={ko:'가능한 오프닝',en:'Possible opening',es:'Apertura posible',ja:'候補のオープニング',de:'Mögliche Eröffnung'};
+ const name=lang==='ko'?candidate.name:candidate.name.split(' (')[0];
+ hint.textContent=(labels[lang]||labels.ko)+': '+name+' · '+candidate.remaining.join(' ');
+}
 function isBook(n) {
   const sans = moves.slice(0, n).map(m => m.san);
   return !!openingPositionAt(n)||activeOpeningLines().some(([, pattern]) =>
@@ -832,7 +852,7 @@ function draw(){
  refreshGlitchView();
  $('turn').textContent=bombFoulAt()?'반칙패 · '+(bombFoulAt().winner==='w'?'백':'흑')+' 승리':g.isCheckmate()?'체크메이트! '+(g.turn()==='w'?'흑':'백')+' 승리':repeated?'🤝 삼중 반복 · 무승부':g.isDraw()?'무승부':(g.turn()==='w'?'백':'흑')+' 차례'+(g.isCheck()?' · 체크!':'');
  $('back').disabled=(cursor===0&&!accountIsAdmin())||!!battle?.isActive();$('next').disabled=cursor===moves.length||!!battle?.isActive();
- $('opening').textContent=cursor?openingAt(cursor):'시작 포지션';
+ renderOpeningBookmark(cursor);
  const s=ongoingBattle()&&!accountIsAdmin()?null:scores[cursor];
  updateEvaluationBar({bar:$('evaluationBar'),whiteBar:$('whiteBar'),blackBar:$('blackBar'),top:$('boardTopSide'),bottom:$('boardBottomSide')},s,flipped,!!battle?.isActive(),gameOverWithHistory(g));
  $('score').textContent=evalString(s);$('depthInfo').textContent=s?'분석 깊이 '+s.depth:'분석 대기';
@@ -1205,6 +1225,7 @@ function setupRvcSheet(){
   canOpen:meta=>rvcButtonAvailable()&&(meta?.live?ongoingBattle()&&accountIsAdmin()&&liveReview&&battle?.isReviewPaused()&&meta.accountId===(member()?.id||null):!ongoingBattle()),
   onClose:meta=>{if(meta?.live){liveReview=false;stopAnalysisEngine();battle?.resumeAfterReview();draw();}},
   getReport:i=>reviewReport(i),
+  getOpening:i=>i?openingAt(i):null,
   getScore:i=>scores[i]||null,
   onReviewPosition:i=>{schedule(i);},
   getBest:i=>({san:bestMoveSan(new Chess(fenAt(i)),scores[i]?.best),pending:!scores[i]}),
@@ -1428,6 +1449,8 @@ window.addEventListener('jiho-account-change',()=>{
 });
 applyAppearance();applyAnalysisLevel();if(!engine)startEngine();
 installLanguageUI(member);
+renderOpeningBookmark(cursor);
+window.addEventListener('jiho-language-changed',()=>renderOpeningBookmark(cursor));
 installCouponControls();
 installGlitchMode({getMember:member,isAdmin:accountIsAdmin,getFen:()=>current().fen(),isBattleActive:()=>!!battle?.isActive(),Chess});
 window.__jihoAppReady=true;

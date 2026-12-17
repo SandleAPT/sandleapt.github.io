@@ -1,7 +1,7 @@
 import {Chess,validateFen} from './chess-lib.js';
 import {member,openAccount,premiumTierName} from './account.js?v=account-full-language-20261203-6';
 import {mountAppearanceSettings,makePiece,applyAppearance,glitchAllowed} from './appearance.js';
-import {PRESETS,availablePresets,scenarioOutcome,scenarioPositionKey,presetFen,parseStudioFen,legalPosition,normalizePrefs,DEFAULT_PREFS,SLOT_COUNT,validSlot} from './scenario-studio-core.js?v=terminal-fix-20261205';
+import {PRESETS,availablePresets,scenarioOutcome,scenarioPositionKey,presetFen,parseStudioFen,legalPosition,normalizePrefs,DEFAULT_PREFS,SLOT_COUNT,validSlot} from './scenario-studio-core.js?v=20261217-openings';
 const $=id=>document.getElementById(id),studio=window.scenarioStudio;
 const PREF='jiho-scenario-studio-prefs-v2',SLOTS='jiho-scenario-studio-slots-v2';
 const glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'};

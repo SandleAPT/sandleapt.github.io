@@ -14,10 +14,10 @@ function run(html,Chess,actualMoveReport,assert) {
  const recognition=part('const openingMatches =','function material(');
  const review=part('function reviewReport(i){',"$('rvcPostgameOpen').onclick");
  const model=new Function('Chess','actualMoveReport',declarations+
-  '\nlet moves=[],customFen=null,scores={},override=null,winter=false;const winterEventOpen=()=>winter;'+
+  '\nlet moves=[],customFen=null,scores={},override=null,winter=false;const winterEventOpen=()=>winter;let lang="ko";const dom={opening:{},openingCandidate:{}};const $=id=>dom[id];const member=()=>({id:"test"});const languageFor=()=>lang;'+
   '\nconst boardAt=i=>new Chess(i?moves[i-1].fen:undefined);const moveReport=(...args)=>override||actualMoveReport(...args);'+
   recognition+review+
-  '\nreturn {openingLines,openingAt,isBook,reviewReport,grade,setMoves:m=>{moves=m},setOverride:r=>{override=r},setWinter:v=>{winter=v}};'
+  '\nreturn {openingLines,openingAt,isBook,reviewReport,grade,customOpeningCandidateAt,renderOpeningBookmark,dom,setLanguage:v=>lang=v,setMoves:m=>{moves=m},setOverride:r=>{override=r},setWinter:v=>{winter=v}};'
  )(Chess,actualMoveReport);
  let checks=0;
  const eq=(actual,expected,msg)=>{assert.equal(actual,expected,msg);checks++;};
@@ -63,6 +63,30 @@ function run(html,Chess,actualMoveReport,assert) {
    }
   }
  }
+ // The actual bookmark DOM shows an unconfirmed possible continuation and the
+ // confirmed name at the defining move, including language changes and reset.
+ const hint=model.dom.openingCandidate;
+ replay('c3 e6 e3 d6 d4');
+ model.renderOpeningBookmark(2);eq(hint.hidden,false,'Earth possible after c3 e6');
+ eq(hint.textContent,'가능한 오프닝: Earth Opening (어스 오프닝) · e3 d6','Earth candidate');
+ eq(model.dom.opening.textContent.includes('Saragossa'),true,'confirmed standard name stays');
+ model.renderOpeningBookmark(3);eq(hint.textContent.endsWith('d6'),true,'Earth final required move');
+ for(const locale of ['en','es','ja','de','ko']){
+  model.setLanguage(locale);model.renderOpeningBookmark(3);eq(hint.textContent.includes('Earth Opening'),true,'Earth candidate '+locale);
+ }
+ model.renderOpeningBookmark(4);eq(model.dom.opening.textContent,'Earth Opening (어스 오프닝)','Earth confirmed in DOM');eq(hint.hidden,true,'candidate hidden upon confirmation');
+ model.renderOpeningBookmark(5);eq(model.dom.opening.textContent.includes('Drill Variation'),true,'Drill confirmed in DOM');
+ replay('d4 Nf6 e4 Nxe4 Bd3 d5 c4');
+ model.renderOpeningBookmark(2);eq(hint.textContent.includes('Sentini Opening'),true,'Sentini possible after d4 Nf6');
+ model.renderOpeningBookmark(3);eq(hint.textContent.endsWith('Nxe4'),true,'Sentini final required move');
+ model.renderOpeningBookmark(4);eq(model.dom.opening.textContent,'Sentini Opening (센티니 오프닝)','Sentini base confirmed');eq(hint.hidden,true,'no stale Sentini candidate');
+ model.renderOpeningBookmark(7);eq(model.dom.opening.textContent.includes('Corts Variation'),true,'Corts confirmed in DOM');
+ replay('d4 Nf6 c4 g6');model.renderOpeningBookmark(3);eq(hint.hidden,true,'different Indian line not Sentini');
+ replay('c3 e5');model.renderOpeningBookmark(2);eq(hint.hidden,true,'different Saragossa line not Earth');
+ model.setMoves([]);model.renderOpeningBookmark(0);eq(hint.hidden,true,'reset candidate hidden');eq(hint.textContent,'','reset candidate blank');
+ replay('c3 d6 e3 e6 d4');model.renderOpeningBookmark(4);eq(model.dom.opening.textContent,'Earth Opening (어스 오프닝)','Earth transposition');
+ replay('e4 Nf6 d4 Nxe4 Bd3');model.renderOpeningBookmark(4);eq(model.dom.opening.textContent,'Sentini Opening (센티니 오프닝)','Sentini transposition');
+ eq(html.includes('renderOpeningBookmark(cursor);'),true,'actual draw wired to bookmark');
  // The Exchange label persists after recapture, then the specific main line takes over.
  replay('d4 Nf6 e4 Nxe4 Bd3 d5 Bxe4 dxe4 Ne2');
  eq(model.openingAt(5),'Sentini Opening: Main Line (센티니 오프닝 · 메인라인)','initial main line');

@@ -1,7 +1,7 @@
 import { explainReview,buildReviewPreview,summarizeReviewPreview } from './rvc-coach.js?v=20261214-king-foul';
 // RVC bottom-sheet replay: non-interactive immutable game snapshots, no move is
 // applied to the live board. Browser-local progress is controlled by the caller.
-export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>null,onReviewPosition,beginReview,completeReview,onNeedAnalysis,canOpen=()=>true,onClose}){
+export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getOpening=()=>null,getScore=()=>null,onReviewPosition,beginReview,completeReview,onNeedAnalysis,canOpen=()=>true,onClose}){
  const style=document.createElement('style');
  style.textContent=`
 .rvc-replay-shade[hidden]{display:none!important}
@@ -9,6 +9,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
 .rvc-replay-panel{width:min(100%,880px);box-sizing:border-box;height:94dvh;max-height:94dvh;overflow-y:auto;background:linear-gradient(155deg,#163247,#101d31);color:#f2fff7;border:2px solid #77c6ba;border-bottom:0;border-radius:24px 24px 0 0;padding:16px 16px max(18px,env(safe-area-inset-bottom));box-shadow:0 -20px 55px #000b;animation:rvc-rise .36s ease-out}
 @keyframes rvc-rise{from{transform:translateY(105%)}to{transform:translateY(0)}}
 .rvc-replay-header{display:flex;align-items:center;justify-content:space-between;gap:8px}.rvc-replay-header h2{font-size:20px;margin:0}.rvc-replay-close{border:1px solid #7998a3;background:#37516b;border-radius:50%;width:41px;height:41px;color:#fff;font-size:26px;cursor:pointer}
+.rvc-replay-opening{font-size:13px;color:#bff5d0;margin:6px 0;font-weight:700}.rvc-replay-opening[hidden]{display:none!important}
 .rvc-replay-help{font-size:12px;line-height:1.55;color:#b5d6d9;margin:6px 0 12px}
 .rvc-replay-stage{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
 .rvc-replay-board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:3px solid #bfd5d1;border-radius:8px;overflow:hidden}
@@ -44,6 +45,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
  overlay.innerHTML=`<section class="rvc-replay-panel" role="dialog" aria-modal="true" aria-labelledby="rvcReplayTitle">
  <div class="rvc-replay-header"><h2 id="rvcReplayTitle">✨ RVC · 대국 복습</h2><button id="rvcReplayClose" type="button" class="rvc-replay-close" aria-label="복습 화면 닫기">×</button></div>
  <p id="rvcReplayHelp" class="rvc-replay-help">대국 마지막 장면이야. RVC를 누르면 처음부터 복습할 수 있어.</p>
+ <p id="rvcReplayOpening" class="rvc-replay-opening" hidden></p>
  <div class="rvc-replay-stage"><div id="rvcReplayBoard" class="rvc-replay-board" aria-label="RVC 체스 복습판"></div>
  <aside class="rvc-replay-robot"><span class="rvc-replay-face" aria-hidden="true">🤖</span><div id="rvcReplaySpeech" class="rvc-replay-speech" role="status" aria-live="polite">좋아! 수를 넘기면서 최선의 수와 실수의 이유를 알아보자!</div></aside></div>
  <section id="rvcPreview" class="rvc-preview" hidden aria-label="엔진 예상 수순">
@@ -151,6 +153,11 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getScore=()=>n
   if(!state||overlay.hidden)return;
   if(!canOpen(state.meta)){close();return;}
   const {moves,fens,position,started}=state;
+  const openingName=getOpening(position);
+  const openingLabel=find('rvcReplayOpening');
+  openingLabel.hidden=!openingName||openingName==='미분류 오프닝';
+  openingLabel.textContent=openingLabel.hidden?'':'🔖 '+openingName;
+
   const last=position?moves[position-1]:null;
   const board=new Chess(fens[position]);
   const fragment=document.createDocumentFragment();

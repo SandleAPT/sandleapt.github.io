@@ -1,7 +1,7 @@
 // Stockfish best-move inspector for custom scenario positions.
 // This never alters the sandbox placement or awards rated-match achievements.
 import { Chess, validateFen } from './chess-lib.js';
-import {legalPosition,scenarioOutcome,scenarioPositionKey} from './scenario-studio-core.js?v=terminal-fix-20261205';
+import {legalPosition,scenarioOutcome,scenarioPositionKey} from './scenario-studio-core.js?v=20261217-openings';
 import { useScenarioReview, hasScenarioReviewUnlimited, openAccount, member } from './account.js?v=account-full-language-20261203-6';
 
 const $=id=>document.getElementById(id);

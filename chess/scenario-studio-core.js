@@ -22,6 +22,14 @@ export const PRESETS=Object.freeze([
  {id:'scandi',group:'오프닝',name:'스칸디나비안',moves:['e4','d5','exd5','Qxd5','Nc3']},
  {id:'sicilian',group:'오프닝',name:'시실리안 나이도프',moves:['e4','c5','Nf3','d6','d4','cxd4','Nxd4','Nf6','Nc3','a6']},
  {id:'london',group:'오프닝',name:'런던 시스템',moves:['d4','d5','Bf4','Nf6','e3','e6']},
+ // Original JIHO CHESS LAB openings; identical legal SAN to the game bookmark.
+ {id:'earth',group:'오프닝',name:'Earth Opening (어스 오프닝)',moves:['c3','e6','e3','d6']},
+ {id:'earth-drill',group:'오프닝',name:'Earth Opening: Drill Variation (어스 오프닝 · 드릴 바리에이션)',moves:['c3','e6','e3','d6','d4']},
+ {id:'sentini',group:'오프닝',name:'Sentini Opening (센티니 오프닝)',moves:['d4','Nf6','e4','Nxe4']},
+ {id:'sentini-main',group:'오프닝',name:'Sentini Opening: Main Line (센티니 오프닝 · 메인라인)',moves:['d4','Nf6','e4','Nxe4','Bd3']},
+ {id:'sentini-corts',group:'오프닝',name:'Sentini Opening: Corts Variation (센티니 오프닝 · 코르츠 바리에이션)',moves:['d4','Nf6','e4','Nxe4','Bd3','d5','c4']},
+ {id:'sentini-exchange',group:'오프닝',name:'Sentini Opening: Exchange Variation (센티니 오프닝 · 익스체인지 바리에이션)',moves:['d4','Nf6','e4','Nxe4','Bd3','d5','Bxe4']},
+ {id:'sentini-main-extended',group:'오프닝',name:'Sentini Opening: Main Line (센티니 오프닝 · 메인라인) · Ne2',moves:['d4','Nf6','e4','Nxe4','Bd3','d5','Bxe4','dxe4','Ne2']},
  {id:'clear',season:'december2026',group:'오프닝',name:'Clear Defense',moves:['d4','d5','e3','c5','Bb5+']},
  {id:'feno',season:'december2026',group:'오프닝',name:'Feno Gambit',moves:['d4','d5','e3','c5','Bb5+','Nd7','e4']}
 ]);

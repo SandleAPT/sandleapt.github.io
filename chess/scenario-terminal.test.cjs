@@ -80,6 +80,16 @@ function run(sources,{baseline=false}={}){
   assert.equal(f.used(),false);assert.equal(f.downloadUsed(),false);
   assert.equal(f.$('scenarioApplyBest').disabled,true);assert.match(f.$('scenarioAnalysisStatus').textContent,reason);
  };
+ test('custom opening presets are listed, load legal positions and keep scenario access unchanged',()=>{
+  const f=makeFixture(sources);
+  for(const id of ['earth','earth-drill','sentini','sentini-main','sentini-corts','sentini-exchange','sentini-main-extended']){
+   const p=f.core.availablePresets(new Date('2027-03-01')).find(p=>p.id===id);assert.ok(p,id);
+   assert.ok(f.$('studioPreset').children.some(o=>o.value===id),id);
+   const g=new f.Chess();for(const san of p.moves)assert.equal(g.move(san,{strict:true}).san,san);
+   f.$('studioPreset').value=id;f.$('studioPreset').onchange();assert.match(f.$('studioPresetHint').textContent,/오프닝/);
+   f.$('studioLoadPreset').click();assert.equal(f.st.get().fen,g.fen(),id);assert.equal(f.used(),false);assert.equal(f.charges(),0);
+  }
+ });
  test('threefold blocks analysis before Worker or trial consumption',()=>blocked(repeated(),/삼중 반복/));
  test('checkmate blocks analysis and preserves trial',()=>{const f=makeFixture(sources);f.start();for(const m of [['f2','f3'],['e7','e5'],['g2','g4'],['d8','h4']])f.play(...m);assert.match(f.$('hint').textContent,/체크메이트/);blocked(f,/체크메이트/);});
  test('stalemate blocks analysis and preserves trial',()=>{const f=makeFixture(sources);f.load('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1');assert.match(f.$('hint').textContent,/스테일메이트/);blocked(f,/스테일메이트/);});

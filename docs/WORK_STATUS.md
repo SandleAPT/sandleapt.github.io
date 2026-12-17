@@ -1,5 +1,11 @@
 # 공동 작업 현황
 
+### CHESS-20261217-OPENINGS — 어스·센티니 표시 및 접근성
+
+- GPT, 완료(코드/모의 UI 검증), 2026-12-17 22:14:30 KST. 기존 main의 정확한 합법 수순은 이미 인식(기존 444건 통과); 확인 전 사라고사/인디언 등의 확정명만 표시되던 상태와 시나리오 프리셋 누락, RVC의 오프닝 이름 미표시를 확인. 대국 북마크에 두 커스텀 오프닝의 일치하는 미완성 수순 후보와 남은 수를 5개 언어로 별도 표기, 확정명은 기존 규칙 유지. 후보 이탈/초기화 시 숨김. RVC 현재 기보 위치에 확정 오프닝 이름 표시. 시나리오 7개 프리셋(어스/드릴, 센티니/메인/코르츠/익스체인지/확장메인) 추가, 원본 정식/이벤트 오프닝 및 데이터·저장·과금 유지.
+- 검증: opening-regression 496건(후보/5개 언어/정확 수순/전치/이탈/초기화 포함), admin-live-rvc 17건, scenario-terminal 24건(프리셋 실제 모의 UI 선택·불러오기 및 권한 유지), rvc-reset 11건, center-grunfeld 15건, 모듈 문법 통과. 사용자가 어느 화면/수순에서 미표시를 겪었는지는 확인되지 않았고 실제 로그인 브라우저 UI 및 Pages는 추가 확인 필요.
+- 변경: chess/index.html, rvc-review.js, scenario-studio-core.js, scenario-studio.js, scenario-analysis.js, scenario.html 및 관련 테스트 3개. 다음: 배포 반영 후 어스 1.c3 e6 2.e3 d6, 센티니 1.d4 Nf6 2.e4 Nxe4로 실제 사용자 화면 확인. 재현 node chess/opening-regression.cjs; node chess/admin-live-rvc.test.cjs; node chess/scenario-terminal.test.cjs.
+
 ### NOVEL-20261216-03 — Writer’s Library 온라인 시험판
 
 - GPT, 2026-12-16 15:28:14 KST. AppDeploy 온라인 앱 writer-s-library-pyuxqi 배포 ready, URL https://writer-s-library-pyuxqi.v2.appdeploy.ai/. 인증 및 서버 공개 글 목록/상세/작성자별 게시 조회/공개 취소 구현, 보호된 서버 라우트와 작성자 권한 검사, 공개 필명 및 개인정보 주의 안내. 로컬 초안은 공개 확인 전 서버 미전송. 기존 GitHub 개인 서재는 유지하며 새 온라인 서재 링크를 추가. 주소가 달라 기존 로컬 초안은 JSON 백업/가져오기 필요. 로그인 연결은 AppDeploy 계정 인증(신규 가입 포함), 자체 비밀번호 보관 없음. 이용약관/개인정보처리방침은 사용자 요청에 따라 시험판 먼저 배포, 정식 문서 아직 없음.
