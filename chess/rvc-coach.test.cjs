@@ -12,7 +12,7 @@ function run(src){
  test('parse full PV and white score',()=>{const s=parseReviewInfo('info depth 12 score cp 35 pv e2e4 e7e5 g1f3',start);assert.equal(s.cp,35);assert.equal(s.pv.join(' '),'e2e4 e7e5 g1f3');});
  test('black centipawns and mate sign normalized',()=>{const g=new Chess();g.move('e4');assert.equal(parseReviewInfo('info depth 8 score cp 42 pv e7e5',g.fen()).cp,-42);assert.equal(parseReviewInfo('info depth 8 score mate 3 pv e7e5',g.fen()).mate,-3);});
  test('bound score ignored',()=>assert.equal(parseReviewInfo('info depth 8 score cp 25 upperbound pv e2e4',start),null));
- test('inconsistent final bestmove discards old PV',()=>{const s=finalizeReviewInfo(sc('e2e4',['e2e4','e7e5']),'d2d4');assert.equal(s.pv.join(' '),'d2d4');assert.equal(s.best,'d2d4');});
+ test('inconsistent final bestmove preserves only the scored complete PV',()=>{const s=finalizeReviewInfo(sc('e2e4',['e2e4','e7e5']),'d2d4');assert.equal(s.pv.join(' '),'e2e4 e7e5');assert.equal(s.best,'e2e4');assert.equal(s.finalBest,'d2d4');});
  test('invalid final response clears recommendation',()=>assert.equal(finalizeReviewInfo(sc('e2e4'),'(none)').pv.length,0));
  test('illegal PV truncates without fabricated moves',()=>{const l=replayReviewLine(Chess,start,sc('e2e4',['e2e4','a8a1','g1f3']));assert.equal(l.moves.length,1);});
  test('queen blunder names real reply and lost material',()=>{const s=explain(queen,'d1d4',report('blunder'),sc('d1d8'),sc('d8d4'));assert.match(s,/Rxd4.*퀸/);assert.match(s,/9점 더 나빠져/);assert.match(s,/Qxd8/);});

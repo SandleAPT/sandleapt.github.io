@@ -1,4 +1,4 @@
-import { explainReview,buildReviewPreview,summarizeReviewPreview } from './rvc-coach.js?v=20261214-king-foul';
+import { explainReview,buildReviewPreview,summarizeReviewPreview } from './rvc-coach.js?v=20261218-coach-consistency';
 // RVC bottom-sheet replay: non-interactive immutable game snapshots, no move is
 // applied to the live board. Browser-local progress is controlled by the caller.
 export function initRvcSheet({Chess,getSnapshot,getReport,getBest,getOpening=()=>null,getScore=()=>null,onReviewPosition,beginReview,completeReview,onNeedAnalysis,canOpen=()=>true,onClose}){

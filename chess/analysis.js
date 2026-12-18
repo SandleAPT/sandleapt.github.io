@@ -139,9 +139,20 @@ export function moveReport(i,moves,scores,makeBoard){
   if(!before||!after||before.depth<6||after.depth<6){
     return {symbol:'…',title:'분석 대기',category:'pending',description:'해당 수의 전후 포지션 분석이 끝나면 평가해.',loss:null,best:null};
   }
-  const loss=lossScore(before,after,m.color);
-  let symbol='👍',title='좋은 수',category='good';
+  const rawLoss=lossScore(before,after,m.color);
   const exact=sameMove(before.best,m.uci);
+  // The pre-move root search already selected this exact UCI move.
+  // A fresh successor search can disagree (different horizon/time cutoff).
+  // That is NOT evidence of a worse root choice. With a substantial conflict,
+  // keep the recommendation visible but withhold the loss/accuracy estimate.
+  if(exact&&(rawLoss>=60||exposesForcedMate(before,after,m.color))){
+    return {symbol:'✓',title:'추천 일치 · 평가 보류',category:'good',
+      description:'엔진이 추천한 수와 일치하지만 수를 둔 뒤 별도 분석에서 평가가 크게 달라졌어. 실수로 단정하지 않고 형세 손실과 정확도 계산은 보류해.',
+      loss:null,best:before.best,depth:Math.min(before.depth,after.depth),exact:true,analysisConflict:true};
+  }
+  // For a matching root choice the estimated loss relative to that choice is zero.
+  const loss=exact?0:rawLoss;
+  let symbol='👍',title='좋은 수',category='good';
   let sacrifice=null;
   if(exposesForcedMate(before,after,m.color)){symbol='???';title='체스를 포기한 수';category='collapse';}
   else {
@@ -152,7 +163,7 @@ export function moveReport(i,moves,scores,makeBoard){
   else if(category!=='collapse'&&loss>=120){symbol='?';title='실수';category='mistake';}
   else if(category!=='collapse'&&loss>=60){symbol='?!';title='불확실';category='inaccuracy';}
   else if(category!=='collapse'&&exact&&loss<=15&&Math.min(before.depth,after.depth)>=8){
-    sacrifice=verifiedSacrifice(i,m,before,after,loss,makeBoard);
+    sacrifice=verifiedSacrifice(i,m,before,after,rawLoss,makeBoard);
     if(sacrifice){
       // A second qualifying offer by the same side within the last two moves
       // upgrades the visual marker. This is a custom heuristic, not a Stockfish label.

@@ -22,8 +22,11 @@ export function parseReviewInfo(line,fen){
 export function finalizeReviewInfo(info,best){
  if(!info)return null;
  if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(best||''))return {...info,best:'',pv:[]};
- // Never attach an unrelated principal variation to the final bestmove.
- return {...info,best,pv:info.pv?.[0]===best?info.pv:[best]};
+ // A time cutoff may emit a bestmove from an incomplete deeper iteration.
+ // Its exact centipawn/mate score is not the score of the last completed PV.
+ // Recommend the completed, scored line rather than pairing unrelated data.
+ if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(info.best||'')||info.pv?.[0]!==info.best)return null;
+ return best===info.best?info:{...info,finalBest:best};
 }
 export function replayReviewLine(Chess,fen,score,max=8){
  const game=new Chess(fen),moves=[];
@@ -105,6 +108,7 @@ export function explainReview({Chess,beforeFen,afterFen,move,report,beforeScore,
   if(after.isCheckmate())return say('체크메이트! '+actual.san+'로 '+colorName(color)+'이 승리했어. 상대 킹이 체크를 피할 방법이 하나도 없어.','끝났어! '+actual.san+'가 마지막 수야. 킹을 피하거나 공격을 막을 수 없지.');
   if(after.isStalemate())return '이런, 스테일메이트야! 상대 킹은 체크 상태가 아닌데 둘 수 있는 수가 하나도 없어서 무승부가 됐어.';
   if(r.category==='pending')return say('이 수는 아직 분석 중이야. 엔진 결과가 나오면 함께 보자.','어떤 선택이 더 좋았는지 살펴보고 있어. 조금 전 위치부터 비교할 수 있어.');
+  if(r.analysisConflict)return '코치와 같은 '+actual.san+'를 뒀어. 전후 엔진 평가가 크게 달라져서 이 수의 손실과 정확도는 확정하지 않을게. 더 깊은 분석으로 확인해 봐.';
   const bad=['blunder','collapse','mistake','inaccuracy','missed','losing-exchange','unnecessary'].includes(r.category);
   const best=replayReviewLine(Chess,beforeFen,beforeScore),reply=replayReviewLine(Chess,afterFen,afterScore);
   const b=best.moves[0],next=reply.moves[0],different=b&&uci(b)!==uci(actual);

@@ -1,5 +1,11 @@
 # 공동 작업 현황
 
+### CHESS-20261218-COACH — 폭탄 오프닝 이후 코치/RVC 평가 일치
+
+- GPT, 완료(코드·자동 검증), 2026-12-18 16:46:00 KST. 실제 배포 Stockfish 19 Lite WASM 로컬 CLI에서 Bomb Opening 16수 이후 기존 깊이 20/1100ms 검색이 깊이 15~19에서 종료되고, final bestmove와 마지막 exact PV가 불일치하며, 추천을 그대로 둔 Bd7이 60cp 손실로 불확실 판정되는 현상을 확인. 실수/블런더/강제메이트 오판 경로는 합법 포지션과 모의 평가로 재현. 완료된 exact PV의 추천·점수·깊이 일치 유지; exact 추천의 작은 독립 탐색 차이는 root 기준 0 손실, 큰 차이는 추천 일치·평가 보류(정확도 제외), 다른 나쁜 수의 평가 유지. 깊이20 시간 상한 3500ms, 실제/목표 깊이 및 시작/도착 칸 표시, 분기시 낡은 점수/작업 무효화. 기존 폭탄 아이템·획득·반칙패·계정·저장·권한 변경 없음.
+- 변경: chess/index.html, analysis.js, rvc-coach.js, rvc-review.js, rvc-coach.test.cjs, winter-depth-reward.test.cjs, coach-consistency.test.cjs(신규). JS 캐시 키 함께 갱신.
+- 검증: coach-consistency 신규 12건 + 실제 엔진 추천 5수 연속 최선/참 좋은 수(깊이 19~20), opening-regression 496, admin-live-rvc 17, scenario-terminal 24, rvc-reset 11, center-grunfeld 15, 문법 및 diff --check 통과. 기존 rvc-brilliant/coach/extra-grades의 설명 문자열, winter-depth-reward/eval-bar의 이전 버전 정적 기대값 불일치는 별도 기존 실패. 사용자의 실제 기보 및 로그인 UI 미확인. 다음: Pages 확인, 실제 사용자 기보에서 코치 추천 시작·도착칸과 RVC 결과 비교. 재현: node chess/coach-consistency.test.cjs --engine.
+
 ### CHESS-20261217-OPENINGS — 어스·센티니 표시 및 접근성
 
 - GPT, 완료(코드/모의 UI 검증), 2026-12-17 22:14:30 KST. 기존 main의 정확한 합법 수순은 이미 인식(기존 444건 통과); 확인 전 사라고사/인디언 등의 확정명만 표시되던 상태와 시나리오 프리셋 누락, RVC의 오프닝 이름 미표시를 확인. 대국 북마크에 두 커스텀 오프닝의 일치하는 미완성 수순 후보와 남은 수를 5개 언어로 별도 표기, 확정명은 기존 규칙 유지. 후보 이탈/초기화 시 숨김. RVC 현재 기보 위치에 확정 오프닝 이름 표시. 시나리오 7개 프리셋(어스/드릴, 센티니/메인/코르츠/익스체인지/확장메인) 추가, 원본 정식/이벤트 오프닝 및 데이터·저장·과금 유지.
