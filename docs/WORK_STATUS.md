@@ -1,5 +1,10 @@
 # 공동 작업 현황
 
+### CHESS-20261218-DEPTH20 — 깊이 20 완전 분석
+
+- GPT, 완료(로컬 코드·자동 검증), 2026-12-18 16:58:00 KST. 사용자 요청으로 분석 깊이 20의 movetime 제한 제거(정확한 UCI `go depth 20`); 14~19 기존 850ms 상한, 낮은 깊이 기존 정책, 상대 봇/시나리오 엔진 별도 동작 보존. 진행 깊이 / 목표 깊이 표시, 미완료 점수 코치·RVC·캐시에 미반영, 예상치 못한 조기 종료 1회 재시도, 체크메이트·스테일메이트 등 종료 포지션 예외. 새 대국/먼 위치 이동 시 불필요한 장시간 검색 종료, 깊이 변경·이전 Worker 콜백 차단 유지. 데이터/계정/권한/이벤트 변경 없음.
+- 변경: chess/index.html, chess/coach-consistency.test.cjs, docs/WORK_STATUS.md. 검증: coach-consistency 19건(신규 7), 기존 실제 Stockfish 19 Lite WASM 무제한 깊이 20 탐색 폭탄 오프닝 이후 6포지션 모두 실제 depth 20, 추천 5수 최선/참 좋은 수, opening 496, admin-live-rvc 17, scenario-terminal 24, rvc-reset 11, center-grunfeld 15, 문법·diff --check 통과. 실제 iPhone 장시간 검색·로그인 브라우저 미검증. 앱/브라우저 강제 종료 시 계속 분석할 수 없음. 다음: Pages 반영 후 실제 폰에서 깊이20 선택과 20/20 도달 확인. 재현 node chess/coach-consistency.test.cjs --engine.
+
 ### CHESS-20261218-COACH — 폭탄 오프닝 이후 코치/RVC 평가 일치
 
 - GPT, 완료(코드·자동 검증), 2026-12-18 16:46:00 KST. 실제 배포 Stockfish 19 Lite WASM 로컬 CLI에서 Bomb Opening 16수 이후 기존 깊이 20/1100ms 검색이 깊이 15~19에서 종료되고, final bestmove와 마지막 exact PV가 불일치하며, 추천을 그대로 둔 Bd7이 60cp 손실로 불확실 판정되는 현상을 확인. 실수/블런더/강제메이트 오판 경로는 합법 포지션과 모의 평가로 재현. 완료된 exact PV의 추천·점수·깊이 일치 유지; exact 추천의 작은 독립 탐색 차이는 root 기준 0 손실, 큰 차이는 추천 일치·평가 보류(정확도 제외), 다른 나쁜 수의 평가 유지. 깊이20 시간 상한 3500ms, 실제/목표 깊이 및 시작/도착 칸 표시, 분기시 낡은 점수/작업 무효화. 기존 폭탄 아이템·획득·반칙패·계정·저장·권한 변경 없음.

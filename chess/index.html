@@ -856,7 +856,7 @@ function draw(){
  renderOpeningBookmark(cursor);
  const s=ongoingBattle()&&!accountIsAdmin()?null:scores[cursor];
  updateEvaluationBar({bar:$('evaluationBar'),whiteBar:$('whiteBar'),blackBar:$('blackBar'),top:$('boardTopSide'),bottom:$('boardBottomSide')},s,flipped,!!battle?.isActive(),gameOverWithHistory(g));
- $('score').textContent=evalString(s);$('depthInfo').textContent=s?'분석 깊이 '+s.depth+'/'+depth:'분석 대기';
+ $('score').textContent=evalString(s);$('depthInfo').textContent=s?'분석 깊이 '+s.depth+'/'+depth:depth>=20&&busy?.fen===fenAt(cursor)?'분석 중 · 깊이 '+(busy.last?.depth||0)+'/'+depth:'분석 대기';
  $('advantage').textContent=!s?'엔진 평가 대기':s.cp>70?'백 우세':s.cp< -70?'흑 우세':'균형 잡힌 형세';
  $('rvcAnalysisExtra').hidden=!rvcVisible();
  $('rvcLegend').hidden=!rvcVisible();
@@ -1038,6 +1038,11 @@ function schedule(reviewPosition=rvcSheetController?.position()) {
  }
  const priority=i=>Number.isInteger(reviewPosition)&&i===focus-1?-1:Math.abs(i-focus);
  pending.sort((a,b)=>priority(a.i)-priority(b.i));
+ // Uncapped work from an abandoned position must not block a new game or
+ // a distant review position. Keep useful neighboring searches running.
+ if(depth>=20&&busy&&!pending.some(job=>job.fen===busy.fen)){
+  startEngine();return;
+ }
  if(ready&&!busy)pump();
 }
 function pump(){
@@ -1047,7 +1052,8 @@ function pump(){
  if(stored){scores[job.i]=stored;pump();return;}
  busy={...job,last:null};
  engine.postMessage('position fen '+job.fen);// Hard middle-game positions get a time cap so the interface stays responsive.
- const command=depth>=14?'go depth '+depth+' movetime '+(depth>=20?3500:850):'go depth '+depth;
+ // Depth 20 is an explicit full search, not a timed approximation.
+ const command=depth>=20?'go depth '+depth:depth>=14?'go depth '+depth+' movetime 850':'go depth '+depth;
  engine.postMessage(command);
  $('status').textContent='● Stockfish 분석 중';
 }
@@ -1068,16 +1074,32 @@ function startEngine(){
        if(line.includes('readyok')){ready=true;$('status').textContent='● Stockfish 19 연결됨';schedule();}
        if(line.startsWith('info ')&&busy){
          const parsed=parseReviewInfo(line,busy.fen);
-         if(parsed&&(!busy.last||parsed.depth>=busy.last.depth))busy.last=parsed;
+         if(parsed&&(!busy.last||parsed.depth>=busy.last.depth)){
+          busy.last=parsed;
+          if(depth>=20){
+           $('status').textContent='● Stockfish 분석 중 · 깊이 '+parsed.depth+'/'+depth;
+           if(busy.fen===fenAt(cursor)&&!scores[cursor])$('depthInfo').textContent='분석 중 · 깊이 '+parsed.depth+'/'+depth;
+          }
+         }
        }
        if(line.startsWith('bestmove ')&&busy){
          const finished=busy;busy=null;
          if(finished.last)finished.last=finalizeReviewInfo(finished.last,line.split(/\s+/)[1]);
-         if(finished.last){
+         // A non-terminal depth-20 search must actually reach 20 before the
+         // coach, RVC or cache may use it. Terminal boards can return depth 0.
+         const complete=finished.last&&(depth<20||finished.last.depth>=depth||new Chess(finished.fen).isGameOver());
+         if(complete){
            cache.set(finished.fen+'#'+depth,finished.last);
            for(let i=0;i<=moves.length;i++)if(!bombFoulAt(i)&&fenAt(i)===finished.fen)scores[i]=finished.last;
          }
-         $('status').textContent='● Stockfish 19 연결됨';
+         // Unexpected premature engine exit: discard partial scores, and retry
+         // the still-relevant job once without repeatedly retrying on failure.
+         if(depth>=20&&!complete&&!new Chess(finished.fen).isGameOver()){
+          pending=pending.filter(job=>job.fen!==finished.fen);
+          const relevant=finished.i<=moves.length&&fenAt(finished.i)===finished.fen;
+          if(relevant&&!finished.retried)pending.unshift({i:finished.i,fen:finished.fen,retried:true});
+         }
+         $('status').textContent=depth>=20&&!complete?'● 깊이 20 분석 미완료':'● Stockfish 19 연결됨';
          if(finished.i===cursor||finished.i===cursor-1)draw();
          if(rvcSheetController?.isOpen())rvcSheetController.refresh();
          pump();
