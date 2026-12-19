@@ -4,7 +4,7 @@ const isGlitch=bot=>bot?.id===GLITCH_JERRY.id;
 export const GLITCH_SEARCH='go movetime 6500';
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, getCoachCheckpoint, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, isAdmin=()=>false, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, canChallengeGlitch=()=>false, getGlitchGoal=()=>null, onGlitchGoal=()=>false, isCheckmate, isBombFoul=()=>false, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, onReviewReady, onBombAvailability, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, getCoachCheckpoint, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, getMarchBot=()=>null, getAccountId=()=>null, hasPremium, isAdmin=()=>false, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, canChallengeGlitch=()=>false, getGlitchGoal=()=>null, onGlitchGoal=()=>false, isCheckmate, isBombFoul=()=>false, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, onReviewReady, onBombAvailability, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -50,6 +50,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   let assessmentMode = false;
   let botMode = false;
   let eventMode = false;
+  let marchChallenge=null,marchPlayerId=null;
   let selectedEventBot=eventBots[0]||null;
   let selectedBot = bots[0] || null;
   let activeBot = null;
@@ -92,14 +93,14 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   function rating() { return targetRating; }
   function ratingSet(value) {
     const number = Number(value);
-    const clamped = Math.max(250, Math.min(botMode ? Math.max(3000,selectedBot?.elo||0) : 2950, Number.isFinite(number) ? number : 1200));
+    const clamped = Math.max(250, Math.min(marchChallenge?Math.max(3000,marchChallenge.elo):botMode ? Math.max(3000,selectedBot?.elo||0) : 2950, Number.isFinite(number) ? number : 1200));
     // Slider uses 50-point steps; numeric input may accept any integer rating.
     targetRating = Math.round(clamped);
     ratingInput.value = String(Math.round(clamped / 50) * 50);
     ratingNumber.value = String(Math.round(clamped));
     ratingText.textContent = (botMode&&isGlitch(selectedBot)?selectedBot.displayElo:Math.round(clamped)) + ' Elo';
   }
-  function currentBot(){return selectedAliens()?ALIENS:eventMode?selectedEventBot:botMode?selectedBot:null;}
+  function currentBot(){return marchChallenge|| (selectedAliens()?ALIENS:eventMode?selectedEventBot:botMode?selectedBot:null);}
   function updateAliensSeason(){
     const season=aliensSeason(),access=currentAliensAccess();
     if(aliensStatus)aliensStatus.textContent=access==='preview'?'관리자 전용 미리보기':season==='active'?'2월 한정 이벤트 진행 중':season==='upcoming'?'2027년 2월 1일 등장 예정':'2월 한정 이벤트 종료';
@@ -119,6 +120,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   }
   function chooseMode(coach,botsMode=false,eventBotsMode=false,eliteMode=false){
     if(active)return;
+    marchChallenge=null;marchPlayerId=null;
     const leavingGlitch=isGlitch(selectedBot);
     if(leavingGlitch)selectedBot=bots[0]||null;
     assessmentMode=!!coach;
@@ -168,6 +170,14 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     }
   }
   function showDialog(open,initialMode) {
+    if(open&&!active&&initialMode==='march'){
+      const bot=getMarchBot();if(!bot)return false;
+      chooseMode(false,false,true);marchChallenge=bot;ratingSet(bot.elo);
+      if(eventChooser)eventChooser.hidden=true;
+      if(eventBtn)eventBtn.setAttribute('aria-pressed','false');
+      if(modeLabel)modeLabel.textContent='🥋 태권도 겨루기 · '+bot.name+' · '+bot.elo+' Elo';
+      ratingInput.disabled=true;ratingNumber.disabled=true;
+    }
     if(open&&!active&&initialMode==='winter')chooseMode(false,false,true);
     if(open&&!active&&initialMode==='aliens')chooseMode(false,true,false,true);
     if(open&&!active&&initialMode==='coach')chooseMode(true);
@@ -234,7 +244,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
         onBossCheckmate?.({gameId,botId:activeBot.id,elo:activeBot.elo,player,result});
       }
       const data={gameId,elo:rating(),player,result};
-      if(eventMode&&activeBot)onEventGameFinished?.({...data,botId:activeBot.id,practice:false,resigned:false,checkmate:!!isCheckmate?.()});
+      if(eventMode&&activeBot)onEventGameFinished?.({...data,botId:activeBot.id,practice:false,resigned:false,checkmate:!!isCheckmate?.(),...(marchChallenge?{accountId:marchPlayerId,official:true}:{})});
       else onFinished?.(data);
       if(assessmentMode)onAssessmentFinished?.({...data,elo:assessmentOpponent});
       else if(!eventMode&&result!=='draw'&&result!==player)onRegularDefeat?.(data);
@@ -312,8 +322,13 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(active)return;
     if(isGlitch(selectedBot)&&(!canChallengeGlitch()||!getGlitchGoal())){label('스토리 다섯 번째 체스에서 다시 도전해 줘.');chooseMode(false);return;}
     if(selectedAliens()&&updateAliensSeason()==='locked'){label('🛸 Aliens는 2027년 2월에만 도전할 수 있어.');return;}
-    if(eventMode&&!isEventOpen?.()){label('❄️ 이 이벤트는 2026년 12월에만 참여할 수 있어.');showDialog(false);return;}
-    if(eventMode&&selectedEventBot&&!canChallengeEventBot?.(selectedEventBot.id)){
+    if(marchChallenge){
+      const bot=getMarchBot();
+      if(!bot||bot.id!==marchChallenge.id||!getAccountId()){label('🥋 현재 승급전을 이용할 수 없어.');chooseMode(false);showDialog(false);return;}
+      marchPlayerId=getAccountId();
+    }
+    if(eventMode&&!marchChallenge&&!isEventOpen?.()){label('❄️ 이 이벤트는 2026년 12월에만 참여할 수 있어.');showDialog(false);return;}
+    if(eventMode&&!marchChallenge&&selectedEventBot&&!canChallengeEventBot?.(selectedEventBot.id)){
       label('🔒 쿠폰 Event.com12_2026으로 12월의 Coach를 먼저 등장시켜 줘.');
       return;
     }
@@ -498,7 +513,9 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   if(aliensBtn)aliensBtn.onclick=()=>{if(updateAliensSeason()!=='locked')chooseMode(false,true,false,true);};
   if(aliensOpen)aliensOpen.onclick=()=>{if(updateAliensSeason()!=='locked')showDialog(true,'aliens');};
   window.addEventListener('jiho-account-change',()=>{
+    if(active&&marchChallenge&&getAccountId()!==marchPlayerId){stop();return;}
     if(active&&((aliensPreviewMatch&&!isAdmin())||(isGlitch(activeBot)&&!canChallengeGlitch()))){stop();}
+    if(!active&&marchChallenge&&getMarchBot()?.id!==marchChallenge.id)chooseMode(false);
     if(!active&&selectedAliens()&&currentAliensAccess()==='locked')chooseMode(false);
     updateAliensSeason();
   });

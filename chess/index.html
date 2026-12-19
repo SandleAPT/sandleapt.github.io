@@ -131,6 +131,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
  .square.bomb-target{outline:3px solid #d89b47;outline-offset:-3px}.bomb-inventory[hidden],.bomb-effect[hidden]{display:none!important}.bomb-inventory{margin:8px 0;padding:10px;border:1px solid #bda16a;background:#342f3d;border-radius:10px;color:#ffe1a6;font-size:13px;font-weight:800}
 .bomb-effect{position:fixed;inset:0;z-index:100040;display:grid;place-content:center;justify-items:center;pointer-events:none;text-align:center;gap:9px}.bomb-burst{font-size:clamp(70px,23vw,160px);animation:bomb-pop .65s ease-out both}.bomb-effect-text{max-width:88vw;background:#292c3e;color:#ffe6ac;border:2px solid #e3bf73;border-radius:16px;padding:13px 19px;font-weight:800;box-shadow:0 4px 25px #0007;animation:bomb-message .3s ease-out both}.bomb-effect:not([hidden]) .bomb-burst{filter:drop-shadow(0 0 12px #e5c471)}
 @keyframes bomb-pop{0%{transform:scale(.25);opacity:.3}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}@keyframes bomb-message{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}@media(prefers-reduced-motion:reduce){.bomb-burst,.bomb-effect-text{animation:none}}
+
+.march-event[hidden],.march-profile[hidden],.march-school[hidden],#marchPuzzleBoard[hidden],#marchProfile button[hidden],#marchEvent button[hidden],#marchBirthForm[hidden]{display:none!important}
+.march-event{background:linear-gradient(135deg,#213d3b,#252d42);border-color:#d8c38b}.march-profile{background:#1d2f3e;border-color:#607b8c}
+.march-profile input{background:#14283a;color:#fff;border:1px solid #7994a8;padding:9px;border-radius:8px;max-width:100%;margin-right:6px}.march-profile button{margin-top:8px}
+.march-ranks{display:grid;gap:4px}.march-rank-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;padding:8px;border:1px solid #6b777b;border-radius:8px;font-size:13px;color:#e6f0e8}.march-rank-row.current{border-color:#f5d68c;background:#3c5147}.march-school{border:1px solid #80b7db;background:#25435b;padding:12px;border-radius:12px;margin:10px 0}.march-school h3{margin:0 0 6px}
+#marchPuzzleBoard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:360px;width:100%;aspect-ratio:1;margin:10px auto;border:2px solid #d8c38b;border-radius:8px;overflow:hidden}.march-event button.march-cell{display:grid;place-items:center;border:0;margin:0;border-radius:0;padding:0;aspect-ratio:1;min-width:0;font-size:clamp(20px,6vw,44px);color:#20252c;position:relative}.march-event .march-cell.light{background:#ede4ce}.march-event .march-cell.dark{background:#84a49b}.march-event .march-cell.selected{box-shadow:inset 0 0 0 4px #f7d955}.march-event .march-cell.target:after{content:'';position:absolute;width:24%;aspect-ratio:1;border-radius:100%;background:#0e6e5670}
+.march-piece-kit{position:relative;display:grid;place-items:center;width:100%;height:100%;pointer-events:none}.march-collar{position:absolute;top:52%;width:37%;height:22%;background:linear-gradient(55deg,#fff 46%,#243044 47% 53%,#fff 54%);clip-path:polygon(0 0,50% 65%,100% 0,100% 100%,0 100%);z-index:4;filter:drop-shadow(0 1px 1px #0005)}.march-belt{position:absolute;left:24%;width:52%;height:8%;top:70%;background:var(--belt);border:1px solid #242936;z-index:5;border-radius:2px}.march-belt.poom{background:linear-gradient(#d33140 50%,#202127 50%)}
 </style>
 <link rel="stylesheet" href="./admin-hint.css?v=1">
 </head>
@@ -159,6 +166,21 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <p id="winterDepthReward" class="winter-items">🎁 호빵 완성 보상: 코치 강화 · 분석 깊이 10 영구 해금</p>
   <p class="winter-items">⚡ 일렉트로: 처음 1000 Elo, 이후 매 수 무작위 난이도! 첫 승리나 패배 뒤에는 영원히 사라져. 체크메이트 승리 시 🎁 행운의 보따리 획득, 패배 시 자유 대국에 드문 이상 현상!</p>
   <p class="winter-items">🧑‍🏫 12월의 Coach는 쿠폰 <code>Event.com12_2026</code>을 사용하면 등장해. 실제 체스 대국에서 이겨야 구운 고기를 전달할 수 있어!</p>
+</section>
+<section id="marchProfile" hidden class="winter-event march-profile" aria-label="이벤트 프로필">
+ <h2>🎂 이벤트 프로필</h2><p id="marchProfileSummary" class="winter-items"></p>
+ <form id="marchBirthForm" autocomplete="off"><label for="marchBirthDate">생년월일 (선택)</label>
+ <p class="winter-items">기기에서만 계산해. 2027년 3월 1일 기준 만 18세 미만 여부와 5월 별자리만 저장하며, 생년월일은 저장하거나 전송하지 않아. 입력하지 않아도 로그인과 체스는 그대로 이용할 수 있어.</p>
+ <input id="marchBirthDate" type="date" autocomplete="off" required><button type="submit">이벤트 조건 계산</button></form>
+ <button id="marchProfileClear" type="button" hidden>이벤트 프로필 삭제</button><p id="marchProfileNotice" role="status"></p>
+</section>
+<section id="marchEvent" hidden class="winter-event march-event" aria-label="3월 태권도 이벤트">
+ <h2>🥋 TAEKWONDO EVENT</h2><p id="marchSeasonText" class="winter-items"></p><p id="marchProgress" class="winter-items"></p>
+ <div id="marchRanks" class="march-ranks"></div>
+ <div class="buttons"><button id="marchLogin" type="button" hidden>로그인</button><button id="marchFight" type="button" disabled>⚔️ 겨루기</button><button id="marchPoomsae" type="button" disabled>♟️ 품새</button><button id="marchBreak" type="button" disabled>⏱️ 격파</button><button id="marchSkin" type="button" hidden>🥋 스킨</button></div>
+ <p id="marchRewards" class="winter-items"></p><p class="winter-items">겨루기 체크메이트 승리와 품새를 모두 통과하면 승급해. 토큰은 3월 이벤트 전용 기록이야.</p>
+ <section id="marchSchool" hidden class="march-school"><h3>🎒 새 학년 이벤트</h3><p id="marchSchoolProgress"></p><button id="marchSchoolStart" type="button">체스 교실 도전</button></section>
+ <p id="marchPuzzleGoal" class="winter-items"></p><div id="marchPuzzleBoard" hidden aria-label="태권도 전술 퍼즐"></div><button id="marchPuzzleReset" type="button" hidden>다시 시작</button><p id="marchMessage" role="status" aria-live="polite"></p>
 </section>
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
 <div class="battle-quick-area" style="display:grid;gap:8px">
@@ -348,7 +370,9 @@ try {
 import { initSettings } from './settings.js?v=story-admin-20261209-2';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
 import { initStory2027 } from './story-2027-ui.js?v=20261210-glitch-goals';
-import { initBattle } from './battle.js?v=20261214-king-foul';
+import { initBattle } from './battle.js?v=20261219-march';
+import { marchBot } from './march-event.js?v=20261219-march';
+import { initMarch, activeMarchSkin, marchPiece } from './march-ui.js?v=20261219-march';
 import { updateEvaluationBar } from './eval-bar.js?v=20261207-1';
 import { CHESS_BOTS } from './chess-bots.js?v=20261210-jerry-rating';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft, createWinterBackup, inspectWinterBackup, restoreWinterBackup } from './winter-event.js?v=rvc-event-x2-1';
@@ -599,6 +623,7 @@ const openingLines = [
 let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=null,pending=[],depth=6,scores={};
 let settingsController=null;
 let battle=null;
+let marchUI=null;
 let storyEngineActive=false;
 let rvcSheetController=null,lastReviewMeta=null,liveReview=false;
 let promotionPending=null;
@@ -822,6 +847,7 @@ function draw(){
  if(unusual)warning.innerHTML='🌀 UNUSUAL OPENING — '+unusual+'<small>챌린지 경고: 특이한 초반 수야. 공식 체스에서는 합법적인 수이므로 진행할 수 있어!</small>';
  else warning.textContent='';
  const g=current(), repeated=isThreefoldDraw(),squares=[];
+ const marchSkin=activeMarchSkin(member()?.id);
  const coachMove=coachVisible&&!gameOverWithHistory(g)&&bestMoveSan(g,scores[cursor]?.best)?scores[cursor].best:'';
  renderBombInventory();
  for(let r=0;r<8;r++)for(let f=0;f<8;f++)squares.push(files[flipped?7-f:f]+(flipped?r+1:8-r));
@@ -837,7 +863,7 @@ function draw(){
 
  if(i%8===0){const x=document.createElement('small');x.className='coord rank';x.textContent=sq[1];b.append(x);}
  if(i>=56){const x=document.createElement('small');x.className='coord file';x.textContent=sq[0];b.append(x);}
- if(p&&bombFoulAt()?.to!==sq){b.append(makePiece(p,glyph[p.color+p.type]));}
+ if(p&&bombFoulAt()?.to!==sq){const base=makePiece(p,glyph[p.color+p.type]);b.append(marchSkin?marchPiece(base,marchSkin):base);}
  if(lastReport&&last?.to===sq&&lastReport.category!=='pending'){
    const mark=document.createElement('span');
    mark.className='rvc-marker '+lastReport.category;
@@ -1329,6 +1355,8 @@ battle=initBattle({
  bots:CHESS_BOTS,
  eventBots:WINTER_EVENT.bots,
  isEventOpen:winterEventOpen,
+ getMarchBot:()=>marchBot(member()?.id),
+ getAccountId:()=>member()?.id||null,
  canChallengeEventBot:botId=>botId==='winter-coach'?!!getWinterProgress(member()?.id).coachUnlocked:botId==='electro'?!getWinterProgress(member()?.id).electroPlayed:true,
  hasPremium:hasJerry,
  isAdmin:accountIsAdmin,
@@ -1355,6 +1383,7 @@ battle=initBattle({
  onReviewReady:data=>{storyBattleTicket=null;queueRvcSheet(bombUsedThisGame?{...data,official:false,variant:'bomb'}:data);},
  onEventGameFinished:data=>{
    rvcReviewReady=true;
+   if(data.botId?.startsWith('march-tkd-')){const r=marchUI?.record(data);if(r?.ok)$('message').textContent='🥋 겨루기 승리!';draw();return;}
    const id=member()?.id;
    const response=recordWinterBotWin(id,data);
    if(response.ok){
@@ -1380,6 +1409,7 @@ battle=initBattle({
  onBombAvailability:renderBombInventory,
  showMessage:text=>{$('message').textContent=text;}
 });
+marchUI=initMarch({Chess,member,openAccount,challenge:()=>battle.showDialog(true,'march'),isBattleActive:()=>!!battle?.isActive(),draw});
 $('battleQuickOpen').onclick=()=>battle.showDialog(true);
 function renderWinterEvent(){
  const currentMember=member(),id=currentMember?.id;
