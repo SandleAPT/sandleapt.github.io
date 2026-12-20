@@ -1,0 +1,139 @@
+import {ANIMALS,PROMOTIONS,baseLineup,createBeastGame,legalActions,playBeastAction,chooseBeastAI,pieceDef,wallBetween,wallCountMax} from './beast-rules.js?v=20261220-beast';
+import {readDesigns} from './dragon-store.js?v=20261220-dragon';
+const teams=['아쿠아','코랄'],teamColors=['#5bd5d9','#fa8d83'];
+const HTML=`
+<header class="dr-header"><div><p class="dr-eyebrow">JIHO CHESS LAB</p><h2 id="beastTitle">드래곤 룬 · 신수 대전</h2></div><button data-b="close" class="dr-close" aria-label="닫기">✕</button></header>
+<div class="dr-tabs"><button data-b="legacy">기물 제작소 · 기존 룬 대전</button></div>
+<div class="dr-game-layout">
+ <section class="dr-play">
+  <div class="dr-score"><div><span class="dr-team coral">코랄</span><small data-b="redCount"></small></div><div><strong data-b="turn"></strong><small data-b="turnCount"></small></div><div><span class="dr-team aqua">아쿠아</span><small data-b="blueCount"></small></div></div>
+  <div class="beast-hand"><span>코랄 보유 기물</span><div data-b="redHand"></div></div>
+  <div data-b="board" class="dr-board beast-board" role="group" aria-label="신수 대전 게임판"></div>
+  <div class="beast-hand"><span>아쿠아 보유 기물</span><div data-b="blueHand"></div></div>
+  <div class="beast-controls"><button data-b="wallMode" hidden>🔨 벽 설치</button><button data-b="cancel" hidden>선택 취소</button><strong data-b="walls">벽 0 / 4</strong></div>
+  <div data-b="promotion" class="beast-promotion" hidden><strong>거북이 진화 선택</strong><div data-b="promotionChoices"></div></div>
+  <p data-b="message" class="dr-message" role="status" aria-live="polite"></p>
+  <div data-b="pieceInfo" class="dr-piece-info"></div>
+ </section>
+ <aside class="dr-side">
+  <h3>새 대국 설정</h3>
+  <label>게임판<select data-b="size"><option value="3">3×4</option><option value="4">4×4 (건설자 추가)</option></select></label>
+  <label>대전 방식<select data-b="mode"><option value="ai">AI 대국</option><option value="local">2인 대국 (같은 기기)</option></select></label>
+  <label data-b="difficultyLabel">AI 난이도<select data-b="difficulty"><option value="easy">쉬움</option><option value="normal" selected>보통</option><option value="hard">어려움</option></select></label>
+  <details data-b="customDetails" class="dr-rules"><summary>기물 편성</summary><div data-b="customLineup" class="dr-lineup"></div><p data-b="customNote" class="dr-muted"></p></details>
+  <button data-b="newGame" class="dr-primary">새 대국 시작</button>
+  <details class="dr-rules" open><summary>승리와 행동</summary><ul><li>왕이 잡히면 패배. 내 왕이 상대 끝줄에 도착하면 승리. 왕은 포획할 수 없어.</li><li>잡은 말은 내 보유 기물이 돼. 빈칸에 놓으면 차례가 끝나. 거북이를 적 끝줄에 바로 놓을 수는 없어.</li><li>호랑이의 정면 포획은 차례당 1회, 무료 행동이야. 상대와 아군 모두 가능하지만 꼬뿔소는 불가.</li><li>거북이는 아군에게 통로야. 한 칸씩 가는 말도 거북이 한 마리를 뛰어넘을 수 있어. 겹쳐 서지는 못해.</li><li>4×4의 건설자는 인접한 경계에 벽을 놓을 수 있어. 두 진영 합계 4개, 설치할 때 차례를 써. 대각선은 두 우회 경로가 모두 막히면 이동 불가.</li><li>암살자는 자기 차례 시작에 잡을 수 있는 인접 적 하나를 제자리에서 잡아. 이동은 못 해.</li><li>가능한 행동이 없으면 패배. 동일 상태 3회 또는 160턴이면 무승부.</li></ul></details>
+  <details class="dr-rules"><summary>기물 도감</summary><div data-b="guide" class="beast-guide"></div></details>
+ </aside>
+</div>`;
+const option=(value,label)=>{const e=document.createElement('option');e.value=value;e.textContent=label;return e;};
+export function initBeastArena({member,tokenOwns,openLegacy}){
+ const dialog=document.createElement('dialog');dialog.id='beastArena';dialog.setAttribute('aria-labelledby','beastTitle');dialog.innerHTML=HTML;document.body.append(dialog);
+ const $=k=>dialog.querySelector('[data-b="'+k+'"]');
+ let s=createBeastGame(3),mode='ai',difficulty='normal',selected=null,drop=null,wallMode=false,pending=null,last=null,notice='',timer=null,serial=0;
+ let identity=member()?.id||null;
+ const id=()=>member()?.id||null,owns=()=>!!id()&&tokenOwns(id(),'dragon-studio');
+ const say=(k,v)=>{$(k).textContent=v;};
+ const clearTimer=()=>{if(timer!==null)clearTimeout(timer);timer=null;serial++;};
+ const clearSelection=()=>{selected=null;drop=null;wallMode=false;pending=null;};
+ const reset=(cols,lineup,custom)=>{s=createBeastGame(cols,lineup,custom);mode=$('mode').value;difficulty=$('difficulty').value;clearTimer();clearSelection();last=null;notice='';};
+ function library(){const data=readDesigns(id());return owns()&&!data.broken?data.pieces:[];}
+ function renderLineup(preserve=true){
+  const cols=Number($('size').value),base=baseLineup(cols),old=preserve?[...$('customLineup').querySelectorAll('select')].map(e=>e.value):[],custom=library();
+  $('customLineup').replaceChildren();
+  for(let i=0;i<base.length;i++){
+   const label=document.createElement('label'),select=document.createElement('select');label.textContent=ANIMALS[base[i]].name+' 자리';
+   select.append(option(base[i],ANIMALS[base[i]].icon+' '+ANIMALS[base[i]].name));
+   for(const p of custom)select.append(option(p.id,p.icon+' '+p.name));
+   select.value=custom.some(p=>p.id===old[i])?old[i]:base[i];label.append(select);$('customLineup').append(label);
+  }
+  say('customNote',owns()?'저장한 커스텀 기물을 양쪽에 동일하게 편성할 수 있어. 왕은 고정이야.':'기본 기물은 추가 토큰 없이 사용 가능해. 제작소를 해금하면 직접 만든 기물도 편성할 수 있어.');
+ }
+ function refreshIdentity(){
+  if(identity===id())return false;
+  identity=id();renderLineup(false);reset(Number($('size').value));return true;
+ }
+ function mark(type,side){
+  const p=pieceDef(s,type),el=document.createElement('span');el.className='dr-piece beast-piece';el.style.setProperty('--team',teamColors[side]);el.style.setProperty('--gem',p.color||'#f6e7b8');el.textContent=p.icon;el.title=p.name;return el;
+ }
+ function hand(side,actions,aiTurn){
+  const key=side===0?'blueHand':'redHand',box=$(key);box.replaceChildren();
+  if(!s.hands[side].length){const label=document.createElement('small');label.textContent='없음';box.append(label);return;}
+  for(const type of new Set(s.hands[side])){
+   const p=pieceDef(s,type),b=document.createElement('button');b.type='button';b.textContent=p.icon+' '+p.name+' ×'+s.hands[side].filter(t=>t===type).length;
+   const allowed=side===s.turn&&!aiTurn&&actions.some(a=>a.kind==='drop'&&a.type===type);b.disabled=!allowed;b.className=drop===type&&side===s.turn?'active':'';
+   b.onclick=()=>{if(!allowed)return;selected=null;wallMode=false;pending=null;drop=drop===type?null:type;render();};box.append(b);
+  }
+ }
+ function describe(p){
+  if(!p){say('pieceInfo','기물을 누르면 이동 능력을 볼 수 있어.');return;}
+  const def=pieceDef(s,p.type);say('pieceInfo',def.icon+' '+def.name+' · '+(def.note||'커스텀 기물: '+def.moves.map(m=>'('+m.x+','+m.y+') '+({both:'이동/공격',move:'이동',capture:'공격'}[m.mode])).join(' · ')));
+ }
+ function render(){
+  const actions=legalActions(s),aiTurn=mode==='ai'&&s.turn===1&&!s.result,mandatory=actions.some(a=>a.kind==='assassinate');
+  const targets=drop?actions.filter(a=>a.kind==='drop'&&a.type===drop):selected===null?[]:actions.filter(a=>a.from===selected&&(wallMode?a.kind==='wall':a.kind!=='wall'));
+  const board=$('board');board.style.setProperty('--cols',s.cols);board.replaceChildren();
+  for(let i=0;i<s.board.length;i++){
+   const p=s.board[i],x=i%s.cols,y=Math.floor(i/s.cols),b=document.createElement('button'),available=targets.filter(a=>a.to===i),isTarget=available.length>0;
+   b.type='button';b.className='dr-cell'+((x+y)%2?' dr-dark':'')+(y===0||y===3?' beast-goal':'')+(selected===i?' dr-selected':'')+(isTarget?' dr-target':'')+(last&&(last.from===i||last.to===i)?' dr-last':'')+(mandatory&&actions.some(a=>a.from===i)?' beast-special':'');
+   const right=x<s.cols-1&&wallBetween(s,i,i+1),down=y<3&&wallBetween(s,i,i+s.cols);
+   const coord='ABCD'[x]+(4-y);
+   b.setAttribute('aria-label',coord+(p?' '+teams[p.side]+' '+pieceDef(s,p.type).name:' 빈 칸')+(right?' 오른쪽 벽':'')+(down?' 아래쪽 벽':'')+(isTarget?' '+(available[0].kind==='wall'?'벽 설치 가능':available[0].kind==='tiger'||available[0].kind==='assassinate'?'특수 포획 가능':'이동 가능'):''));
+   if(p)b.append(mark(p.type,p.side));
+   if(right){const e=document.createElement('span');e.className='beast-wall right';b.append(e);}
+   if(down){const e=document.createElement('span');e.className='beast-wall down';b.append(e);}
+   if(isTarget){const e=document.createElement('span');e.className='dr-target-dot'+(available[0].kind==='wall'?' wall-target':available[0].kind==='tiger'||available[0].kind==='assassinate'?' special-target':'');b.append(e);}
+   b.onclick=()=>{
+    if(s.result||aiTurn){if(p)describe(p);return;}
+    if(isTarget){
+     if(available.length>1&&available.every(a=>a.promote)){pending=available;render();return;}
+     accept(available[0]);return;
+    }
+    drop=null;wallMode=false;pending=null;
+    selected=p?.side===s.turn&&actions.some(a=>a.from===i)?(selected===i?null:i):null;render();if(p)describe(p);
+   };board.append(b);
+  }
+  $('wallMode').hidden=selected===null||s.board[selected]?.type!=='builder'||s.cols!==4;
+  $('wallMode').disabled=aiTurn||!actions.some(a=>a.kind==='wall'&&a.from===selected);
+  $('wallMode').textContent=wallMode?'벽 설치 취소':'🔨 벽 설치';
+  $('cancel').hidden=selected===null&&!drop&&!pending;
+  $('promotion').hidden=!pending;$('promotionChoices').replaceChildren();
+  if(pending)for(const a of pending){const b=document.createElement('button');b.type='button';b.textContent=ANIMALS[a.promote].icon+' '+ANIMALS[a.promote].name;b.onclick=()=>accept(a);$('promotionChoices').append(b);}
+  $('walls').hidden=s.cols!==4;say('walls','벽 '+s.walls.length+' / '+wallCountMax);
+  say('turn',s.result?(s.result.winner===null?'무승부':teams[s.result.winner]+' 승리!'):aiTurn?'AI 생각 중…':teams[s.turn]+' 차례');
+  say('turnCount',s.cols+'×4 · '+(mode==='ai'?'AI 대국':'2인 대국')+' · '+s.ply+'턴');
+  say('blueCount',s.board.filter(p=>p?.side===0).length+'개');say('redCount',s.board.filter(p=>p?.side===1).length+'개');
+  say('message',s.result?s.result.reason:pending?'진화할 기물을 선택해 줘.':mandatory?'암살자 특수 포획을 먼저 해야 해.':aiTurn?'AI가 행동을 고르는 중…':wallMode?'건설자와 인접한 경계를 선택해.':notice||'왕을 지키며 상대 끝줄까지 전진해!');
+  hand(0,actions,aiTurn);hand(1,actions,aiTurn);describe(selected===null?null:s.board[selected]);
+ }
+ function accept(a){
+  const n=playBeastAction(s,a);if(!n)return;
+  s=n;last=a;clearSelection();
+  notice=a.kind==='tiger'?'호랑이의 무료 포획 완료! 일반 차례를 계속해.':a.kind==='assassinate'?'암살 완료! 일반 차례를 계속해.':a.kind==='wall'?'벽을 설치했어.':a.promote?'거북이가 '+ANIMALS[a.promote].name+'로 진화했어!':'';
+  render();schedule();
+ }
+ function schedule(){
+  clearTimer();if(!dialog.open||mode!=='ai'||s.turn!==1||s.result)return;
+  const mark=serial,position=s;timer=setTimeout(()=>{timer=null;if(serial!==mark||position!==s||!dialog.open)return;const a=chooseBeastAI(s,difficulty);if(a)accept(a);},180);
+ }
+ $('close').onclick=()=>dialog.close();
+ $('legacy').onclick=()=>{dialog.close();openLegacy();};
+ $('size').onchange=()=>renderLineup();
+ $('mode').onchange=()=>{$('difficultyLabel').hidden=$('mode').value!=='ai';};
+ $('newGame').onclick=()=>{
+  if((s.ply||s.tigerUsed||s.assassinsUsed.length)&&!s.result&&!window.confirm('진행 중인 신수 대전을 새로 시작할까?'))return;
+  refreshIdentity();
+  try{reset(Number($('size').value),[...$('customLineup').querySelectorAll('select')].map(e=>e.value),library());render();schedule();}
+  catch{renderLineup(false);say('message','기물 편성을 다시 확인해 줘.');}
+ };
+ $('wallMode').onclick=()=>{wallMode=!wallMode;pending=null;render();};
+ $('cancel').onclick=()=>{clearSelection();render();};
+ dialog.addEventListener('close',clearTimer);
+ window.addEventListener('jiho-account-change',()=>{refreshIdentity();if(dialog.open){renderLineup();render();schedule();}});
+ window.addEventListener('jiho-token-balance-changed',()=>{if(dialog.open)renderLineup();});
+ window.addEventListener('storage',e=>{if(e.key==='jiho-dragon-designs-v1:'+id()||e.key==='jiho-chess-purchase-tokens-v1:'+id()){if(dialog.open)renderLineup();}});
+ for(const p of Object.values(ANIMALS)){const row=document.createElement('p');row.textContent=p.icon+' '+p.name+' · '+p.note;$('guide').append(row);}
+ function open(){refreshIdentity();renderLineup();if(!dialog.open)dialog.showModal();render();schedule();}
+ renderLineup(false);render();
+ return {open,close:()=>dialog.close()};
+}

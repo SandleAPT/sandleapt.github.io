@@ -140,10 +140,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .march-piece-kit{position:relative;display:grid;place-items:center;width:100%;height:100%;pointer-events:none}.march-collar{position:absolute;top:52%;width:37%;height:22%;background:linear-gradient(55deg,#fff 46%,#243044 47% 53%,#fff 54%);clip-path:polygon(0 0,50% 65%,100% 0,100% 100%,0 100%);z-index:4;filter:drop-shadow(0 1px 1px #0005)}.march-belt{position:absolute;left:24%;width:52%;height:8%;top:70%;background:var(--belt);border:1px solid #242936;z-index:5;border-radius:2px}.march-belt.poom{background:linear-gradient(#d33140 50%,#202127 50%)}
 </style>
 <link rel="stylesheet" href="./admin-hint.css?v=1">
-<link rel="stylesheet" href="./dragon-arena.css?v=20261220-dragon">
+<link rel="stylesheet" href="./dragon-arena.css?v=20261220-beast">
+<link rel="stylesheet" href="./beast-arena.css?v=20261220-beast">
 </head>
 <body><div class="wrap">
-<header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span><nav class="jiho-game-links" aria-label="다른 게임 바로가기"><a id="dragonArenaOpen" href="#dragon-arena" aria-haspopup="dialog">✦ 드래곤 룬</a><a id="brainArcadeLink" href="../brain-arcade/" target="_blank" rel="noopener noreferrer">🧠 Brain Arcade <span aria-hidden="true">↗</span></a><a id="crelLink" href="../elements/" target="_blank" rel="noopener noreferrer">🌍 CREL <span aria-hidden="true">↗</span></a><a id="optCampingLink" hidden href="../opt-camping/" target="_blank" rel="noopener noreferrer" aria-label="2월 한정 OPT Camping 새 탭에서 열기">⛺ OPT Camping <span aria-hidden="true">↗</span></a></nav></header>
+<header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span><nav class="jiho-game-links" aria-label="다른 게임 바로가기"><a id="dragonArenaOpen" href="#beast-arena" aria-haspopup="dialog">🐾 드래곤 룬 · 신수 대전</a><a id="dragonClassicOpen" href="#dragon-arena" aria-haspopup="dialog">✦ 기존 룬 대전 · 제작소</a><a id="brainArcadeLink" href="../brain-arcade/" target="_blank" rel="noopener noreferrer">🧠 Brain Arcade <span aria-hidden="true">↗</span></a><a id="crelLink" href="../elements/" target="_blank" rel="noopener noreferrer">🌍 CREL <span aria-hidden="true">↗</span></a><a id="optCampingLink" hidden href="../opt-camping/" target="_blank" rel="noopener noreferrer" aria-label="2월 한정 OPT Camping 새 탭에서 열기">⛺ OPT Camping <span aria-hidden="true">↗</span></a></nav></header>
 <section class="winter-event" aria-label="12월 겨울간식 모먼트">
   <h2>❄️ 2026년 12월 한정 · 겨울간식 모먼트</h2>
   <p id="winterCountdown">2026년 12월 동안만 신규 대국과 제작이 가능해.</p>
@@ -1414,7 +1415,7 @@ marchUI=initMarch({Chess,member,openAccount,challenge:()=>battle.showDialog(true
 $('battleQuickOpen').onclick=()=>battle.showDialog(true);
 // Lazy-load the independent arena so no chess/engine state is changed by it.
 let dragonArena=null,dragonLoading=false;
-$('dragonArenaOpen').onclick=async e=>{
+$('dragonClassicOpen').onclick=async e=>{
  e.preventDefault();
  if(dragonLoading)return;
  try{
@@ -1428,6 +1429,20 @@ $('dragonArenaOpen').onclick=async e=>{
  finally{dragonLoading=false;}
 };
 
+let beastArena=null,beastLoading=false;
+$('dragonArenaOpen').onclick=async e=>{
+ e.preventDefault();
+ if(beastLoading)return;
+ try{
+  if(!beastArena){
+   beastLoading=true;
+   const {initBeastArena}=await import('./beast-arena.js?v=20261220-beast');
+   beastArena=initBeastArena({member,tokenOwns:storyTokenOwns,openLegacy:()=>$('dragonClassicOpen').click()});
+  }
+  beastArena.open();
+ }catch(error){$('message').textContent='신수 대전을 열지 못했어. 새로고침 후 다시 시도해 줘.';console.error(error);}
+ finally{beastLoading=false;}
+};
 function renderWinterEvent(){
  const currentMember=member(),id=currentMember?.id;
  const p=getWinterProgress(id),open=winterEventOpen();
