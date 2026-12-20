@@ -2,11 +2,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(/^import .*;\s*$/gm,'').replace(/\bexport /g,'');
 (async()=>{
- const rules=await import('./beast-rules.js'),store=await import('./dragon-store.js'),arrows=await import('./movement-arrows.js');
+ const rules=await import('./beast-rules.js'),store=await import('./dragon-store.js'),arrows=await import('./movement-arrows.js'),art=await import('./beast-art.js');
  const nodes=new Map(),events=new Map(),timers=new Map();let timerId=0,account='u',legacy=0,unlocked=true;
  class Element{
   constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.style={setProperty(){}};this.attrs={};this.value='';this.hidden=false;this.disabled=false;this.textContent='';this.listeners={};}
-  set innerHTML(html){for(const m of html.matchAll(/<(\w+)([^>]*data-b="([^"]+)"[^>]*)>/g)){const e=new Element(m[1]);e.hidden=/\bhidden\b/.test(m[2]);if(m[3]==='size')e.value='3';if(m[3]==='mode')e.value='ai';if(m[3]==='difficulty')e.value='normal';nodes.set(m[3],e);}}
+  set innerHTML(html){this.html=html;for(const m of html.matchAll(/<(\w+)([^>]*data-b="([^"]+)"[^>]*)>/g)){const e=new Element(m[1]);e.hidden=/\bhidden\b/.test(m[2]);if(m[3]==='size')e.value='3';if(m[3]==='mode')e.value='ai';if(m[3]==='difficulty')e.value='normal';nodes.set(m[3],e);}}
   querySelector(s){return nodes.get(s.match(/data-b="([^"]+)"/)?.[1]);}
   querySelectorAll(s){const result=[];for(const n of this.children){if(n.tagName===s)result.push(n);result.push(...n.querySelectorAll(s));}return result;}
   append(...children){for(const c of children){if(this.tagName==='select'&&!this.children.length)this.value=c.value;this.children.push(c);}}
@@ -21,15 +21,15 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  const map=new Map();globalThis.localStorage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,String(v))};
  const custom={id:'custom-star',name:'별',icon:'✦',color:'#f6bd62',jump:false,moves:[{x:0,y:-2,mode:'both'}]};assert.ok(store.saveDesign('u',custom,0).ok);
  const before=localStorage.getItem(store.DESIGN_PREFIX+'u');
- const deps={...rules,...store,...arrows,document,window,setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
+ const deps={...rules,...store,...arrows,...art,document,window,setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
  const init=new Function(...Object.keys(deps),clean(read('beast-arena.js'))+';return initBeastArena;')(...Object.values(deps));
  const c=init({member:()=>account?{id:account}:null,tokenOwns:()=>unlocked,openLegacy:()=>legacy++});
  const $=k=>nodes.get(k),cells=()=>$('board').children,click=(from,to)=>{cells()[from].onclick();assert.match(cells()[to].className,/dr-target/);cells()[to].onclick();};
  c.open();assert.equal(cells().length,12);assert.match(cells()[7].attrs['aria-label'],/거북이/);
  click(7,4);assert.match($('turn').textContent,/AI/);assert.equal(timers.size,1);const [tid,fn]=timers.entries().next().value;timers.delete(tid);fn();assert.match($('turnCount').textContent,/2턴/);
  $('mode').value='local';$('mode').onchange();$('newGame').onclick();
- click(10,7);assert.match(cells()[7].attrs['aria-label'],/왕 \+ 거북이 겹침/);assert.equal($('blueCount').textContent,'4개');
- click(2,5);
+ click(10,7);assert.match(cells()[7].attrs['aria-label'],/아쿠아 거북이/);assert.doesNotMatch(cells()[7].attrs['aria-label'],/왕|겹침|은신/);assert.equal($('blueCount').textContent,'3개 보임');
+ click(2,5);assert.match(cells()[7].attrs['aria-label'],/왕 \+ 거북이 겹침 · 은신/);assert.equal($('blueCount').textContent,'4개');
  cells()[7].onclick();assert.equal($('stackChoices').hidden,false);
  const turtle=$('stackChoices').children.find(e=>e.textContent==='거북이');assert.ok(turtle&&!turtle.disabled);turtle.onclick();assert.match(cells()[4].className,/dr-target/);cells()[4].onclick();assert.match(cells()[7].attrs['aria-label'],/아쿠아 왕/);assert.doesNotMatch(cells()[7].attrs['aria-label'],/겹침/);
  $('newGame').onclick();
@@ -49,13 +49,17 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  const embedded=init({member:()=>({id:account}),tokenOwns:()=>unlocked,openLegacy:()=>legacy++,mount});
  assert.equal(mount.children[0].tagName,'section');assert.equal(mount.children[0].hidden,true);
  embedded.open();assert.equal(mount.children[0].hidden,false);assert.equal(cells().length,12);
- const art=cells()[9].children[0].children[0];assert.match(art.className,/beast-art/);
+ const artNode=cells()[9].children[0].children[0];assert.match(artNode.className,/beast-art/);
  const marks=i=>cells()[i].children[0].children.find(e=>e.className==='dr-movement-arrows').children;
  assert.equal(marks(9).length,4);assert.equal(marks(7)[0].dataset.y,'-1');assert.equal(marks(4)[0].dataset.y,'1');
  assert.ok(marks(0).some(e=>e.dataset.mode==='special'&&e.dataset.y==='1'));
  click(7,4);assert.equal(timers.size,1);embedded.close();assert.equal(mount.children[0].hidden,true);assert.equal(timers.size,0);
  embedded.open();assert.equal(timers.size,1);embedded.close();
+ const landMount=new Element('div'),land=init({member:()=>({id:account}),tokenOwns:()=>unlocked,openLegacy:()=>legacy++,mount:landMount,variant:'land'});
+ land.open();assert.equal(landMount.children[0].id,'landArena');assert.match(cells()[9].attrs['aria-label'],/사자/);assert.match(cells()[11].attrs['aria-label'],/앵무새/);
+ assert.match(cells()[9].children[0].children[0].className,/beast-land-art/);
+ assert.equal(cells().length,12);assert.equal($('walls').hidden,true);assert.doesNotMatch(landMount.children[0].html,/value="4"/);land.close();
  const html=read('index.html');assert.match(html,/id="dragonArenaOpen" href="\.\/dragon-rune\/" target="_blank"/);
- assert.match(read('dragon-rune/page.js'),/import .*from '\.\.\/beast-arena\.js\?v=20261220-stack'/);
+ assert.match(read('dragon-rune/page.js'),/import .*from '\.\.\/beast-arena\.js\?v=20261220-land'/);
  console.log('Beast UI integration PASS: AI, two sizes, capture/hand, promotion chooser, four shared walls, custom lineup and legacy data preservation');
 })().catch(e=>{console.error(e);process.exitCode=1;});

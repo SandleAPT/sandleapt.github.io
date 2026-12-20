@@ -55,14 +55,30 @@ const assert=require('node:assert/strict');
   const top=act(n,'move',5,4);assert.equal(top.board[5].type,'turtle');assert.equal(top.board[4].type,'rhino');
   s.walls=[edgeKey(9,5)];assert.ok(!find(s,'move',9,5));
  });
- test('capture stacked allies together and king in stack loses; rhino protects the whole stack',()=>{
+ test('stealth turtle alone is captured, hidden piece revealed, attacker remains at source',()=>{
   let s=empty();put(s,0,'rhino',9);s.board[5]={side:1,type:'tiger',under:{side:1,type:'turtle'}};put(s,0,'king',15);put(s,1,'king',0);
-  const old=JSON.stringify(s),n=act(s,'move',9,5);assert.deepEqual(n.hands[0],['tiger','turtle']);assert.deepEqual(cellPieces(n.board[5]).map(p=>p.type),['rhino']);assert.equal(JSON.stringify(s),old);
-  s.board[5]={side:1,type:'king',under:{side:1,type:'turtle'}};assert.equal(act(s,'move',9,5).result.winner,0);
-  s.board[5]={side:1,type:'rhino',under:{side:1,type:'turtle'}};assert.ok(!find(s,'move',9,5));
-  s.board[9]={side:0,type:'tiger'};assert.equal(find(s,'move',9,4).capture,null);
-  s.board[5]={side:0,type:'builder',under:{side:0,type:'turtle'}};assert.deepEqual(act(s,'move',9,4).hands[0],['builder','turtle']);
-  s.board[9]={side:0,type:'assassin'};s.board[5]={side:1,type:'builder',under:{side:1,type:'turtle'}};assert.deepEqual(act(s,'assassinate',9,5).hands[0],['builder','turtle']);
+  const old=JSON.stringify(s),n=act(s,'move',9,5);assert.deepEqual(n.hands[0],['turtle']);assert.equal(n.board[5].type,'tiger');assert.equal(n.board[5].under,undefined);assert.equal(n.board[9].type,'rhino');assert.equal(n.turn,1);assert.equal(n.ply,1);assert.equal(JSON.stringify(s),old);
+  s.board[5]={side:1,type:'king',under:{side:1,type:'turtle'}};const hiddenKing=act(s,'move',9,5);assert.equal(hiddenKing.result,null);assert.equal(hiddenKing.board[5].type,'king');assert.equal(hiddenKing.board[9].type,'rhino');
+  s.board[5]={side:1,type:'rhino',under:{side:1,type:'turtle'}};const hiddenRhino=act(s,'move',9,5);assert.equal(hiddenRhino.board[5].type,'rhino');assert.deepEqual(hiddenRhino.hands[0],['turtle']);assert.equal(hiddenRhino.board[9].type,'rhino');
+  s.board[9]={side:0,type:'tiger'};assert.equal(find(s,'move',9,4).capture,5);assert.equal(act(s,'move',9,4).board[5].type,'rhino');
+  s.board[5]={side:0,type:'builder',under:{side:0,type:'turtle'}};const ally=act(s,'move',9,4);assert.deepEqual(ally.hands[0],['turtle']);assert.equal(ally.board[5].type,'builder');
+  s.board[9]={side:0,type:'assassin'};s.board[5]={side:1,type:'builder',under:{side:1,type:'turtle'}};const ass=act(s,'assassinate',9,5);assert.deepEqual(ass.hands[0],['turtle']);assert.equal(ass.board[5].type,'builder');
+ });
+ test('hidden target on last row prevents turtle promotion and does not mutate origin stack',()=>{
+  const s=empty();s.board[5]={side:0,type:'turtle',under:{side:0,type:'turtle'}};s.board[1]={side:1,type:'king',under:{side:1,type:'turtle'}};put(s,0,'king',15);const n=act(s,'move',5,1,'owl');assert.equal(n.board[1].type,'king');assert.equal(cellPieces(n.board[5]).length,2);assert.deepEqual(n.hands[0],['turtle']);assert.equal(n.result,null);
+ });
+ test('stealth projection hides enemy identity, own stack remains visible; AI only uses visible information',()=>{
+  const {visibleCell,visibleBeastState}=R,s=empty();s.board[5]={side:1,type:'king',under:{side:1,type:'turtle'}};put(s,0,'lion',9);put(s,0,'king',15);
+  assert.deepEqual(visibleCell(s.board[5],0),{side:1,type:'turtle'});assert.equal(visibleCell(s.board[5],1),s.board[5]);assert.equal(visibleBeastState(s,0).board[5].type,'turtle');
+  const alt={...s,board:s.board.slice()};alt.board[5]={side:1,type:'parrot',under:{side:1,type:'turtle'}};
+  assert.equal(R.actionKey(chooseBeastAI(s,'hard',()=>.2)),R.actionKey(chooseBeastAI(alt,'hard',()=>.2)));
+ });
+ test('land mode is only 3x4 with parrot, lion, king and turtle; normal captures and directions',()=>{
+  const s=createBeastGame(3,null,[],'land');assert.equal(s.variant,'land');for(const side of [0,1])assert.deepEqual(s.board.filter(p=>p?.side===side).map(p=>p.type).sort(),['king','lion','parrot','turtle']);
+  assert.throws(()=>createBeastGame(4,null,[],'land'));assert.throws(()=>createBeastGame(3,['rhino','parrot','turtle'],[],'land'));
+  s.board.fill(null);put(s,0,'parrot',7);put(s,1,'lion',3);put(s,0,'king',11);put(s,1,'king',0);assert.ok(find(s,'move',7,3));assert.ok(!find(s,'move',7,4));const n=act(s,'move',7,3);assert.equal(n.board[3].type,'parrot');assert.deepEqual(n.hands[0],['lion']);
+  put(s,0,'lion',7);put(s,1,'parrot',4);assert.ok(find(s,'move',7,4));assert.ok(!find(s,'move',7,3));assert.deepEqual(act(s,'move',7,4).hands[0],['parrot']);
+  for(const difficulty of ['easy','normal','hard']){const game=createBeastGame(3,null,[],'land');assert.ok(playBeastAction(game,chooseBeastAI(game,difficulty,()=>.2)));}
  });
  test('drop and custom movement can land on friendly turtle; already occupied stack blocks another non-turtle',()=>{
   const s=empty();put(s,0,'turtle',5);put(s,0,'king',15);put(s,1,'king',0);s.hands[0]=['boar'];
