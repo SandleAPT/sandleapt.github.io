@@ -21,18 +21,18 @@ button,a,input,select{-webkit-tap-highlight-color:transparent}button{font:inheri
 :is(#beastArena,#dragonArena).arena-embedded .dr-score{border:1px solid #56705a;background:linear-gradient(135deg,#2f4639,#1e332a);margin:0 0 9px;border-radius:11px;padding:12px 8px;color:#f3ead8}
 :is(#beastArena,#dragonArena).arena-embedded .dr-team{font-size:12px;letter-spacing:.02em}.arena-embedded .dr-team.aqua{color:#83e8d4}.arena-embedded .dr-team.coral{color:#ffac91}
 :is(#beastArena,#dragonArena).arena-embedded .dr-score small{color:#c2cfc3;font-size:11px}
-:is(#beastArena,#dragonArena).arena-embedded .dr-board{position:relative;width:min(100%,calc(65dvh * var(--cols)/4),510px);max-height:none;aspect-ratio:var(--cols)/4;margin:10px auto;padding:10px;gap:4px;border:1px solid #d1af79;border-radius:13px;background:linear-gradient(140deg,#937247,#6b5033 42%,#4a3628);box-shadow:0 12px 26px #0007,inset 0 0 0 3px #4b3b24;}
+:is(#beastArena,#dragonArena).arena-embedded .dr-board{position:relative;width:min(100%,calc(52dvh * var(--cols)/4),510px);max-height:none;aspect-ratio:var(--cols)/4;margin:10px auto;padding:10px;gap:4px;border:1px solid #d1af79;border-radius:13px;background:linear-gradient(140deg,#937247,#6b5033 42%,#4a3628);box-shadow:0 12px 26px #0007,inset 0 0 0 3px #4b3b24;}
 :is(#beastArena,#dragonArena).arena-embedded .dr-cell{border:1px solid #c6b18a;border-radius:5px;background:radial-gradient(ellipse at 25% 15%,#f5e6c8,#d9c7a1);box-shadow:inset 0 0 0 1px #ffeed54f;isolation:isolate;padding:3px;position:relative;color:#263e37;}
 :is(#beastArena,#dragonArena).arena-embedded .dr-cell.dr-dark{background:radial-gradient(ellipse at 25% 15%,#c3c3a4,#9fa78b);border-color:#a9a88b}
 :is(#beastArena,#dragonArena).arena-embedded .dr-cell.dr-selected{border:2px solid #067c70;box-shadow:inset 0 0 0 3px #60dfbf,0 0 6px #60dfbf60;}
 :is(#beastArena,#dragonArena).arena-embedded .dr-cell.dr-target{box-shadow:inset 0 0 0 3px #179e86;border-color:#147c6c}
 :is(#beastArena,#dragonArena).arena-embedded .dr-cell.dr-last{box-shadow:inset 0 0 0 2px #bb854e}
 #beastArena.arena-embedded .beast-goal:after{content:'';position:absolute;inset:3px;border:1px solid #b28b4675;border-radius:3px;pointer-events:none;z-index:-1}
-#beastArena.arena-embedded .beast-illustrated{--team:#5bd5d9;width:98%;height:100%;aspect-ratio:auto;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:0;background:none;box-shadow:none;text-shadow:none;border-radius:5px;position:relative;gap:0;padding:1px}
+#beastArena.arena-embedded .beast-illustrated{--team:#5bd5d9;width:100%;height:100%;aspect-ratio:auto;max-width:none;display:block;border:2px solid var(--team);background:color-mix(in srgb,var(--team) 13%,transparent);box-shadow:inset 0 0 0 1px #173d3b50;text-shadow:none;border-radius:5px;position:relative;padding:0;overflow:hidden}
 #beastArena.arena-embedded .beast-portrait,.crest{background-repeat:no-repeat}
-#beastArena.arena-embedded .beast-illustrated .beast-portrait{flex:1;min-height:0;width:100%;height:100%;max-height:none;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(23px,6vw,45px);color:#71522e;text-shadow:none}
+#beastArena.arena-embedded .beast-illustrated .beast-portrait{position:absolute;inset:0 0 14px;margin:auto;width:auto;height:100%;max-width:100%;max-height:calc(100% - 14px);aspect-ratio:1;display:grid;place-items:center;font-size:clamp(23px,6vw,45px);color:#71522e;text-shadow:none}
 #beastArena.arena-embedded .beast-art{background-image:var(--atlas);background-size:400% 200%;background-position:var(--art-x,0%) var(--art-y,0%)}
-#beastArena.arena-embedded .beast-piece-name{display:block;max-width:100%;font-size:clamp(8px,2vw,11px);line-height:1.25;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#152d28;background:var(--team);border-radius:3px;padding:1px 5px;box-shadow:0 1px 2px #0004;}
+#beastArena.arena-embedded .beast-piece-name{position:absolute;z-index:2;inset:auto 0 0;display:block;font-size:clamp(9px,2vw,11px);line-height:14px;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#152d28;background:var(--team);padding:0 2px;box-shadow:0 -1px 3px #0003;}
 #beastArena.arena-embedded .beast-wall{background:linear-gradient(90deg,#7f5131,#d4a46b 45%,#593a23);border-color:#edbd84;box-shadow:0 1px 4px #0007}
 #beastArena.arena-embedded .beast-wall.right{width:8px;right:-6px;top:1px;bottom:1px}
 #beastArena.arena-embedded .beast-wall.down{height:8px;bottom:-6px;left:1px;right:1px}
