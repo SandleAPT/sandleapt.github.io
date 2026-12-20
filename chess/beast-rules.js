@@ -3,9 +3,9 @@ import {validatePiece} from './dragon-rules.js?v=20261220-dragon';
 const ORTH=[[0,-1],[1,0],[0,1],[-1,0]],DIAG=[[-1,-1],[1,-1],[1,1],[-1,1]],ALL=[...ORTH,...DIAG];
 export const ANIMALS=Object.freeze({
  rhino:{name:'꼬뿔소',icon:'🦏',dirs:ORTH,range:1,mode:'both',immortal:true,note:'상하좌우 1칸 · 포획 불가 대상'},
- tiger:{name:'호랑이',icon:'🐅',dirs:DIAG,range:1,mode:'move',note:'대각선 1칸 · 정면 기물 무료 포획(아군도 가능)'},
+ tiger:{name:'호랑이',icon:'🐅',dirs:DIAG,range:1,mode:'move',note:'대각선 1칸 이동하면서 출발점 정면 기물 포획(아군도 가능) · 대각선 포획 불가'},
  king:{name:'왕',icon:'👑',dirs:ALL,range:1,mode:'move',note:'8방향 1칸 · 포획 불가 · 잡히면 패배 / 적 끝줄 도착 시 승리'},
- turtle:{name:'거북이',icon:'🐢',dirs:[[0,-1]],range:1,mode:'both',note:'전진 1칸 · 아군은 거북이를 뛰어넘을 수 있음 · 적 끝줄에서 진화'},
+ turtle:{name:'거북이',icon:'🐢',dirs:[[0,-1]],range:1,mode:'both',note:'전진 1칸 · 아군은 거북이 칸을 빈칸처럼 이동/겹치기 · 함께 포획 · 적 끝줄에서 진화'},
  builder:{name:'건설자',icon:'🔨',dirs:ORTH,range:1,mode:'both',note:'상하좌우 1칸 · 인접한 칸의 경계에 벽 설치'},
  owl:{name:'부엉이',icon:'🦉',dirs:DIAG,range:2,mode:'both',note:'대각선 최대 2칸'},
  assassin:{name:'암살자',icon:'🥷',dirs:[],range:0,mode:'both',note:'이동 불가 · 자기 차례마다 주변 적 하나를 제자리에서 암살'},
@@ -33,9 +33,22 @@ function clearStep(s,a,b){
  }
  return false;
 }
+// The top is still a normal {side,type}; any turtles under it are independent
+// pieces. Every update creates fresh stack nodes, never mutates an old state.
+export function cellPieces(cell){const out=[];for(let p=cell;p;p=p.under)out.push(p);return out;}
+export const pieceAt=(s,i,layer=0)=>cellPieces(s.board[i])[layer]||null;
+function takeLayer(n,i,layer){
+ const pieces=cellPieces(n.board[i]).map(({side,type})=>({side,type}));
+ const [p]=pieces.splice(layer,1);
+ n.board[i]=pieces.reduceRight((under,v)=>under?{...v,under}:v,null);return p;
+}
+const turtleSquare=(s,i,side)=>{const pieces=cellPieces(s.board[i]);return pieces.length>0&&pieces.every(p=>p.side===side&&p.type==='turtle');};
+const emptyFor=(s,i,side)=>!s.board[i]||turtleSquare(s,i,side);
+const immune=cell=>cellPieces(cell).some(p=>p.type==='rhino');
+function putOn(n,i,p){const under=n.board[i];n.board[i]=under?{...p,under}:p;}
 const farRank=(s,side,i)=>Math.floor(i/s.cols)===(side===0?0:3);
 export function positionKey(s){
- return s.turn+'|'+s.board.map(p=>p?p.side+':'+p.type:'-').join('/')+'|'+s.hands.map(h=>[...h].sort().join(',')).join('/')+'|'+[...s.walls].sort().join(',');
+ return s.turn+'|'+s.board.map(p=>p?cellPieces(p).map(v=>v.side+':'+v.type).join('+'):'-').join('/')+'|'+s.hands.map(h=>[...h].sort().join(',')).join('/')+'|'+[...s.walls].sort().join(',');
 }
 export function createBeastGame(cols,lineup=baseLineup(cols),custom=[]){
  if(![3,4].includes(cols)||!Array.isArray(lineup)||lineup.length!==cols||!Array.isArray(custom))throw Error('Invalid setup');
@@ -46,41 +59,39 @@ export function createBeastGame(cols,lineup=baseLineup(cols),custom=[]){
  const board=Array(4*cols).fill(null),back=[lineup[0],'king',lineup[1],...(cols===4?[lineup[3]]:[])];
  for(let x=0;x<cols;x++){board[3*cols+x]={side:0,type:back[x]};board[cols-1-x]={side:1,type:back[x]};}
  board[2*cols+1]={side:0,type:lineup[2]};board[2*cols-2]={side:1,type:lineup[2]};
- const s={cols,board,custom:defs,hands:[[],[]],walls:[],turn:0,ply:0,tigerUsed:false,assassinsUsed:[],result:null,repeats:{}};
+ const s={cols,board,custom:defs,hands:[[],[]],walls:[],turn:0,ply:0,assassinsUsed:[],result:null,repeats:{}};
  s.repeats[positionKey(s)]=1;return s;
 }
-function land(s,from,to,mode){
- const p=s.board[from],t=s.board[to];
- return t? t.side!==p.side&&t.type!=='rhino'&&mode!=='move':mode!=='capture';
+function land(s,p,to,mode){
+ const t=s.board[to];
+ return emptyFor(s,to,p.side)?mode!=='capture':t.side!==p.side&&!immune(t)&&mode!=='move';
 }
-function pushMove(s,list,from,to,mode){
- if(!land(s,from,to,mode))return;
- if(s.board[from].type==='turtle'&&farRank(s,s.turn,to)){
-  for(const promote of PROMOTIONS)list.push({kind:'move',from,to,promote});
- }else list.push({kind:'move',from,to});
+function tigerCapture(s,from,side){
+ const [x,y]=xy(s,from),to=pos(s,x,y+(side===0?-1:1));
+ return to>=0&&s.board[to]&&!immune(s.board[to])&&clearStep(s,from,to)?to:null;
 }
-function rayMoves(s,from,def,list){
- const p=s.board[from],[x,y]=xy(s,from),sign=p.side===0?1:-1;
+function pushMove(s,list,from,to,mode,layer,p){
+ if(!land(s,p,to,mode))return;
+ const action={kind:'move',from,to,...(layer?{layer}:{}),...(p.type==='tiger'?{capture:tigerCapture(s,from,p.side)}:{})};
+ if(p.type==='turtle'&&farRank(s,s.turn,to)){
+  for(const promote of PROMOTIONS)list.push({...action,promote});
+ }else list.push(action);
+}
+function rayMoves(s,from,def,list,layer,p){
+ const [x,y]=xy(s,from),sign=p.side===0?1:-1;
  for(const [u,v] of def.dirs){
-  const dx=u*sign,dy=v*sign;let previous=from,max=def.range;
-  for(let k=1;k<=max;k++){
+  const dx=u*sign,dy=v*sign;let previous=from;
+  for(let k=1;k<=def.range;k++){
    const to=pos(s,x+dx*k,y+dy*k);if(to<0||!clearStep(s,previous,to))break;
-   const target=s.board[to];
-   if(target?.side===p.side&&target.type==='turtle'){
-    // Friendly turtle is a pass-through square, never a landing square.
-    // A one-step mover may hop over exactly one adjacent friendly turtle.
-    if(k===1&&def.range===1)max=2;previous=to;continue;
-   }
-   pushMove(s,list,from,to,def.mode);
-   if(target)break;previous=to;
+   pushMove(s,list,from,to,def.mode,layer,p);
+   if(!emptyFor(s,to,p.side))break;previous=to;
   }
  }
 }
-function customMoves(s,from,def,list){
- const p=s.board[from],[x,y]=xy(s,from),sign=p.side===0?1:-1;
+function customMoves(s,from,def,list,layer,p){
+ const [x,y]=xy(s,from),sign=p.side===0?1:-1;
  for(const m of def.moves){
-  const dx=m.x*sign,dy=m.y*sign;
-  let to=pos(s,x+dx,y+dy);if(to<0)continue;
+  const dx=m.x*sign,dy=m.y*sign,to=pos(s,x+dx,y+dy);if(to<0)continue;
   const straight=!dx||!dy||Math.abs(dx)===Math.abs(dy);
   if(straight){
    const d=Math.max(Math.abs(dx),Math.abs(dy)),u=Math.sign(dx),v=Math.sign(dy);
@@ -88,17 +99,12 @@ function customMoves(s,from,def,list){
    for(let k=1;k<=d;k++){
     const next=pos(s,x+u*k,y+v*k);
     if(!clearStep(s,previous,next)){blocked=true;break;}
-    const t=s.board[next];
-    if(k<d&&t&&!(t.side===p.side&&t.type==='turtle')&&!def.jump){blocked=true;break;}
+    if(k<d&&!emptyFor(s,next,p.side)&&!def.jump){blocked=true;break;}
     previous=next;
    }
    if(blocked)continue;
-   if(d===1&&s.board[to]?.side===p.side&&s.board[to].type==='turtle'){
-    const next=pos(s,x+u*2,y+v*2);if(next<0||!clearStep(s,to,next))continue;to=next;
-   }
   }
-  // Non-radial custom leaps have no direct adjacent-edge crossing.
-  pushMove(s,list,from,to,m.mode);
+  pushMove(s,list,from,to,m.mode,layer,p);
  }
 }
 function specialActions(s){
@@ -108,7 +114,7 @@ function specialActions(s){
   const [x,y]=xy(s,from);
   for(const [dx,dy] of ALL){
    const to=pos(s,x+dx,y+dy),t=s.board[to];
-   if(to>=0&&t&&t.side!==s.turn&&t.type!=='rhino'&&clearStep(s,from,to))a.push({kind:'assassinate',from,to});
+   if(to>=0&&t&&t.side!==s.turn&&!immune(t)&&clearStep(s,from,to))a.push({kind:'assassinate',from,to});
   }
  }
  return a;
@@ -119,47 +125,51 @@ export function legalActions(s){
  const mandatory=specialActions(s);if(mandatory.length)return mandatory;
  const a=[];
  for(let from=0;from<s.board.length;from++){
-  const p=s.board[from];if(p?.side!==s.turn)continue;
-  const def=pieceDef(s,p.type);
-  if(ANIMALS[p.type])rayMoves(s,from,def,a);else customMoves(s,from,def,a);
-  const [x,y]=xy(s,from);
-  if(p.type==='tiger'&&!s.tigerUsed){
-   const to=pos(s,x,y+(p.side===0?-1:1)),t=s.board[to];
-   if(to>=0&&t&&t.type!=='rhino'&&clearStep(s,from,to))a.push({kind:'tiger',from,to});
-  }
-  if(p.type==='builder'&&s.cols===4&&s.walls.length<CAP){
-   for(const [dx,dy] of ORTH){const to=pos(s,x+dx,y+dy);if(to>=0&&!wallBetween(s,from,to))a.push({kind:'wall',from,to});}
+  const stack=cellPieces(s.board[from]);
+  for(let layer=0;layer<stack.length;layer++){
+   const p=stack[layer];if(p.side!==s.turn)continue;
+   // Multiple turtles on the same square are interchangeable.
+   if(layer&&stack.slice(0,layer).some(v=>v.type===p.type&&v.side===p.side))continue;
+   const def=pieceDef(s,p.type);
+   if(ANIMALS[p.type])rayMoves(s,from,def,a,layer,p);else customMoves(s,from,def,a,layer,p);
+   const [x,y]=xy(s,from);
+   if(p.type==='builder'&&s.cols===4&&s.walls.length<CAP){
+    for(const [dx,dy] of ORTH){const to=pos(s,x+dx,y+dy);if(to>=0&&!wallBetween(s,from,to))a.push({kind:'wall',from,to,...(layer?{layer}:{})});}
+   }
   }
  }
  for(const type of new Set(s.hands[s.turn])){
-  for(let to=0;to<s.board.length;to++)if(!s.board[to]&&!(type==='turtle'&&farRank(s,s.turn,to)))a.push({kind:'drop',type,to});
+  for(let to=0;to<s.board.length;to++)if(emptyFor(s,to,s.turn)&&!(type==='turtle'&&farRank(s,s.turn,to)))a.push({kind:'drop',type,to});
  }
  // Duplicate custom offsets (including extended hops) need only one UI action.
  return [...new Map(a.map(v=>[actionKey(v),v])).values()];
 }
-export const actionKey=a=>[a.kind,a.from??'',a.to??'',a.type??'',a.promote??''].join('|');
+export const actionKey=a=>[a.kind,a.from??'',a.to??'',a.type??'',a.promote??'',a.layer??0].join('|');
 function capture(n,site,side){
- const t=n.board[site];if(!t)return;
+ const stack=cellPieces(n.board[site]);if(!stack.length||immune(n.board[site]))return;
  n.board[site]=null;
- if(t.type==='king')n.result={winner:1-t.side,reason:'왕 포획'};
- else n.hands[side].push(t.type);
+ for(const t of stack){
+  if(t.type==='king')n.result={winner:1-t.side,reason:'왕 포획'};
+  else n.hands[side].push(t.type);
+ }
 }
-const free=a=>a.kind==='tiger'||a.kind==='assassinate';
+const free=a=>a.kind==='assassinate';
 function apply(s,a){
  const side=s.turn,n={...s,board:s.board.slice(),walls:s.walls.slice(),hands:s.hands.map(h=>h.slice()),assassinsUsed:s.assassinsUsed.slice(),result:null};
  if(a.kind==='move'){
-  const p=n.board[a.from];capture(n,a.to,side);n.board[a.from]=null;n.board[a.to]={side,type:a.promote||p.type};
+  const p=takeLayer(n,a.from,a.layer??0);
+  if(p.type==='tiger'&&a.capture!==null&&a.capture!==undefined)capture(n,a.capture,side);
+  if(n.board[a.to]&&n.board[a.to].side!==side)capture(n,a.to,side);
+  putOn(n,a.to,{side,type:a.promote||p.type});
   if(!n.result&&p.type==='king'&&farRank(n,side,a.to))n.result={winner:side,reason:'왕이 상대 진영 끝줄에 도착'};
  }else if(a.kind==='drop'){
-  n.hands[side].splice(n.hands[side].indexOf(a.type),1);n.board[a.to]={side,type:a.type};
+  n.hands[side].splice(n.hands[side].indexOf(a.type),1);putOn(n,a.to,{side,type:a.type});
  }else if(a.kind==='wall')n.walls.push(edgeKey(a.from,a.to));
  else{
-  capture(n,a.to,side);
-  if(a.kind==='tiger')n.tigerUsed=true;
-  else n.assassinsUsed.push(a.from);
+  capture(n,a.to,side);n.assassinsUsed.push(a.from);
  }
  if(!free(a)){
-  n.turn=1-side;n.ply=s.ply+1;n.tigerUsed=false;n.assassinsUsed=[];
+  n.turn=1-side;n.ply=s.ply+1;n.assassinsUsed=[];
   const key=positionKey(n),count=(s.repeats[key]||0)+1;n.repeats={...s.repeats,[key]:count};
   if(!n.result&&(count>=3||n.ply>=160))n.result={winner:null,reason:count>=3?'같은 상태 3회 반복':'160턴 제한'};
  }
@@ -172,18 +182,20 @@ export function playBeastAction(s,a){
 const values={rhino:6,tiger:4,king:0,turtle:3,builder:3,owl:5,assassin:5,boar:5};
 function evaluate(s){
  let v=0;
- for(let i=0;i<s.board.length;i++){
-  const p=s.board[i];if(!p)continue;const sign=p.side===1?1:-1,y=Math.floor(i/s.cols),progress=p.side===0?3-y:y;
+ for(let i=0;i<s.board.length;i++)for(const p of cellPieces(s.board[i])){
+  const sign=p.side===1?1:-1,y=Math.floor(i/s.cols),progress=p.side===0?3-y:y;
   v+=sign*((values[p.type]??4)*25+(p.type==='king'?progress*34:p.type==='turtle'?progress*12:0));
  }
  for(let side=0;side<2;side++)v+=(side===1?1:-1)*s.hands[side].reduce((n,t)=>n+(values[t]??4)*18,0);
  return v;
 }
 function priority(s,a){
- const t=s.board[a.to],p=s.board[a.from];
- if(t?.type==='king'&&a.kind!=='wall')return t.side===s.turn?-10000:10000;
+ const p=pieceAt(s,a.from,a.layer??0),victims=a.kind==='assassinate'||a.kind==='move'&&s.board[a.to]?.side!==s.turn?cellPieces(s.board[a.to]):[];
+ if(a.kind==='move'&&a.capture!==null&&a.capture!==undefined)victims.push(...cellPieces(s.board[a.capture]));
+ if(victims.some(t=>t.type==='king'&&t.side===s.turn))return -10000;
+ if(victims.some(t=>t.type==='king'&&t.side!==s.turn))return 10000;
  if(p?.type==='king'&&a.kind==='move'&&farRank(s,p.side,a.to))return 10000;
- return (a.kind==='assassinate'?70:a.kind==='tiger'?40:0)+(t&&t.side!==s.turn&&a.kind!=='wall'?180:0)+(a.promote?90:0)+(p?.type==='king'&&a.kind==='move'?15:0);
+ return (a.kind==='assassinate'?70:0)+victims.reduce((sum,t)=>sum+(t.side!==s.turn?180:-40),0)+(a.promote?90:0)+(p?.type==='king'&&a.kind==='move'?15:0);
 }
 export function chooseBeastAI(s,difficulty='normal',random=Math.random){
  const moves=legalActions(s);if(!moves.length)return null;

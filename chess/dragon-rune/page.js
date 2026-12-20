@@ -1,6 +1,6 @@
 import {initAccount,member,isAdmin,openAccount,purchaseTokenBalance,redeemItemWithToken} from '../account.js?v=dragon-page-20261220';
 import {tokenOwns} from '../purchase-tokens.js';
-import {initBeastArena} from '../beast-arena.js?v=20261220-arrows';
+import {initBeastArena} from '../beast-arena.js?v=20261220-stack';
 import {initDragonArena} from '../dragon-arena.js?v=20261220-arrows';
 const $=id=>document.getElementById(id),mount=$('arenaMount');
 const modes={

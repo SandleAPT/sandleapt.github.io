@@ -98,3 +98,15 @@ footer{margin:26px 0 0;border-top:1px solid #465749;display:flex;gap:10px;justif
 @media(max-width:780px){.movement-legend{font-size:10px;gap:4px 9px;margin-bottom:7px}.dr-movement-arrow{border-radius:3px;width:13px;height:13px;font-size:17px}.dr-movement-arrow[data-count="2"]{width:16px;font-size:17px}.legend-arrow{height:15px;min-width:16px;font-size:17px}}
 
 .arena-embedded .dr-target-dot{z-index:4}
+
+/* Two or more allied pieces on a turtle square. The full tile switches to
+   the chosen occupant, and the corner tag always shows the other piece. */
+#beastArena.arena-embedded .beast-stack-badge{position:absolute;z-index:4;bottom:1px;right:1px;display:flex;align-items:center;gap:1px;padding:1px 3px;background:#213c2e;color:#ecf5e7;border:1px solid #cfbd86;border-radius:5px;max-width:88%;font-size:9px;font-weight:800;pointer-events:none;line-height:1.2;box-shadow:0 1px 3px #0006}
+#beastArena.arena-embedded .beast-stack-badge .beast-portrait{width:24px;height:24px;display:block;flex:0 0 24px;font-size:16px;text-align:center}
+#beastArena.arena-embedded .beast-stacked .beast-piece-name{text-align:left;padding-left:3px}
+#beastArena.arena-embedded .beast-stack-choices{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:7px 0;padding:7px;background:#142922;border:1px solid #5a7760;border-radius:8px;font-size:12px}
+#beastArena.arena-embedded .beast-stack-choices button{padding:4px 9px;border-radius:6px}
+#beastArena.arena-embedded .beast-stack-choices [aria-pressed=true]{background:#dcca96;color:#21392d;border-color:#f4d99f}
+#beastArena.arena-embedded .beast-tiger-capture{outline:3px solid #bc4a36;outline-offset:-3px}
+#beastArena.arena-embedded .beast-tiger-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:#9c4836;color:#fff4df;padding:2px 5px;border-radius:4px;font-size:12px;pointer-events:none;box-shadow:0 2px 5px #0008}
+@media(max-width:780px){#beastArena.arena-embedded .beast-stack-badge{font-size:8px;padding:1px 2px}#beastArena.arena-embedded .beast-stack-badge .beast-portrait{width:17px;height:17px;flex-basis:17px}}

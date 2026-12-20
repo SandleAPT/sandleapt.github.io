@@ -28,6 +28,11 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  c.open();assert.equal(cells().length,12);assert.match(cells()[7].attrs['aria-label'],/거북이/);
  click(7,4);assert.match($('turn').textContent,/AI/);assert.equal(timers.size,1);const [tid,fn]=timers.entries().next().value;timers.delete(tid);fn();assert.match($('turnCount').textContent,/2턴/);
  $('mode').value='local';$('mode').onchange();$('newGame').onclick();
+ click(10,7);assert.match(cells()[7].attrs['aria-label'],/왕 \+ 거북이 겹침/);assert.equal($('blueCount').textContent,'4개');
+ click(2,5);
+ cells()[7].onclick();assert.equal($('stackChoices').hidden,false);
+ const turtle=$('stackChoices').children.find(e=>e.textContent==='거북이');assert.ok(turtle&&!turtle.disabled);turtle.onclick();assert.match(cells()[4].className,/dr-target/);cells()[4].onclick();assert.match(cells()[7].attrs['aria-label'],/아쿠아 왕/);assert.doesNotMatch(cells()[7].attrs['aria-label'],/겹침/);
+ $('newGame').onclick();
  click(7,4);assert.equal($('blueHand').children[0].textContent.includes('거북이'),true);
  click(1,3);click(4,1);assert.equal($('promotion').hidden,false);assert.equal($('promotionChoices').children.length,3);$('promotionChoices').children[0].onclick();assert.match(cells()[1].attrs['aria-label'],/부엉이/);
  $('blueHand').children[0].onclick();assert.equal($('blueHand').children[0].disabled,true);
@@ -51,6 +56,6 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  click(7,4);assert.equal(timers.size,1);embedded.close();assert.equal(mount.children[0].hidden,true);assert.equal(timers.size,0);
  embedded.open();assert.equal(timers.size,1);embedded.close();
  const html=read('index.html');assert.match(html,/id="dragonArenaOpen" href="\.\/dragon-rune\/" target="_blank"/);
- assert.match(read('dragon-rune/page.js'),/import .*from '\.\.\/beast-arena\.js\?v=20261220-arrows'/);
+ assert.match(read('dragon-rune/page.js'),/import .*from '\.\.\/beast-arena\.js\?v=20261220-stack'/);
  console.log('Beast UI integration PASS: AI, two sizes, capture/hand, promotion chooser, four shared walls, custom lineup and legacy data preservation');
 })().catch(e=>{console.error(e);process.exitCode=1;});
