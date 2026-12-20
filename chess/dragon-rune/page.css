@@ -80,3 +80,21 @@ footer{margin:26px 0 0;border-top:1px solid #465749;display:flex;gap:10px;justif
 }
 @media(max-width:350px){.rune-shell{padding-left:8px;padding-right:8px}.crest{display:none}.brand h1{font-size:22px}.brand p{font-size:9px}.account-chip{gap:4px}.account-info strong{max-width:55px}.mode-picker button small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Move markings live on the illustrated piece, not on its destination cells. */
+.movement-legend{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin:0 0 10px;color:#c9d3c8;font-size:11px}
+.movement-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.dr-movement-arrows{position:absolute;inset:0 0 14px;pointer-events:none;z-index:2;display:block}
+.dr-movement-arrow,.legend-arrow{display:grid;place-items:center;border:1px solid #f5e6cbcf;background:#30483a;color:#fff8e8;font-family:Arial,sans-serif;font-weight:900;line-height:1;letter-spacing:-1px;text-shadow:none;border-radius:5px;box-shadow:0 1px 2px #0006}
+.dr-movement-arrow{position:absolute;left:var(--arrow-x);top:var(--arrow-y);transform:translate(-50%,-50%) rotate(var(--arrow-angle));width:clamp(12px,2.2vw,20px);height:clamp(12px,2.2vw,20px);font-size:clamp(15px,2.6vw,23px);padding:0 2px 2px 0}
+.dr-movement-arrow[data-count="2"]{width:clamp(15px,2.6vw,23px);letter-spacing:-2px}
+.dr-movement-arrow[data-mode="move"],.legend-arrow[data-mode="move"]{background:#185f76;color:#e5f8ff}
+.dr-movement-arrow[data-mode="capture"],.dr-movement-arrow[data-mode="special"],.legend-arrow[data-mode="special"]{background:#9c4836;color:#fff0d9}
+.dr-movement-arrow[data-exact="true"],.legend-arrow[data-exact="true"]{border:1px dashed #fff8ed}
+.legend-arrow{min-width:19px;height:17px;padding:0 3px 2px 1px;font-size:19px}
+#dragonArena.arena-embedded .dr-board .dr-piece{width:94%;height:94%;max-width:none;aspect-ratio:auto;font-size:clamp(22px,5vw,38px)}
+#dragonArena.arena-embedded .dr-movement-arrows{inset:0}
+#beastArena.arena-embedded .beast-illustrated .beast-portrait{max-height:calc(100% - 24px);max-width:82%;inset:0 0 14px}
+@media(max-width:780px){.movement-legend{font-size:10px;gap:4px 9px;margin-bottom:7px}.dr-movement-arrow{border-radius:3px;width:13px;height:13px;font-size:17px}.dr-movement-arrow[data-count="2"]{width:16px;font-size:17px}.legend-arrow{height:15px;min-width:16px;font-size:17px}}
+
+.arena-embedded .dr-target-dot{z-index:4}

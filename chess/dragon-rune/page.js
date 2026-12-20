@@ -1,7 +1,7 @@
 import {initAccount,member,isAdmin,openAccount,purchaseTokenBalance,redeemItemWithToken} from '../account.js?v=dragon-page-20261220';
 import {tokenOwns} from '../purchase-tokens.js';
-import {initBeastArena} from '../beast-arena.js?v=20261220-standalone';
-import {initDragonArena} from '../dragon-arena.js?v=20261220-standalone';
+import {initBeastArena} from '../beast-arena.js?v=20261220-arrows';
+import {initDragonArena} from '../dragon-arena.js?v=20261220-arrows';
 const $=id=>document.getElementById(id),mount=$('arenaMount');
 const modes={
  beast:['신수 대전','왕을 지키고 상대 진영 끝줄에 먼저 도달해.'],
@@ -33,7 +33,7 @@ try{
   }
   current=next;for(const b of document.querySelectorAll('.mode-picker button'))b.setAttribute('aria-pressed',String(b.dataset.mode===next));
   $('modeTitle').textContent=modes[next][0];$('modeDescription').textContent=modes[next][1];
-  $('gameShortcut').hidden=next==='studio';
+  $('gameShortcut').hidden=next==='studio';$('movementLegend').hidden=next==='studio';
   history.replaceState(null,'',location.pathname+location.search+(next==='beast'?'':'#'+next));
  }
  for(const b of document.querySelectorAll('.mode-picker button'))b.onclick=()=>selectMode(b.dataset.mode);

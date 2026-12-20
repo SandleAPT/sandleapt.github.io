@@ -1,5 +1,10 @@
 # 공동 작업 현황
 
+### CHESS-20261220-DRAGON-PAGE.1 — 기물 행마법 표시
+
+- GPT, 완료(코드/자동검증), 2026-12-20 17:46:02 KST. 사용자 요청: 드래곤 룬 전용 페이지의 기물 위에 이동 방향 화살표, 두 칸은 두 화살표. 엔진의 기존 정의에서 직접 생성하며 상대편 180° 회전, 이동만/이동·포획/특수 포획 구분, 정확히 2칸은 점선, 커스텀의 혼합 방향/거리 지원. 실제 가능한 행동 표시와 구분. 신수 대전/룬 대전 및 제작소 미리보기; 기존 그림, 룰·AI·계정·구매토큰·저장 데이터 변경 없음. 캐시 키 함께 변경.
+- 변경: chess/movement-arrows.js, movement-arrows.test.cjs, beast-arena.js, dragon-arena.js, beast-arena.ui.test.cjs, dragon-arena.ui.test.cjs, dragon-arena.test.cjs, dragon-rune/{index.html,page.js,page.css}, docs/WORK_STATUS.md. 검증: movement-arrows (8종·양진영·특수·정확/최대 2칸·커스텀), beast 15, dragon 14, UI 2종, standalone, March 27 통과. 배포 후 공개 화면 확인. iPhone 실기기 및 실계정은 미검증.
+
 ### CHESS-20261220-DRAGON-PAGE — 드래곤 룬 전용 화면
 
 - GPT, 완료(코드/자동검증), 2026-12-20 KST. 사용자 요청으로 체스웹 모달 중심 디자인 대신 /chess/dragon-rune/ 독립 페이지 추가. 신수 대전·룬 대전·기물 제작소 탭 전환 시 대국 유지, 체스웹에서 별도 탭으로 열기. 신수 기물 8종 오리지널 일러스트 WebP 아틀라스 및 반응형 보드/보유 기물/도감/진화 화면 디자인. 게스트 기본 대국 가능; 기존 계정 및 구매토큰 1개 해금/기물 데이터 유지. 기존 엔진·체스 Elo·보상·3월 이벤트 일정·저장 스키마 변경 없음.

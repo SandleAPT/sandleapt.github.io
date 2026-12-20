@@ -1,3 +1,4 @@
+import {appendMovementArrows} from './movement-arrows.js?v=20261220-arrows';
 import {ANIMALS,PROMOTIONS,baseLineup,createBeastGame,legalActions,playBeastAction,chooseBeastAI,pieceDef,wallBetween,wallCountMax} from './beast-rules.js?v=20261220-beast';
 import {readDesigns} from './dragon-store.js?v=20261220-dragon';
 const teams=['아쿠아','코랄'],teamColors=['#5bd5d9','#fa8d83'];
@@ -67,7 +68,7 @@ export function initBeastArena({member,tokenOwns,openLegacy,mount=null}){
  }
  function mark(type,side){
   const p=pieceDef(s,type),el=document.createElement('span');el.className='dr-piece beast-piece';el.style.setProperty('--team',teamColors[side]);el.style.setProperty('--gem',p.color||'#f6e7b8');el.title=p.name;
-  if(embedded){el.className+=' beast-illustrated';el.append(portrait(type));const label=document.createElement('span');label.className='beast-piece-name';label.textContent=p.name;el.append(label);}
+  if(embedded){el.className+=' beast-illustrated';el.append(portrait(type));const label=document.createElement('span');label.className='beast-piece-name';label.textContent=p.name;el.append(label);appendMovementArrows(el,p,side,type,document);}
   else el.textContent=p.icon;
   return el;
  }

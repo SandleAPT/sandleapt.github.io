@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(/^import .*;\s*$/gm,'').replace(/\bexport /g,'');
 (async()=>{
- const rules=await import('./dragon-rules.js'),store=await import('./dragon-store.js');
+ const rules=await import('./dragon-rules.js'),store=await import('./dragon-store.js'),arrows=await import('./movement-arrows.js');
  const nodes=new Map(),events=new Map(),timers=new Map();let timerId=0,account='u',login=0;
  class Element{
   constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.style={setProperty(){}};this.attrs={};this.value='';this.checked=false;this.hidden=false;this.disabled=false;this.textContent='';this.listeners={};}
@@ -25,7 +25,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  const data=new Map(),localStorage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};globalThis.localStorage=localStorage;
  const wallet=new Function('localStorage','window','Event',clean(read('purchase-tokens.js'))+';return {tokenWallet,tokenOwns,grantAchievementToken,redeemPurchaseToken};')(localStorage,window,Event);
  wallet.grantAchievementToken('u','fixture-token');
- const deps={...rules,...store,document,window,setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
+ const deps={...rules,...store,...arrows,document,window,setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
  const init=new Function(...Object.keys(deps),clean(read('dragon-arena.js'))+';return initDragonArena;')(...Object.values(deps));
  const controller=init({member:()=>account?{id:account}:null,isAdmin:()=>false,openAccount:()=>login++,tokenOwns:wallet.tokenOwns,tokenBalance:()=>wallet.tokenWallet(account).balance,redeemToken:product=>wallet.redeemPurchaseToken(account,product)});
  const $=k=>nodes.get(k),cells=()=>$('board').children;
@@ -50,6 +50,9 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  inline.open('studio');assert.equal(mount.children[0].tagName,'section');assert.equal(mount.children[0].hidden,false);
  $('unlock').onclick();assert.equal(login,2);assert.equal(mount.children[0].hidden,false);
  account='u';window.dispatchEvent(new Event('jiho-account-change'));inline.open('studio');assert.equal($('editor').hidden,false);assert.equal(wallet.tokenWallet('u').spent,1);
- inline.open('play');assert.equal($('gamePane').hidden,false);inline.close();assert.equal(mount.children[0].hidden,true);
+ inline.open('play');assert.equal($('gamePane').hidden,false);
+ const arrowsOn=i=>cells()[i].children[0].children.find(e=>e.className==='dr-movement-arrows').children;
+ assert.ok(arrowsOn(9).some(e=>e.textContent==='››'&&e.dataset.y==='-2'));
+ assert.ok(arrowsOn(2).some(e=>e.textContent==='››'&&e.dataset.y==='2'));inline.close();assert.equal(mount.children[0].hidden,true);
  console.log('UI integration PASS: 3x4/4x4, AI reply, token once, movement editor, saved lineup, account separation, login, close cancels AI');
 })().catch(e=>{console.error(e);process.exitCode=1;});

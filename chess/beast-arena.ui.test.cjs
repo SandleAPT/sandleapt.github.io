@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(/^import .*;\s*$/gm,'').replace(/\bexport /g,'');
 (async()=>{
- const rules=await import('./beast-rules.js'),store=await import('./dragon-store.js');
+ const rules=await import('./beast-rules.js'),store=await import('./dragon-store.js'),arrows=await import('./movement-arrows.js');
  const nodes=new Map(),events=new Map(),timers=new Map();let timerId=0,account='u',legacy=0,unlocked=true;
  class Element{
   constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.style={setProperty(){}};this.attrs={};this.value='';this.hidden=false;this.disabled=false;this.textContent='';this.listeners={};}
@@ -21,7 +21,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  const map=new Map();globalThis.localStorage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,String(v))};
  const custom={id:'custom-star',name:'별',icon:'✦',color:'#f6bd62',jump:false,moves:[{x:0,y:-2,mode:'both'}]};assert.ok(store.saveDesign('u',custom,0).ok);
  const before=localStorage.getItem(store.DESIGN_PREFIX+'u');
- const deps={...rules,...store,document,window,setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
+ const deps={...rules,...store,...arrows,document,window,setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
  const init=new Function(...Object.keys(deps),clean(read('beast-arena.js'))+';return initBeastArena;')(...Object.values(deps));
  const c=init({member:()=>account?{id:account}:null,tokenOwns:()=>unlocked,openLegacy:()=>legacy++});
  const $=k=>nodes.get(k),cells=()=>$('board').children,click=(from,to)=>{cells()[from].onclick();assert.match(cells()[to].className,/dr-target/);cells()[to].onclick();};
@@ -45,9 +45,12 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  assert.equal(mount.children[0].tagName,'section');assert.equal(mount.children[0].hidden,true);
  embedded.open();assert.equal(mount.children[0].hidden,false);assert.equal(cells().length,12);
  const art=cells()[9].children[0].children[0];assert.match(art.className,/beast-art/);
+ const marks=i=>cells()[i].children[0].children.find(e=>e.className==='dr-movement-arrows').children;
+ assert.equal(marks(9).length,4);assert.equal(marks(7)[0].dataset.y,'-1');assert.equal(marks(4)[0].dataset.y,'1');
+ assert.ok(marks(0).some(e=>e.dataset.mode==='special'&&e.dataset.y==='1'));
  click(7,4);assert.equal(timers.size,1);embedded.close();assert.equal(mount.children[0].hidden,true);assert.equal(timers.size,0);
  embedded.open();assert.equal(timers.size,1);embedded.close();
  const html=read('index.html');assert.match(html,/id="dragonArenaOpen" href="\.\/dragon-rune\/" target="_blank"/);
- assert.match(read('dragon-rune/page.js'),/import .*from '\.\.\/beast-arena\.js\?v=20261220-standalone'/);
+ assert.match(read('dragon-rune/page.js'),/import .*from '\.\.\/beast-arena\.js\?v=20261220-arrows'/);
  console.log('Beast UI integration PASS: AI, two sizes, capture/hand, promotion chooser, four shared walls, custom lineup and legacy data preservation');
 })().catch(e=>{console.error(e);process.exitCode=1;});

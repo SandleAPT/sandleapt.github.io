@@ -1,3 +1,4 @@
+import {appendMovementArrows} from './movement-arrows.js?v=20261220-arrows';
 import {STUDIO_PRODUCT,ICONS,COLORS,CORE,DEFAULTS,defaultLineup,createGame,rune,movesFrom,playMove,chooseAI} from './dragon-rules.js?v=20261220-dragon';
 import {DESIGN_PREFIX,readDesigns,saveDesign} from './dragon-store.js?v=20261220-dragon';
 const sideNames=['아쿠아','코랄'];
@@ -73,9 +74,9 @@ export function initDragonArena({member,isAdmin,openAccount,tokenOwns,tokenBalan
   $('difficultyLabel').hidden=$('mode').value!=='ai';
   say('lineupNote',owns()?'직접 만든 기물도 편성할 수 있어.':'기본 기물은 무료야. 제작소는 토큰 1개로 해금할 수 있어.');
  }
- function mark(piece,side){
+ function mark(piece,side,showMoves=false){
   const span=document.createElement('span');span.className='dr-piece';span.style.setProperty('--team',sideColor[side]);span.style.setProperty('--gem',piece.color);
-  span.textContent=piece.icon;span.title=piece.name;return span;
+  span.textContent=piece.icon;span.title=piece.name;if(embedded&&showMoves)appendMovementArrows(span,piece,side,piece.id,document);return span;
  }
  function describe(piece){
   const box=$('pieceInfo');box.replaceChildren();
@@ -99,7 +100,7 @@ export function initDragonArena({member,isAdmin,openAccount,tokenOwns,tokenBalan
    button.type='button';button.className='dr-cell'+((Math.floor(i/game.cols)+i%game.cols)%2?' dr-dark':'')+(rune(game.cols,i)?' dr-rune':'')+(selected===i?' dr-selected':'')+(target?' dr-target':'')+(last&&(last.from===i||last.to===i)?' dr-last':'');
    const coord='ABCD'[i%game.cols]+(4-Math.floor(i/game.cols));
    button.setAttribute('aria-label',coord+(rune(game.cols,i)?' 룬칸':'')+(p?' '+sideNames[p.side]+' '+p.def.name:' 빈 칸')+(target?' 이동 가능':''));
-   if(p)button.append(mark(p.def,p.side));
+   if(p)button.append(mark(p.def,p.side,true));
    if(target){const dot=document.createElement('span');dot.className='dr-target-dot';button.append(dot);}
    button.onclick=()=>{
     if(game.result||aiTurn){if(p){inspected=p;describe(p);}return;}
@@ -160,7 +161,7 @@ export function initDragonArena({member,isAdmin,openAccount,tokenOwns,tokenBalan
    $('pattern').append(e);
   }
  }
- function renderPreview(){const box=$('preview');box.replaceChildren(mark(draft,0));}
+ function renderPreview(){const box=$('preview');box.replaceChildren(mark(draft,0,true));}
  function renderEditor(){
   renderLibrary();$('name').value=draft.name;$('icon').value=draft.icon;$('color').value=draft.color;$('jump').checked=draft.jump;
   $('savePiece').disabled=!!library.broken;$('addPiece').disabled=!!library.broken||library.pieces.length>=24;

@@ -96,7 +96,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   for(const name of ['index.html','scenario.html'])assert.match(fs.readFileSync(path.join(__dirname,name),'utf8'),/"\.\/purchase-tokens\.js":"\.\/purchase-tokens\.js\?v=20261220-dragon"/);
   assert.match(fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),/id="dragonArenaOpen" href="\.\/dragon-rune\/"/);
   assert.match(fs.readFileSync(path.join(__dirname,'dragon-rune/index.html'),'utf8'),/"\.\.\/purchase-tokens\.js":"\.\.\/purchase-tokens\.js\?v=20261220-dragon"/);
-  assert.match(fs.readFileSync(path.join(__dirname,'dragon-rune/page.js'),'utf8'),/import .*from '\.\.\/dragon-arena\.js\?v=20261220-standalone'/);
+  assert.match(fs.readFileSync(path.join(__dirname,'dragon-rune/page.js'),'utf8'),/import .*from '\.\.\/dragon-arena\.js\?v=20261220-arrows'/);
  });
  console.log(count+' Dragon Rune checks passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
