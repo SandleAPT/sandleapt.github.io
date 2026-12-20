@@ -21,6 +21,7 @@ const a=require('node:assert/strict');
  // Each glyph's angle must follow its board displacement, including diagonals.
  const expected=[[-1,-1,-135],[0,-1,-90],[1,-1,-45],[-1,0,180],[1,0,0],[-1,1,135],[0,1,90],[1,1,45]];
  for(const [x,y,angle] of expected){
+  a.equal(find(m('king'),x,y).left,50+x*34);a.equal(find(m('king'),x,y).top,50+y*34);
   a.equal(find(m('king'),x,y).angle,angle);
   a.equal(find(m('king',1),x,y).angle,angle);
  }

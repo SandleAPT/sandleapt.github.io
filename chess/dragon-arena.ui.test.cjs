@@ -28,9 +28,10 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  const deps={...rules,...store,...arrows,document,window,setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
  const init=new Function(...Object.keys(deps),clean(read('dragon-arena.js'))+';return initDragonArena;')(...Object.values(deps));
  const controller=init({member:()=>account?{id:account}:null,isAdmin:()=>false,openAccount:()=>login++,tokenOwns:wallet.tokenOwns,tokenBalance:()=>wallet.tokenWallet(account).balance,redeemToken:product=>wallet.redeemPurchaseToken(account,product)});
+ const infoText=e=>[e.textContent,...e.children.map(infoText)].join(' ');
  const $=k=>nodes.get(k),cells=()=>$('board').children;
  controller.open();assert.equal(cells().length,12);
- cells()[9].onclick();assert.match(cells()[6].className,/dr-target/);cells()[6].onclick();
+ cells()[9].onclick();assert.match(infoText($('pieceInfo')),/섬광창.*행마법.*위 2칸.*특수능력/);assert.match(cells()[6].className,/dr-target/);cells()[6].onclick();
  assert.match($('turn').textContent,/AI/);assert.equal(timers.size,1);const [tid,fn]=timers.entries().next().value;timers.delete(tid);fn();assert.match($('turnCount').textContent,/2턴/);
  $('size').value='4';$('size').onchange();$('mode').value='local';$('mode').onchange();$('newGame').onclick();assert.equal(cells().length,16);
  $('studioTab').onclick();assert.equal($('editor').hidden,true);$('unlock').onclick();assert.equal($('editor').hidden,false);assert.equal(wallet.tokenWallet('u').balance,0);

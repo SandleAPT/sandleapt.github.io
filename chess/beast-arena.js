@@ -1,4 +1,4 @@
-import {beastPortrait,beastMark} from './beast-art.js?v=20261220-land';
+import {beastPortrait,beastMark,showBeastInfo} from './beast-art.js?v=20261220-info';
 import {ANIMALS,PROMOTIONS,baseLineup,createBeastGame,legalActions,playBeastAction,chooseBeastAI,pieceDef,cellPieces,pieceAt,visibleCell,wallBetween,wallCountMax} from './beast-rules.js?v=20261220-land';
 import {readDesigns} from './dragon-store.js?v=20261220-dragon';
 const teams=['아쿠아','코랄'];
@@ -9,13 +9,13 @@ const HTML=`
  <section class="dr-play">
   <div class="dr-score"><div><span class="dr-team coral">코랄</span><small data-b="redCount"></small></div><div><strong data-b="turn"></strong><small data-b="turnCount"></small></div><div><span class="dr-team aqua">아쿠아</span><small data-b="blueCount"></small></div></div>
   <div class="beast-hand"><span>코랄 보유 기물</span><div data-b="redHand"></div></div>
+  <div data-b="pieceInfo" class="dr-piece-info dr-inspector" aria-live="polite"></div>
   <div data-b="board" class="dr-board beast-board" role="group" aria-label="신수 대전 게임판"></div>
   <div class="beast-hand"><span>아쿠아 보유 기물</span><div data-b="blueHand"></div></div>
   <div class="beast-controls"><button data-b="wallMode" hidden>🔨 벽 설치</button><button data-b="cancel" hidden>선택 취소</button><strong data-b="walls">벽 0 / 4</strong></div>
   <div data-b="stackChoices" class="beast-stack-choices" hidden></div>
   <div data-b="promotion" class="beast-promotion" hidden><strong>거북이 진화 선택</strong><div data-b="promotionChoices"></div></div>
   <p data-b="message" class="dr-message" role="status" aria-live="polite"></p>
-  <div data-b="pieceInfo" class="dr-piece-info"></div>
  </section>
  <aside class="dr-side">
   <h3>새 대국 설정</h3>
@@ -36,12 +36,12 @@ export function initBeastArena({member,tokenOwns,openLegacy,mount=null,variant='
  const show=()=>{if(embedded)dialog.hidden=false;else if(!dialog.open)dialog.showModal();};
  const hide=()=>{if(embedded){dialog.hidden=true;clearTimer();}else if(dialog.open)dialog.close();};
  const $=k=>dialog.querySelector('[data-b="'+k+'"]');
- let s=createBeastGame(3,null,[],variant),mode='ai',difficulty='normal',selected=null,selectedLayer=0,drop=null,wallMode=false,pending=null,last=null,notice='',timer=null,serial=0;
+ let s=createBeastGame(3,null,[],variant),mode='ai',difficulty='normal',selected=null,selectedLayer=0,inspected=null,drop=null,wallMode=false,pending=null,last=null,notice='',timer=null,serial=0;
  let identity=member()?.id||null;
  const id=()=>member()?.id||null,owns=()=>!!id()&&tokenOwns(id(),'dragon-studio');
  const say=(k,v)=>{$(k).textContent=v;};
  const clearTimer=()=>{if(timer!==null)clearTimeout(timer);timer=null;serial++;};
- const clearSelection=()=>{selected=null;selectedLayer=0;drop=null;wallMode=false;pending=null;};
+ const clearSelection=()=>{selected=null;selectedLayer=0;inspected=null;drop=null;wallMode=false;pending=null;};
  const reset=(cols,lineup,custom)=>{s=createBeastGame(cols,lineup,custom||[],variant);mode=$('mode').value;difficulty=$('difficulty').value;clearTimer();clearSelection();last=null;notice='';};
  function library(){const data=readDesigns(id());return owns()&&!data.broken?data.pieces:[];}
  function renderLineup(preserve=true){
@@ -70,13 +70,10 @@ export function initBeastArena({member,tokenOwns,openLegacy,mount=null,variant='
    if(embedded){b.append(portrait(type));const info=document.createElement('span');info.textContent=label;b.append(info);b.setAttribute('aria-label',label);}
    else b.textContent=p.icon+' '+label;
    const allowed=side===s.turn&&!aiTurn&&actions.some(a=>a.kind==='drop'&&a.type===type);b.disabled=!allowed;b.className=drop===type&&side===s.turn?'active':'';
-   b.onclick=()=>{if(!allowed)return;selected=null;selectedLayer=0;wallMode=false;pending=null;drop=drop===type?null:type;render();};box.append(b);
+   b.onclick=()=>{if(!allowed)return;selected=null;selectedLayer=0;wallMode=false;pending=null;drop=drop===type?null:type;inspected=drop?{type,side}:null;render();};box.append(b);
   }
  }
- function describe(p){
-  if(!p){say('pieceInfo','기물을 누르면 이동 능력을 볼 수 있어.');return;}
-  const def=pieceDef(s,p.type);say('pieceInfo',def.icon+' '+def.name+' · '+(def.note||'커스텀 기물: '+def.moves.map(m=>'('+m.x+','+m.y+') '+({both:'이동/공격',move:'이동',capture:'공격'}[m.mode])).join(' · ')));
- }
+ function describe(p){showBeastInfo($('pieceInfo'),p,p?pieceDef(s,p.type):null,document);}
  function render(){
   const actions=legalActions(s),aiTurn=mode==='ai'&&s.turn===1&&!s.result,mandatory=actions.some(a=>a.kind==='assassinate');
   const viewer=mode==='ai'?0:s.turn;
@@ -103,7 +100,7 @@ export function initBeastArena({member,tokenOwns,openLegacy,mount=null,variant='
    if(down){const e=document.createElement('span');e.className='beast-wall down';b.append(e);}
    if(isTarget){const e=document.createElement('span');e.className='dr-target-dot'+(available[0].kind==='wall'?' wall-target':available[0].kind==='assassinate'?' special-target':'');b.append(e);}
    b.onclick=()=>{
-    if(s.result||aiTurn){if(p)describe(p);return;}
+    if(s.result||aiTurn){if(p){inspected=p;describe(p);}return;}
     if(tigerTargets.has(i)&&!isTarget)return;
     if(isTarget){
      if(available.length>1&&available.every(a=>a.promote)){pending=available;render();return;}
@@ -116,7 +113,7 @@ export function initBeastArena({member,tokenOwns,openLegacy,mount=null,variant='
      else if(selected===i){selected=null;selectedLayer=0;}
      else{selected=i;selectedLayer=options[0];}
     }else{selected=null;selectedLayer=0;}
-    render();if(p)describe(selected===i?pieceAt(s,i,selectedLayer):p);
+    inspected=p;render();
    };board.append(b);
   }
   $('wallMode').hidden=selected===null||pieceAt(s,selected,selectedLayer)?.type!=='builder'||s.cols!==4;
@@ -138,7 +135,7 @@ export function initBeastArena({member,tokenOwns,openLegacy,mount=null,variant='
   say('turnCount',s.cols+'×4 · '+(mode==='ai'?'AI 대국':'2인 대국')+' · '+s.ply+'턴');
   say('blueCount',s.board.map(p=>visibleCell(p,viewer)).flatMap(cellPieces).filter(p=>p.side===0).length+(viewer===0?'개':'개 보임'));say('redCount',s.board.map(p=>visibleCell(p,viewer)).flatMap(cellPieces).filter(p=>p.side===1).length+(viewer===1?'개':'개 보임'));
   say('message',s.result?s.result.reason:pending?'진화할 기물을 선택해 줘.':mandatory?'암살자 특수 포획을 먼저 해야 해.':aiTurn?'AI가 행동을 고르는 중…':wallMode?'건설자와 인접한 경계를 선택해.':tigerTargets.size?'대각선 이동과 동시에 빨간 표시의 정면 기물을 잡아.':notice||'왕을 지키며 상대 끝줄까지 전진해!');
-  hand(0,actions,aiTurn);hand(1,actions,aiTurn);describe(selected===null?null:pieceAt(s,selected,selectedLayer));
+  hand(0,actions,aiTurn);hand(1,actions,aiTurn);describe(selected===null?inspected:pieceAt(s,selected,selectedLayer));
  }
  function accept(a){
   const n=playBeastAction(s,a);if(!n)return;

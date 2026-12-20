@@ -1,5 +1,5 @@
 import {createBeastGame,legalActions,playBeastAction,visibleCell,cellPieces,ANIMALS,wallBetween} from './beast-rules.js?v=20261220-land';
-import {beastMark,beastPortrait} from './beast-art.js?v=20261220-land';
+import {beastMark,beastPortrait,showBeastInfo} from './beast-art.js?v=20261220-info';
 // Each exercise uses the actual game engine. An incorrect action leaves the
 // puzzle intact, so the learner can try as often as they wish.
 const piece=(side,type)=>({side,type});
@@ -22,6 +22,7 @@ export function initBeastTutorial({mount,onPlay}){
  const root=document.createElement('section');root.id='beastTutorial';root.className='arena-embedded tutorial-panel';root.hidden=true;root.innerHTML=`
  <div class="tutorial-card"><div class="tutorial-meta"><strong data-t="step"></strong><span data-t="progress"></span></div>
  <h3 data-t="title"></h3><p data-t="instruction"></p>
+ <div data-t="pieceInfo" class="dr-piece-info dr-inspector" aria-live="polite"></div>
  <div data-t="board" class="dr-board beast-board" aria-label="튜토리얼 게임판" role="group"></div>
  <div data-t="promotion" class="beast-promotion" hidden><strong>진화 선택</strong><div data-t="choices"></div></div>
  <p data-t="notice" class="dr-message" role="status" aria-live="polite"></p>
@@ -29,13 +30,13 @@ export function initBeastTutorial({mount,onPlay}){
  <div data-t="nav" class="tutorial-nav" aria-label="연습 단계"></div></div>`;
  mount.append(root);
  const $=k=>root.querySelector('[data-t="'+k+'"]');
- let index=0,s=tutorialPosition(0),selected=null,pending=null,done=false,viewer=0,wall=false,notice='',completed=new Set();
+ let index=0,s=tutorialPosition(0),selected=null,inspected=null,pending=null,done=false,viewer=0,wall=false,notice='',completed=new Set();
  const say=(k,v)=>{$(k).textContent=v;};
- function restart(i=index){index=i;s=tutorialPosition(i);selected=null;pending=null;done=false;viewer=0;wall=false;notice='';render();}
+ function restart(i=index){index=i;s=tutorialPosition(i);selected=null;inspected=null;pending=null;done=false;viewer=0;wall=false;notice='';render();}
  function accept(a){
-  if(!BEAST_LESSONS[index].goal(a)){notice='그 수는 이번 연습의 목표가 아니야. 설명을 읽고 다시 시도해 봐.';selected=null;pending=null;wall=false;render();return;}
+  if(!BEAST_LESSONS[index].goal(a)){notice='그 수는 이번 연습의 목표가 아니야. 설명을 읽고 다시 시도해 봐.';selected=null;inspected=null;pending=null;wall=false;render();return;}
   const n=playBeastAction(s,a);if(!n)return;
-  s=n;selected=null;pending=null;done=true;completed.add(index);notice=BEAST_LESSONS[index].success;render();
+  s=n;selected=null;inspected=null;pending=null;done=true;completed.add(index);notice=BEAST_LESSONS[index].success;render();
  }
  function render(){
   const l=BEAST_LESSONS[index],actions=done?[]:legalActions(s).filter(a=>a.from===selected&&(wall?a.kind==='wall':a.kind!=='wall'));
@@ -50,8 +51,9 @@ export function initBeastTutorial({mount,onPlay}){
    if(x<s.cols-1&&wallBetween(s,i,i+1)){const e=document.createElement('span');e.className='beast-wall right';b.append(e);}
    if(y<3&&wallBetween(s,i,i+s.cols)){const e=document.createElement('span');e.className='beast-wall down';b.append(e);}
    if(targets.length){const dot=document.createElement('span');dot.className='dr-target-dot';b.append(dot);}
-   b.onclick=()=>{if(done)return;if(targets.length){if(targets.length>1&&targets.every(a=>a.promote)){pending=targets;render();}else accept(targets[0]);return;}selected=p?.side===0?i:null;pending=null;wall=false;notice='';render();};board.append(b);
+   b.onclick=()=>{if(done){inspected=p;showBeastInfo($('pieceInfo'),p,p?ANIMALS[p.type]:null,document);return;}if(targets.length){if(targets.length>1&&targets.every(a=>a.promote)){pending=targets;render();}else accept(targets[0]);return;}selected=p?.side===0?i:null;inspected=p;pending=null;wall=false;notice='';render();};board.append(b);
   }
+  showBeastInfo($('pieceInfo'),inspected,inspected?ANIMALS[inspected.type]:null,document);
   $('wall').hidden=done||index!==7||selected===null;$('wall').textContent=wall?'벽 선택 취소':'벽 설치';
   $('promotion').hidden=!pending;$('choices').replaceChildren();
   if(pending)for(const a of pending){const b=document.createElement('button');b.type='button';b.append(beastPortrait(a.promote,ANIMALS[a.promote],document));const label=document.createElement('span');label.textContent=ANIMALS[a.promote].name;b.append(label);b.onclick=()=>accept(a);$('choices').append(b);}
@@ -59,7 +61,7 @@ export function initBeastTutorial({mount,onPlay}){
   $('next').disabled=!done;$('next').textContent=index===BEAST_LESSONS.length-1?'대국 시작':'다음 단계';
   const nav=$('nav');nav.replaceChildren();BEAST_LESSONS.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(completed.has(i)?'✓ ':'')+(i+1);b.title=q.title;b.setAttribute('aria-label',q.title);b.setAttribute('aria-pressed',String(i===index));b.onclick=()=>restart(i);nav.append(b);});
  }
- $('wall').onclick=()=>{wall=!wall;pending=null;render();};$('view').onclick=()=>{viewer=1-viewer;render();};
+ $('wall').onclick=()=>{wall=!wall;pending=null;render();};$('view').onclick=()=>{viewer=1-viewer;inspected=null;render();};
  $('retry').onclick=()=>restart();$('next').onclick=()=>{if(!done)return;if(index===BEAST_LESSONS.length-1)onPlay();else restart(index+1);};
  render();return {open(){root.hidden=false;},close(){root.hidden=true;}};
 }

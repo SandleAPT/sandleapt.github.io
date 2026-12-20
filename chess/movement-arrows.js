@@ -23,9 +23,9 @@ export function movementMarks(def,side,type=def.id){
   // have exactly the same mode. Otherwise both exact destinations appear.
   const merged=group.length===2&&group[0].distance===1&&group[1].distance===2&&group[0].mode===group[1].mode;
   for(const m of merged?[group[1]]:group){
-   const x=m.x*sign||0,y=m.y*sign||0,scale=group.length>1&&!merged&&m.distance===1?.52:1;
+   const x=m.x*sign||0,y=m.y*sign||0,scale=group.length>1&&!merged&&m.distance===1?.45:1;
    result.push({x,y,mode:m.mode,count:m.distance,exact:m.distance===2&&!merged,
-    left:50+m.u*sign*39*scale,top:50+m.v*sign*39*scale,angle:Math.atan2(y,x)*180/Math.PI});
+    left:50+m.u*sign*34*scale,top:50+m.v*sign*34*scale,angle:Math.atan2(y,x)*180/Math.PI});
   }
  }
  return result;
@@ -39,4 +39,31 @@ export function appendMovementArrows(piece,def,side,type,doc){
   overlay.append(mark);
  }
  piece.append(overlay);
+}
+
+// Generic rule explanation, based on the same custom move vectors as the engine.
+export function customMoveText(def,side){
+ const groups=new Map(),sign=side===1?-1:1,labels={both:'이동·포획',move:'이동만',capture:'포획만'};
+ for(const m of def.moves||[]){
+  const x=m.x*sign,y=m.y*sign,parts=[];
+  if(x)parts.push((x>0?'오른쪽':'왼쪽')+' '+Math.abs(x)+'칸');
+  if(y)parts.push((y>0?'아래':'위')+' '+Math.abs(y)+'칸');
+  if(!groups.has(m.mode))groups.set(m.mode,[]);
+  groups.get(m.mode).push(parts.join('·'));
+ }
+ return [...groups].map(([mode,moves])=>labels[mode]+': '+moves.join(', ')).join(' / ');
+}
+export function renderPieceInfo(box,info,doc){
+ box.replaceChildren();
+ if(!info){box.textContent='기물을 누르면 행마법과 특수능력을 볼 수 있어.';return;}
+ box.textContent='';
+ const name=doc.createElement('strong');name.className='dr-info-name';name.textContent=info.name;
+ const details=doc.createElement('div');details.className='dr-info-details';
+ for(const [label,value] of [['행마법',info.movement],['특수능력',info.ability]]){
+  const line=doc.createElement('div');line.className='dr-info-line';
+  const key=doc.createElement('b');key.textContent=label;
+  const text=doc.createElement('span');text.textContent=value;
+  line.append(key,text);details.append(line);
+ }
+ box.append(name,details);
 }

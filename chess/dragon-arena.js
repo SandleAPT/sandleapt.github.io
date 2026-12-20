@@ -1,4 +1,4 @@
-import {appendMovementArrows} from './movement-arrows.js?v=20261220-arrows';
+import {appendMovementArrows,customMoveText,renderPieceInfo} from './movement-arrows.js?v=20261220-info';
 import {STUDIO_PRODUCT,ICONS,COLORS,CORE,DEFAULTS,defaultLineup,createGame,rune,movesFrom,playMove,chooseAI} from './dragon-rules.js?v=20261220-dragon';
 import {DESIGN_PREFIX,readDesigns,saveDesign} from './dragon-store.js?v=20261220-dragon';
 const sideNames=['아쿠아','코랄'];
@@ -11,9 +11,9 @@ const HTML=`
  <div data-dr="gamePane" class="dr-game-layout">
   <section class="dr-play">
    <div class="dr-score"><div><span class="dr-team coral">코랄</span><div data-dr="redScore" class="dr-pips"></div></div><div><span class="dr-turn" data-dr="turn">아쿠아 차례</span><small data-dr="turnCount"></small></div><div><span class="dr-team aqua">아쿠아</span><div data-dr="blueScore" class="dr-pips"></div></div></div>
+   <div class="dr-piece-info dr-inspector" data-dr="pieceInfo" aria-live="polite"></div>
    <div data-dr="board" class="dr-board" role="group" aria-label="드래곤 룬 게임판"></div>
    <p data-dr="gameMessage" class="dr-message" role="status" aria-live="polite"></p>
-   <div class="dr-piece-info" data-dr="pieceInfo"></div>
   </section>
   <aside class="dr-side">
    <h3>새 대국 설정</h3>
@@ -79,17 +79,9 @@ export function initDragonArena({member,isAdmin,openAccount,tokenOwns,tokenBalan
   span.textContent=piece.icon;span.title=piece.name;if(embedded&&showMoves)appendMovementArrows(span,piece,side,piece.id,document);return span;
  }
  function describe(piece){
-  const box=$('pieceInfo');box.replaceChildren();
-  if(!piece){say('pieceInfo','기물을 선택하면 이동 규칙이 표시돼.');return;}
-  const heading=document.createElement('strong');heading.textContent=piece.def.icon+' '+piece.def.name+(piece.def.id==='core'?' · 지켜야 할 핵심석':'');
-  const grid=document.createElement('div');grid.className='dr-mini-pattern';
-  const sign=piece.side===0?1:-1;
-  for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){
-   const e=document.createElement('span'),m=piece.def.moves.find(m=>m.x*sign===x&&m.y*sign===y);
-   e.textContent=!x&&!y?piece.def.icon:m?modeSymbols[m.mode]:'·';if(m)e.dataset.mode=m.mode;grid.append(e);
-  }
-  const txt=document.createElement('small');txt.textContent=(piece.def.jump?'뛰어넘기 가능':'중간 칸이 막히면 이동 불가')+' · ◆ 이동/공격 · ○ 이동 · × 공격';
-  box.append(heading,grid,txt);
+  const def=piece?.def;
+  const ability=def?.id==='core'?'핵심석을 잃으면 패배해.':def?.jump?'기물을 뛰어넘을 수 있어. 룬 칸 이동 시 에너지 획득.':'중간 칸이 막히면 통과할 수 없어. 룬 칸 이동 시 에너지 획득.';
+  renderPieceInfo($('pieceInfo'),def?{name:def.icon+' '+def.name,movement:customMoveText(def,piece.side),ability}:null,document);
  }
  function paint(){
   const board=$('board'),targets=selected===null?[]:movesFrom(game,selected);

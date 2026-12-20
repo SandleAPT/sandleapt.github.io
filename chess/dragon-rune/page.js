@@ -1,8 +1,8 @@
 import {initAccount,member,isAdmin,openAccount,purchaseTokenBalance,redeemItemWithToken} from '../account.js?v=dragon-page-20261220';
 import {tokenOwns} from '../purchase-tokens.js';
-import {initBeastArena} from '../beast-arena.js?v=20261220-land';
-import {initDragonArena} from '../dragon-arena.js?v=20261220-arrows';
-import {initBeastTutorial} from '../beast-tutorial.js?v=20261220-land';
+import {initBeastArena} from '../beast-arena.js?v=20261220-info';
+import {initDragonArena} from '../dragon-arena.js?v=20261220-info';
+import {initBeastTutorial} from '../beast-tutorial.js?v=20261220-info';
 const $=id=>document.getElementById(id),mount=$('arenaMount');
 const modes={
  beast:['신수 대전','왕을 지키고 상대 진영 끝줄에 먼저 도달해.'],

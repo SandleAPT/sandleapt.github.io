@@ -84,11 +84,11 @@ footer{margin:26px 0 0;border-top:1px solid #465749;display:flex;gap:10px;justif
 /* Move markings live on the illustrated piece, not on its destination cells. */
 .movement-legend{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin:0 0 10px;color:#c9d3c8;font-size:11px}
 .movement-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.dr-movement-arrows{position:absolute;inset:0 0 14px;pointer-events:none;z-index:2;display:block}
+.dr-movement-arrows{position:absolute;left:50%;top:calc((100% - 14px)/2);height:calc(100% - 14px);width:auto;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:2;display:block}
 /* Keep the badge upright. Only the geometric arrow rotates, so its tip
    points precisely along the engine vector without font or baseline drift. */
 .dr-movement-arrow,.legend-arrow{display:grid;place-items:center;border:1px solid #f5e6cbcf;background:#30483a;color:#fff8e8;border-radius:5px;box-shadow:0 1px 2px #0006;font-size:0;line-height:0;padding:0}
-.dr-movement-arrow{position:absolute;left:clamp(var(--arrow-inset,11px),var(--arrow-x),calc(100% - var(--arrow-inset,11px)));top:clamp(var(--arrow-inset,11px),var(--arrow-y),calc(100% - var(--arrow-inset,11px)));transform:translate(-50%,-50%);width:clamp(13px,23%,21px);aspect-ratio:1}
+.dr-movement-arrow{position:absolute;left:var(--arrow-x);top:var(--arrow-y);transform:translate(-50%,-50%);width:min(24%,21px);aspect-ratio:1}
 .dr-movement-arrow::before,.legend-arrow::before{content:"";display:block;width:76%;aspect-ratio:1;background:currentColor;transform:rotate(var(--arrow-angle,0deg));clip-path:polygon(4% 41%,56% 41%,56% 10%,98% 50%,56% 90%,56% 59%,4% 59%)}
 .dr-movement-arrow[data-count="2"]::before,.legend-arrow[data-count="2"]::before{width:84%;clip-path:polygon(0 12%,19% 12%,50% 50%,19% 88%,0 88%,31% 50%,0 12%,50% 12%,69% 12%,100% 50%,69% 88%,50% 88%,81% 50%,50% 12%)}
 .dr-movement-arrow[data-mode="move"],.legend-arrow[data-mode="move"]{background:#185f76;color:#e5f8ff}
@@ -96,9 +96,9 @@ footer{margin:26px 0 0;border-top:1px solid #465749;display:flex;gap:10px;justif
 .dr-movement-arrow[data-exact="true"],.legend-arrow[data-exact="true"]{border:1px dashed #fff8ed}
 .legend-arrow{width:21px;height:19px;flex-shrink:0}
 #dragonArena.arena-embedded .dr-board .dr-piece{width:94%;height:94%;max-width:none;aspect-ratio:auto;font-size:clamp(22px,5vw,38px)}
-#dragonArena.arena-embedded .dr-movement-arrows{inset:0}
+#dragonArena.arena-embedded .dr-movement-arrows{top:50%;height:100%}
 :is(#beastArena,#landArena,#beastTutorial).arena-embedded .beast-illustrated .beast-portrait{max-height:calc(100% - 24px);max-width:82%;inset:0 0 14px}
-@media(max-width:780px){.movement-legend{font-size:10px;gap:4px 9px;margin-bottom:7px}.dr-movement-arrow{--arrow-inset:9px;border-radius:4px;width:clamp(12px,23%,17px)}.legend-arrow{height:16px;width:18px}}
+@media(max-width:780px){.movement-legend{font-size:10px;gap:4px 9px;margin-bottom:7px}.dr-movement-arrow{border-radius:4px;width:min(24%,17px)}.legend-arrow{height:16px;width:18px}}
 
 .arena-embedded .dr-target-dot{z-index:4}
 
@@ -130,3 +130,13 @@ footer{margin:26px 0 0;border-top:1px solid #465749;display:flex;gap:10px;justif
 #beastTutorial .tutorial-nav button[aria-pressed=true]{background:#e6c48c;color:#24372c}
 #beastTutorial .beast-promotion{max-width:480px;margin:8px auto}
 @media(max-width:650px){#beastTutorial .tutorial-card{padding:12px}#beastTutorial h3{font-size:19px}#beastTutorial [data-t=instruction]{font-size:13px}#beastTutorial .tutorial-nav{gap:4px}#beastTutorial .tutorial-nav button{padding:6px 9px}}
+
+/* Stable inspector above the board: tapping never pushes the grid down. */
+.arena-embedded .dr-inspector{display:block;text-align:left;height:100px;min-height:100px;overflow:auto;padding:7px 10px;scrollbar-width:thin;line-height:1.3}
+.arena-embedded .dr-inspector .dr-info-name{display:block;margin-bottom:4px;color:#f4dfa9;font-size:13px}
+.dr-info-details{display:grid;gap:3px}
+.dr-info-line{display:grid;grid-template-columns:58px 1fr;gap:6px;font-size:12px;line-height:1.35}
+.dr-info-line b{font-weight:750;color:#d8c18f;white-space:nowrap}
+.dr-info-line span{min-width:0;overflow-wrap:anywhere;color:#d9e6de}
+#beastTutorial .dr-inspector{max-width:510px;margin:6px auto 8px}
+@media(max-width:780px){.arena-embedded .dr-inspector{height:111px;min-height:111px;font-size:11px}.dr-info-line{font-size:11px;grid-template-columns:56px 1fr}.arena-embedded .dr-inspector .dr-info-name{font-size:12px}}

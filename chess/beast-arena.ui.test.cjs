@@ -24,11 +24,12 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  const deps={...rules,...store,...arrows,...art,document,window,setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
  const init=new Function(...Object.keys(deps),clean(read('beast-arena.js'))+';return initBeastArena;')(...Object.values(deps));
  const c=init({member:()=>account?{id:account}:null,tokenOwns:()=>unlocked,openLegacy:()=>legacy++});
+ const infoText=e=>[e.textContent,...e.children.map(infoText)].join(' ');
  const $=k=>nodes.get(k),cells=()=>$('board').children,click=(from,to)=>{cells()[from].onclick();assert.match(cells()[to].className,/dr-target/);cells()[to].onclick();};
- c.open();assert.equal(cells().length,12);assert.match(cells()[7].attrs['aria-label'],/거북이/);
+ c.open();assert.equal(cells().length,12);cells()[11].onclick();assert.match(infoText($('pieceInfo')),/호랑이.*행마법.*대각선.*특수능력.*바로 앞/);cells()[11].onclick();cells()[7].onclick();assert.match(infoText($('pieceInfo')),/거북이.*전방.*은신.*진화/);cells()[7].onclick();assert.match(cells()[7].attrs['aria-label'],/거북이/);
  click(7,4);assert.match($('turn').textContent,/AI/);assert.equal(timers.size,1);const [tid,fn]=timers.entries().next().value;timers.delete(tid);fn();assert.match($('turnCount').textContent,/2턴/);
  $('mode').value='local';$('mode').onchange();$('newGame').onclick();
- click(10,7);assert.match(cells()[7].attrs['aria-label'],/아쿠아 거북이/);assert.doesNotMatch(cells()[7].attrs['aria-label'],/왕|겹침|은신/);assert.equal($('blueCount').textContent,'3개 보임');
+ click(10,7);assert.match(cells()[7].attrs['aria-label'],/아쿠아 거북이/);assert.doesNotMatch(cells()[7].attrs['aria-label'],/왕|겹침|은신/);assert.equal($('blueCount').textContent,'3개 보임');cells()[7].onclick();assert.match(infoText($('pieceInfo')),/거북이/);assert.doesNotMatch(infoText($('pieceInfo')),/왕이|👑/);
  click(2,5);assert.match(cells()[7].attrs['aria-label'],/왕 \+ 거북이 겹침 · 은신/);assert.equal($('blueCount').textContent,'4개');
  cells()[7].onclick();assert.equal($('stackChoices').hidden,false);
  const turtle=$('stackChoices').children.find(e=>e.textContent==='거북이');assert.ok(turtle&&!turtle.disabled);turtle.onclick();assert.match(cells()[4].className,/dr-target/);cells()[4].onclick();assert.match(cells()[7].attrs['aria-label'],/아쿠아 왕/);assert.doesNotMatch(cells()[7].attrs['aria-label'],/겹침/);
@@ -40,7 +41,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  const wall=(from,to,count)=>{cells()[from].onclick();assert.equal($('wallMode').hidden,false);$('wallMode').onclick();assert.match(cells()[to].className,/dr-target/);cells()[to].onclick();assert.equal($('walls').textContent,'벽 '+count+' / 4');};
  wall(15,14,1);assert.ok(cells()[14].children.some(e=>e.className==='beast-wall right'));wall(0,1,2);wall(15,11,3);wall(0,4,4);
  cells()[15].onclick();assert.equal($('wallMode').disabled,true);
- $('customLineup').querySelectorAll('select')[0].value=custom.id;$('newGame').onclick();assert.match(cells()[12].attrs['aria-label'],/별/);
+ $('customLineup').querySelectorAll('select')[0].value=custom.id;$('newGame').onclick();assert.match(cells()[12].attrs['aria-label'],/별/);cells()[12].onclick();assert.match(infoText($('pieceInfo')),/위 2칸/);
  account='v';unlocked=false;window.dispatchEvent(new Event('jiho-account-change'));assert.match(cells()[12].attrs['aria-label'],/꼬뿔소/);
  assert.equal(localStorage.getItem(store.DESIGN_PREFIX+'u'),before);
  $('legacy').onclick();assert.equal(legacy,1);assert.equal(document.body.children[0].open,false);assert.equal(timers.size,0);
@@ -56,10 +57,10 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  click(7,4);assert.equal(timers.size,1);embedded.close();assert.equal(mount.children[0].hidden,true);assert.equal(timers.size,0);
  embedded.open();assert.equal(timers.size,1);embedded.close();
  const landMount=new Element('div'),land=init({member:()=>({id:account}),tokenOwns:()=>unlocked,openLegacy:()=>legacy++,mount:landMount,variant:'land'});
- land.open();assert.equal(landMount.children[0].id,'landArena');assert.match(cells()[9].attrs['aria-label'],/사자/);assert.match(cells()[11].attrs['aria-label'],/앵무새/);
+ land.open();assert.equal(landMount.children[0].id,'landArena');assert.match(cells()[9].attrs['aria-label'],/사자/);assert.match(cells()[11].attrs['aria-label'],/앵무새/);cells()[11].onclick();assert.match(infoText($('pieceInfo')),/앵무새.*대각선.*특수능력/);
  assert.match(cells()[9].children[0].children[0].className,/beast-land-art/);
  assert.equal(cells().length,12);assert.equal($('walls').hidden,true);assert.doesNotMatch(landMount.children[0].html,/value="4"/);land.close();
  const html=read('index.html');assert.match(html,/id="dragonArenaOpen" href="\.\/dragon-rune\/" target="_blank"/);
- assert.match(read('dragon-rune/page.js'),/import .*from '\.\.\/beast-arena\.js\?v=20261220-land'/);
+ assert.match(read('dragon-rune/page.js'),/import .*from '\.\.\/beast-arena\.js\?v=20261220-info'/);
  console.log('Beast UI integration PASS: AI, two sizes, capture/hand, promotion chooser, four shared walls, custom lineup and legacy data preservation');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -19,16 +19,17 @@ const fs=require('node:fs');
  const src=fs.readFileSync(require('node:path').join(__dirname,'beast-tutorial.js'),'utf8').replace(/^import .*;\s*$/gm,'').replace(/\bexport /g,'');
  const deps={...rules,...art,document};const init=new Function(...Object.keys(deps),src+';return initBeastTutorial;')(...Object.values(deps));
  const t=init({mount,onPlay:()=>played++}),node=k=>cells.get(k),board=()=>node('board').children;
+ const infoText=e=>[e.textContent,...e.children.map(infoText)].join(' ');
  t.open();assert.equal(mount.children[0].hidden,false);assert.equal(node('next').disabled,true);
  // Incorrect but legal diagonal move must not alter the exercise.
- board()[10].onclick();board()[6].onclick();assert.match(node('notice').textContent,/목표가 아니야/);assert.equal(node('next').disabled,true);
+ board()[10].onclick();assert.match(infoText(node('pieceInfo')),/왕.*행마법.*특수능력/);board()[6].onclick();assert.match(node('notice').textContent,/목표가 아니야/);assert.equal(node('next').disabled,true);
  const actions=[[10,7],[10,6],[10,6],[10,7],[10,7],[10,7],[4,1],[15,14],[4,1]];
  for(let i=0;i<actions.length;i++){
   const [from,to]=actions[i];board()[from].onclick();if(i===7)node('wall').onclick();board()[to].onclick();if(i===6){assert.equal(node('promotion').hidden,false);node('choices').children[0].onclick();}
   assert.equal(node('next').disabled,false,'done '+i);
   if(i===4){
    assert.match(board()[7].attrs['aria-label'],/왕 \+ 거북이/);
-   node('view').onclick();assert.match(board()[7].attrs['aria-label'],/아쿠아 거북이/);assert.doesNotMatch(board()[7].attrs['aria-label'],/왕/);node('view').onclick();
+   node('view').onclick();board()[7].onclick();assert.match(infoText(node('pieceInfo')),/거북이/);assert.doesNotMatch(infoText(node('pieceInfo')),/👑/);assert.match(board()[7].attrs['aria-label'],/아쿠아 거북이/);assert.doesNotMatch(board()[7].attrs['aria-label'],/왕/);node('view').onclick();
   }
   if(i===5){assert.match(board()[7].attrs['aria-label'],/코랄 앵무새/);assert.match(board()[10].attrs['aria-label'],/아쿠아 사자/);}
   node('next').onclick();
