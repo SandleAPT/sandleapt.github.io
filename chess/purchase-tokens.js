@@ -2,18 +2,26 @@
 // One achievement gives exactly one token. One token unlocks exactly one item.
 // This is a free in-game mock shop, not an actual payment system.
 const PREFIX='jiho-chess-purchase-tokens-v1:';
-export const TOKEN_PRODUCTS=['stockfish','premium','scenario'];
+// A separate receipt protects the new entitlement if an older open tab
+// writes the wallet with its older allow-list. It never grants extra tokens.
+const DRAGON_RECEIPT='jiho-dragon-studio-receipt-v1:';
+export const TOKEN_PRODUCTS=['stockfish','premium','scenario','dragon-studio'];
 const blank=()=>({earned:[],spent:[],entitlements:[]});
 function read(userId){
  if(!userId)return blank();
  try{
   const raw=JSON.parse(localStorage.getItem(PREFIX+userId)||'null');
   if(!raw||typeof raw!=='object')return blank();
-  return {
+  const data={
    earned:Array.isArray(raw.earned)?raw.earned.filter(x=>typeof x==='string'):[],
    spent:Array.isArray(raw.spent)?raw.spent.filter(x=>typeof x==='string'):[],
-   entitlements:Array.isArray(raw.entitlements)?raw.entitlements.filter(x=>TOKEN_PRODUCTS.includes(x)):[]
+   entitlements:Array.isArray(raw.entitlements)?raw.entitlements.filter(x=>typeof x==='string'):[]
   };
+  if(!data.entitlements.includes('dragon-studio')){
+   const receipt=localStorage.getItem(DRAGON_RECEIPT+userId);
+   if(receipt&&data.earned.includes(receipt)&&data.spent.includes(receipt))data.entitlements.push('dragon-studio');
+  }
+  return data;
  }catch{return blank();}
 }
 function write(userId,data){
@@ -22,7 +30,7 @@ function write(userId,data){
 }
 export function tokenWallet(userId){
  const data=read(userId);
- return {earned:data.earned.length,spent:data.spent.length,balance:Math.max(0,data.earned.length-data.spent.length),entitlements:[...data.entitlements]};
+ return {earned:data.earned.length,spent:data.spent.length,balance:Math.max(0,data.earned.length-data.spent.length),entitlements:data.entitlements.filter(x=>TOKEN_PRODUCTS.includes(x))};
 }
 export function tokenOwns(userId,product){
  return TOKEN_PRODUCTS.includes(product)&&read(userId).entitlements.includes(product);
@@ -51,6 +59,9 @@ export function redeemPurchaseToken(userId,product){
  data.spent.push(achievement);
  data.entitlements.push(product);
  if(!write(userId,data))return {ok:false,error:'이 브라우저에 기록을 저장하지 못했어.'};
+ // The wallet write already committed the entitlement; this is only a
+ // best-effort recovery receipt and must not turn success into a second charge.
+ if(product==='dragon-studio')try{localStorage.setItem(DRAGON_RECEIPT+userId,achievement);}catch{}
  window.dispatchEvent(new Event('jiho-token-balance-changed'));
  return {ok:true,product,balance:data.earned.length-data.spent.length};
 }
