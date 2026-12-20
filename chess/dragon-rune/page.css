@@ -85,17 +85,20 @@ footer{margin:26px 0 0;border-top:1px solid #465749;display:flex;gap:10px;justif
 .movement-legend{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin:0 0 10px;color:#c9d3c8;font-size:11px}
 .movement-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .dr-movement-arrows{position:absolute;inset:0 0 14px;pointer-events:none;z-index:2;display:block}
-.dr-movement-arrow,.legend-arrow{display:grid;place-items:center;border:1px solid #f5e6cbcf;background:#30483a;color:#fff8e8;font-family:Arial,sans-serif;font-weight:900;line-height:1;letter-spacing:-1px;text-shadow:none;border-radius:5px;box-shadow:0 1px 2px #0006}
-.dr-movement-arrow{position:absolute;left:var(--arrow-x);top:var(--arrow-y);transform:translate(-50%,-50%) rotate(var(--arrow-angle));width:clamp(12px,2.2vw,20px);height:clamp(12px,2.2vw,20px);font-size:clamp(15px,2.6vw,23px);padding:0 2px 2px 0}
-.dr-movement-arrow[data-count="2"]{width:clamp(15px,2.6vw,23px);letter-spacing:-2px}
+/* Keep the badge upright. Only the geometric arrow rotates, so its tip
+   points precisely along the engine vector without font or baseline drift. */
+.dr-movement-arrow,.legend-arrow{display:grid;place-items:center;border:1px solid #f5e6cbcf;background:#30483a;color:#fff8e8;border-radius:5px;box-shadow:0 1px 2px #0006;font-size:0;line-height:0;padding:0}
+.dr-movement-arrow{position:absolute;left:clamp(var(--arrow-inset,11px),var(--arrow-x),calc(100% - var(--arrow-inset,11px)));top:clamp(var(--arrow-inset,11px),var(--arrow-y),calc(100% - var(--arrow-inset,11px)));transform:translate(-50%,-50%);width:clamp(13px,23%,21px);aspect-ratio:1}
+.dr-movement-arrow::before,.legend-arrow::before{content:"";display:block;width:76%;aspect-ratio:1;background:currentColor;transform:rotate(var(--arrow-angle,0deg));clip-path:polygon(4% 41%,56% 41%,56% 10%,98% 50%,56% 90%,56% 59%,4% 59%)}
+.dr-movement-arrow[data-count="2"]::before,.legend-arrow[data-count="2"]::before{width:84%;clip-path:polygon(0 12%,19% 12%,50% 50%,19% 88%,0 88%,31% 50%,0 12%,50% 12%,69% 12%,100% 50%,69% 88%,50% 88%,81% 50%,50% 12%)}
 .dr-movement-arrow[data-mode="move"],.legend-arrow[data-mode="move"]{background:#185f76;color:#e5f8ff}
 .dr-movement-arrow[data-mode="capture"],.dr-movement-arrow[data-mode="special"],.legend-arrow[data-mode="special"]{background:#9c4836;color:#fff0d9}
 .dr-movement-arrow[data-exact="true"],.legend-arrow[data-exact="true"]{border:1px dashed #fff8ed}
-.legend-arrow{min-width:19px;height:17px;padding:0 3px 2px 1px;font-size:19px}
+.legend-arrow{width:21px;height:19px;flex-shrink:0}
 #dragonArena.arena-embedded .dr-board .dr-piece{width:94%;height:94%;max-width:none;aspect-ratio:auto;font-size:clamp(22px,5vw,38px)}
 #dragonArena.arena-embedded .dr-movement-arrows{inset:0}
 :is(#beastArena,#landArena,#beastTutorial).arena-embedded .beast-illustrated .beast-portrait{max-height:calc(100% - 24px);max-width:82%;inset:0 0 14px}
-@media(max-width:780px){.movement-legend{font-size:10px;gap:4px 9px;margin-bottom:7px}.dr-movement-arrow{border-radius:3px;width:13px;height:13px;font-size:17px}.dr-movement-arrow[data-count="2"]{width:16px;font-size:17px}.legend-arrow{height:15px;min-width:16px;font-size:17px}}
+@media(max-width:780px){.movement-legend{font-size:10px;gap:4px 9px;margin-bottom:7px}.dr-movement-arrow{--arrow-inset:9px;border-radius:4px;width:clamp(12px,23%,17px)}.legend-arrow{height:16px;width:18px}}
 
 .arena-embedded .dr-target-dot{z-index:4}
 
