@@ -27,8 +27,12 @@ const HTML=`
  </aside>
 </div>`;
 const option=(value,label)=>{const e=document.createElement('option');e.value=value;e.textContent=label;return e;};
-export function initBeastArena({member,tokenOwns,openLegacy}){
- const dialog=document.createElement('dialog');dialog.id='beastArena';dialog.setAttribute('aria-labelledby','beastTitle');dialog.innerHTML=HTML;document.body.append(dialog);
+export function initBeastArena({member,tokenOwns,openLegacy,mount=null}){
+ const embedded=!!mount,dialog=document.createElement(embedded?'section':'dialog');dialog.id='beastArena';dialog.setAttribute('aria-labelledby','beastTitle');dialog.innerHTML=HTML;
+ if(embedded){dialog.className='arena-embedded';dialog.hidden=true;mount.append(dialog);}else document.body.append(dialog);
+ const isOpen=()=>embedded?!dialog.hidden:dialog.open;
+ const show=()=>{if(embedded)dialog.hidden=false;else if(!dialog.open)dialog.showModal();};
+ const hide=()=>{if(embedded){dialog.hidden=true;clearTimer();}else if(dialog.open)dialog.close();};
  const $=k=>dialog.querySelector('[data-b="'+k+'"]');
  let s=createBeastGame(3),mode='ai',difficulty='normal',selected=null,drop=null,wallMode=false,pending=null,last=null,notice='',timer=null,serial=0;
  let identity=member()?.id||null;
@@ -53,14 +57,28 @@ export function initBeastArena({member,tokenOwns,openLegacy}){
   if(identity===id())return false;
   identity=id();renderLineup(false);reset(Number($('size').value));return true;
  }
+ const artOrder=['rhino','tiger','king','turtle','builder','owl','assassin','boar'];
+ function portrait(type){
+  const p=pieceDef(s,type),e=document.createElement('span'),i=artOrder.indexOf(type);
+  e.className='beast-portrait';e.setAttribute('aria-hidden','true');
+  if(embedded&&i>=0){e.className+=' beast-art';e.style.setProperty('--art-x',(i%4)*100/3+'%');e.style.setProperty('--art-y',i<4?'0%':'100%');}
+  else e.textContent=p.icon;
+  return e;
+ }
  function mark(type,side){
-  const p=pieceDef(s,type),el=document.createElement('span');el.className='dr-piece beast-piece';el.style.setProperty('--team',teamColors[side]);el.style.setProperty('--gem',p.color||'#f6e7b8');el.textContent=p.icon;el.title=p.name;return el;
+  const p=pieceDef(s,type),el=document.createElement('span');el.className='dr-piece beast-piece';el.style.setProperty('--team',teamColors[side]);el.style.setProperty('--gem',p.color||'#f6e7b8');el.title=p.name;
+  if(embedded){el.className+=' beast-illustrated';el.append(portrait(type));const label=document.createElement('span');label.className='beast-piece-name';label.textContent=p.name;el.append(label);}
+  else el.textContent=p.icon;
+  return el;
  }
  function hand(side,actions,aiTurn){
   const key=side===0?'blueHand':'redHand',box=$(key);box.replaceChildren();
   if(!s.hands[side].length){const label=document.createElement('small');label.textContent='없음';box.append(label);return;}
   for(const type of new Set(s.hands[side])){
-   const p=pieceDef(s,type),b=document.createElement('button');b.type='button';b.textContent=p.icon+' '+p.name+' ×'+s.hands[side].filter(t=>t===type).length;
+   const p=pieceDef(s,type),b=document.createElement('button');b.type='button';
+   const label=p.name+' ×'+s.hands[side].filter(t=>t===type).length;
+   if(embedded){b.append(portrait(type));const info=document.createElement('span');info.textContent=label;b.append(info);b.setAttribute('aria-label',label);}
+   else b.textContent=p.icon+' '+label;
    const allowed=side===s.turn&&!aiTurn&&actions.some(a=>a.kind==='drop'&&a.type===type);b.disabled=!allowed;b.className=drop===type&&side===s.turn?'active':'';
    b.onclick=()=>{if(!allowed)return;selected=null;wallMode=false;pending=null;drop=drop===type?null:type;render();};box.append(b);
   }
@@ -98,7 +116,7 @@ export function initBeastArena({member,tokenOwns,openLegacy}){
   $('wallMode').textContent=wallMode?'벽 설치 취소':'🔨 벽 설치';
   $('cancel').hidden=selected===null&&!drop&&!pending;
   $('promotion').hidden=!pending;$('promotionChoices').replaceChildren();
-  if(pending)for(const a of pending){const b=document.createElement('button');b.type='button';b.textContent=ANIMALS[a.promote].icon+' '+ANIMALS[a.promote].name;b.onclick=()=>accept(a);$('promotionChoices').append(b);}
+  if(pending)for(const a of pending){const b=document.createElement('button');b.type='button';if(embedded){b.append(portrait(a.promote));const label=document.createElement('span');label.textContent=ANIMALS[a.promote].name;b.append(label);}else b.textContent=ANIMALS[a.promote].icon+' '+ANIMALS[a.promote].name;b.onclick=()=>accept(a);$('promotionChoices').append(b);}
   $('walls').hidden=s.cols!==4;say('walls','벽 '+s.walls.length+' / '+wallCountMax);
   say('turn',s.result?(s.result.winner===null?'무승부':teams[s.result.winner]+' 승리!'):aiTurn?'AI 생각 중…':teams[s.turn]+' 차례');
   say('turnCount',s.cols+'×4 · '+(mode==='ai'?'AI 대국':'2인 대국')+' · '+s.ply+'턴');
@@ -113,11 +131,11 @@ export function initBeastArena({member,tokenOwns,openLegacy}){
   render();schedule();
  }
  function schedule(){
-  clearTimer();if(!dialog.open||mode!=='ai'||s.turn!==1||s.result)return;
-  const mark=serial,position=s;timer=setTimeout(()=>{timer=null;if(serial!==mark||position!==s||!dialog.open)return;const a=chooseBeastAI(s,difficulty);if(a)accept(a);},180);
+  clearTimer();if(!isOpen()||mode!=='ai'||s.turn!==1||s.result)return;
+  const mark=serial,position=s;timer=setTimeout(()=>{timer=null;if(serial!==mark||position!==s||!isOpen())return;const a=chooseBeastAI(s,difficulty);if(a)accept(a);},180);
  }
- $('close').onclick=()=>dialog.close();
- $('legacy').onclick=()=>{dialog.close();openLegacy();};
+ $('close').onclick=hide;
+ $('legacy').onclick=()=>{hide();openLegacy();};
  $('size').onchange=()=>renderLineup();
  $('mode').onchange=()=>{$('difficultyLabel').hidden=$('mode').value!=='ai';};
  $('newGame').onclick=()=>{
@@ -129,11 +147,13 @@ export function initBeastArena({member,tokenOwns,openLegacy}){
  $('wallMode').onclick=()=>{wallMode=!wallMode;pending=null;render();};
  $('cancel').onclick=()=>{clearSelection();render();};
  dialog.addEventListener('close',clearTimer);
- window.addEventListener('jiho-account-change',()=>{refreshIdentity();if(dialog.open){renderLineup();render();schedule();}});
- window.addEventListener('jiho-token-balance-changed',()=>{if(dialog.open)renderLineup();});
- window.addEventListener('storage',e=>{if(e.key==='jiho-dragon-designs-v1:'+id()||e.key==='jiho-chess-purchase-tokens-v1:'+id()){if(dialog.open)renderLineup();}});
- for(const p of Object.values(ANIMALS)){const row=document.createElement('p');row.textContent=p.icon+' '+p.name+' · '+p.note;$('guide').append(row);}
- function open(){refreshIdentity();renderLineup();if(!dialog.open)dialog.showModal();render();schedule();}
+ window.addEventListener('jiho-account-change',()=>{refreshIdentity();if(isOpen()){renderLineup();render();schedule();}});
+ window.addEventListener('jiho-token-balance-changed',()=>{if(isOpen())renderLineup();});
+ window.addEventListener('storage',e=>{if(e.key==='jiho-dragon-designs-v1:'+id()||e.key==='jiho-chess-purchase-tokens-v1:'+id()){if(isOpen())renderLineup();}});
+ for(const [type,p] of Object.entries(ANIMALS)){
+  const row=document.createElement('p');if(embedded){row.append(portrait(type));const info=document.createElement('span');info.textContent=p.name+' · '+p.note;row.append(info);}else row.textContent=p.icon+' '+p.name+' · '+p.note;$('guide').append(row);
+ }
+ function open(){refreshIdentity();renderLineup();show();render();schedule();}
  renderLineup(false);render();
- return {open,close:()=>dialog.close()};
+ return {open,close:hide};
 }

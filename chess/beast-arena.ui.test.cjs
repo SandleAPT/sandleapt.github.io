@@ -39,6 +39,15 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  account='v';unlocked=false;window.dispatchEvent(new Event('jiho-account-change'));assert.match(cells()[12].attrs['aria-label'],/꼬뿔소/);
  assert.equal(localStorage.getItem(store.DESIGN_PREFIX+'u'),before);
  $('legacy').onclick();assert.equal(legacy,1);assert.equal(document.body.children[0].open,false);assert.equal(timers.size,0);
- const html=read('index.html');assert.match(html,/id="dragonArenaOpen"[^>]*>[^<]*신수 대전/);assert.match(html,/id="dragonClassicOpen"/);assert.match(html,/import\('\.\/beast-arena\.js\?v=20261220-beast'\)/);
+ // The standalone page mounts an inline section, not a modal.
+ const mount=new Element('div');account='u';unlocked=true;
+ const embedded=init({member:()=>({id:account}),tokenOwns:()=>unlocked,openLegacy:()=>legacy++,mount});
+ assert.equal(mount.children[0].tagName,'section');assert.equal(mount.children[0].hidden,true);
+ embedded.open();assert.equal(mount.children[0].hidden,false);assert.equal(cells().length,12);
+ const art=cells()[9].children[0].children[0];assert.match(art.className,/beast-art/);
+ click(7,4);assert.equal(timers.size,1);embedded.close();assert.equal(mount.children[0].hidden,true);assert.equal(timers.size,0);
+ embedded.open();assert.equal(timers.size,1);embedded.close();
+ const html=read('index.html');assert.match(html,/id="dragonArenaOpen" href="\.\/dragon-rune\/" target="_blank"/);
+ assert.match(read('dragon-rune/page.js'),/import .*from '\.\.\/beast-arena\.js\?v=20261220-standalone'/);
  console.log('Beast UI integration PASS: AI, two sizes, capture/hand, promotion chooser, four shared walls, custom lineup and legacy data preservation');
 })().catch(e=>{console.error(e);process.exitCode=1;});

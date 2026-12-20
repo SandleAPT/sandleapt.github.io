@@ -92,9 +92,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.ok(testWallet.tokenOwns('account-u','scenario'));assert.ok(testWallet.tokenOwns('account-u',STUDIO_PRODUCT));assert.equal(testWallet.tokenWallet('account-u').balance,0);
   assert.equal(mod.redeemItemWithToken(STUDIO_PRODUCT).ok,false);
  });
- test('main and scenario use same versioned wallet; arena is lazy-loaded',()=>{
+ test('main, scenario and standalone use same wallet; arena opens as a separate page',()=>{
   for(const name of ['index.html','scenario.html'])assert.match(fs.readFileSync(path.join(__dirname,name),'utf8'),/"\.\/purchase-tokens\.js":"\.\/purchase-tokens\.js\?v=20261220-dragon"/);
-  assert.match(fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),/import\('\.\/dragon-arena\.js\?v=20261220-dragon'\)/);
+  assert.match(fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),/id="dragonArenaOpen" href="\.\/dragon-rune\/"/);
+  assert.match(fs.readFileSync(path.join(__dirname,'dragon-rune/index.html'),'utf8'),/"\.\.\/purchase-tokens\.js":"\.\.\/purchase-tokens\.js\?v=20261220-dragon"/);
+  assert.match(fs.readFileSync(path.join(__dirname,'dragon-rune/page.js'),'utf8'),/import .*from '\.\.\/dragon-arena\.js\?v=20261220-standalone'/);
  });
  console.log(count+' Dragon Rune checks passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

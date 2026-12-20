@@ -12,7 +12,7 @@ const ADMIN='jiho-admin-mode-session';
 const read=()=>{try{const x=JSON.parse(localStorage.getItem(STORE)||'null');return x&&Array.isArray(x.users)?x:{users:[],current:null};}catch{return {users:[],current:null};}};
 let state=read();
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(state));return true;}catch{return false;}};
-let overlay=null,changeHandler=null;
+let overlay=null,changeHandler=null,guestMode=false;
 export const member=()=>state.users.find(u=>u.id===state.current)||null;
 export const isAdmin=()=>!!member()&&localStorage.getItem(ADMIN)==='yes';
 export function setAdmin(flag){if(flag&&!member())return false;if(flag)localStorage.setItem(ADMIN,'yes');else localStorage.removeItem(ADMIN);changed();return true;}
@@ -215,6 +215,7 @@ function connectGithubProfile(profile){
  if(overlay){overlay.style.display='none';render('profile');}
 }
 
+function guestClose(panel){if(!guestMode)return;const b=document.createElement('button');b.type='button';b.textContent='로그인 없이 계속';b.onclick=close;panel.append(b);}
 function say(txt){const x=document.getElementById('accountMessage');if(x)x.textContent=txt;}
 function render(mode='signup'){
  if(!overlay)return;const u=member(),p=document.getElementById('accountPanel');if(!p)return;
@@ -352,7 +353,7 @@ function render(mode='signup'){
    p.innerHTML='<h2>♟️ JIHO CHESS LAB</h2><p>GitHub 계정으로 로그인하면 별도의 게임 회원가입이 필요 없어.</p><div class="account-lock"><h3>🐙 GitHub 계정 로그인</h3><button class="primary" id="githubSecureLogin">GitHub 공식 로그인으로 계속</button><button id="githubSecureSignup">GitHub 계정이 없다면 회원가입</button><p class="account-warning">비밀번호는 GitHub 공식 사이트에만 입력해. 게임은 로그인된 계정의 공개 사용자 이름과 ID만 확인해.</p></div><p id="accountMessage" role="alert"></p>';
    document.getElementById('githubSecureLogin').onclick=()=>{if(!githubStartLogin())say('인증 서버에 연결하지 못했어.');};
    document.getElementById('githubSecureSignup').onclick=()=>window.open('https://github.com/signup','_blank','noopener,noreferrer');
-   return;
+   guestClose(p);return;
  }
   p.innerHTML='<h2>♟️ JIHO CHESS LAB</h2><p>처음 방문했어? 이름을 등록해야 게임을 시작할 수 있어!</p><nav class="account-tabs"><button id="tabSignup">회원 가입</button><button id="tabLogin">로그인</button></nav><label for="accountName">이름</label><input id="accountName" maxlength="24" autocomplete="nickname" placeholder="이름을 입력해 줘"><button id="accountSubmit"></button><p class="account-warning">이름만 입력하는 로컬 계정이야. 비밀번호가 없으므로 다른 사람이 같은 기기에서 같은 이름으로 로그인할 수 있어. 개인정보를 입력하지 마.</p><p id="accountMessage" role="alert"></p>';
  const b=document.getElementById('accountSubmit');b.textContent=mode==='login'?'로그인':'회원 가입';
@@ -379,12 +380,12 @@ function render(mode='signup'){
   if(!persist()){say('계정을 저장하지 못했어.');return;}
   changed();close();
  };
- b.onclick=submit;document.getElementById('accountName').onkeydown=e=>{if(e.key==='Enter')submit();};
+ b.onclick=submit;document.getElementById('accountName').onkeydown=e=>{if(e.key==='Enter')submit();};guestClose(p);
 }
-function close(){if(!member()){render('signup');return;}overlay.style.display='none';}
-export function openAccount(view='profile'){if(!overlay)return;overlay.style.display='flex';render(member()?view:'signup');}
-export function initAccount(handler){
- changeHandler=handler;
+function close(){if(!member()&&!guestMode){render('signup');return;}overlay.style.display='none';}
+export function openAccount(view='profile'){if(!overlay)return;overlay.style.display='flex';render(member()?view:guestMode&&view==='login'?'login':'signup');}
+export function initAccount(handler,options={}){
+ changeHandler=handler;guestMode=options.allowGuest===true;
  const css=document.createElement('style');
  css.textContent=`.account-overlay{position:fixed;z-index:999999;inset:0;display:flex;align-items:center;justify-content:center;background:#020916e9;padding:14px}
  .account-panel{background:#182638;color:#f3f9fc;border:1px solid #4a5e77;border-radius:17px;padding:22px;width:min(100%,460px);max-height:88dvh;overflow-y:auto;box-shadow:0 14px 60px #0008}
@@ -403,7 +404,7 @@ export function initAccount(handler){
   overlay=document.createElement('div');overlay.className='account-overlay';
  overlay.innerHTML='<section class="account-panel" id="accountPanel" role="dialog" aria-modal="true" aria-label="회원 가입 / 로그인"></section>';
  document.body.append(overlay);render(member()?'profile':'signup');
- if(member())overlay.style.display='none';handler?.(member());
+ if(member()||guestMode)overlay.style.display='none';handler?.(member());
  if(githubAuthEnabled()){
   githubRestoreSession().then(profile=>{
    if(profile)connectGithubProfile(profile);

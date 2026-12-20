@@ -44,5 +44,12 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
  account=null;window.dispatchEvent(new Event('jiho-account-change'));$('unlock').onclick();assert.equal(login,1);
  assert.equal(timers.size,0);assert.equal(document.body.children[0].open,false);
  assert.equal(wallet.tokenWallet('u').spent,1);
+ // Embedded studio opens without a modal; the account prompt does not hide the page.
+ const mount=new Element('div');
+ const inline=init({member:()=>account?{id:account}:null,isAdmin:()=>false,openAccount:()=>login++,tokenOwns:wallet.tokenOwns,tokenBalance:()=>wallet.tokenWallet(account).balance,redeemToken:product=>wallet.redeemPurchaseToken(account,product),mount});
+ inline.open('studio');assert.equal(mount.children[0].tagName,'section');assert.equal(mount.children[0].hidden,false);
+ $('unlock').onclick();assert.equal(login,2);assert.equal(mount.children[0].hidden,false);
+ account='u';window.dispatchEvent(new Event('jiho-account-change'));inline.open('studio');assert.equal($('editor').hidden,false);assert.equal(wallet.tokenWallet('u').spent,1);
+ inline.open('play');assert.equal($('gamePane').hidden,false);inline.close();assert.equal(mount.children[0].hidden,true);
  console.log('UI integration PASS: 3x4/4x4, AI reply, token once, movement editor, saved lineup, account separation, login, close cancels AI');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -42,8 +42,12 @@ const HTML=`
  </section>`;
 const option=(value,label)=>{const e=document.createElement('option');e.value=value;e.textContent=label;return e;};
 const emptyDraft=()=>({id:'custom-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)),name:'',icon:ICONS[0],color:COLORS[0],jump:false,moves:[]});
-export function initDragonArena({member,isAdmin,openAccount,tokenOwns,tokenBalance,redeemToken}){
- const dialog=document.createElement('dialog');dialog.id='dragonArena';dialog.setAttribute('aria-labelledby','dragonTitle');dialog.innerHTML=HTML;document.body.append(dialog);
+export function initDragonArena({member,isAdmin,openAccount,tokenOwns,tokenBalance,redeemToken,mount=null}){
+ const embedded=!!mount,dialog=document.createElement(embedded?'section':'dialog');dialog.id='dragonArena';dialog.setAttribute('aria-labelledby','dragonTitle');dialog.innerHTML=HTML;
+ if(embedded){dialog.className='arena-embedded';dialog.hidden=true;mount.append(dialog);}else document.body.append(dialog);
+ const isOpen=()=>embedded?!dialog.hidden:dialog.open;
+ const show=()=>{if(embedded)dialog.hidden=false;else if(!dialog.open)dialog.showModal();};
+ const hide=()=>{if(embedded){if(!dialog.hidden){dialog.hidden=true;onClose();}}else if(isOpen())dialog.close();};
  const $=k=>dialog.querySelector('[data-dr="'+k+'"]');
  let game=createGame(3),gameMode='ai',gameDifficulty='normal',selected=null,inspected=null,last=null,aiTimer=null,serial=0,pane='play';
  let identity=member()?.id||null,library=readDesigns(identity),draft=emptyDraft(),draftRev=library.rev;
@@ -118,10 +122,10 @@ export function initDragonArena({member,isAdmin,openAccount,tokenOwns,tokenBalan
  }
  function scheduleAI(){
   clearAI();
-  if(!dialog.open||pane!=='play'||game.result||gameMode!=='ai'||game.turn!==1)return;
+  if(!isOpen()||pane!=='play'||game.result||gameMode!=='ai'||game.turn!==1)return;
   const current=serial,position=game;
   aiTimer=setTimeout(()=>{
-   aiTimer=null;if(serial!==current||position!==game||!dialog.open||pane!=='play')return;
+   aiTimer=null;if(serial!==current||position!==game||!isOpen()||pane!=='play')return;
    const move=chooseAI(game,gameDifficulty);if(move)accept(move);
   },180);
  }
@@ -171,7 +175,7 @@ export function initDragonArena({member,isAdmin,openAccount,tokenOwns,tokenBalan
  for(const icon of ICONS)$('icon').append(option(icon,icon));
  for(const [i,color] of COLORS.entries())$('color').append(option(color,['금빛','청록','하늘','보라','산호','연두'][i]));
  $('icon').onchange=$('color').onchange=()=>{readForm();renderPattern();renderPreview();};
- $('close').onclick=()=>dialog.close();
+ $('close').onclick=hide;
  $('playTab').onclick=()=>{if(pane==='studio'&&owns())readForm();switchPane('play');};
  $('studioTab').onclick=()=>{refreshLibrary();switchPane('studio');};
  $('size').onchange=()=>renderLineup();
@@ -186,7 +190,7 @@ export function initDragonArena({member,isAdmin,openAccount,tokenOwns,tokenBalan
   }catch{renderLineup(false);say('gameMessage','기물 편성을 다시 확인해 줘.');}
  };
  $('unlock').onclick=()=>{
-  if(!id()){dialog.close();openAccount('login');return;}
+  if(!id()){if(!embedded)hide();openAccount('login');return;}
   if(owns()||isAdmin()||!window.confirm('무료 구매토큰 1개를 사용해 기물 제작소를 영구 해금할까?'))return;
   const result=redeemToken(STUDIO_PRODUCT);renderLock();
   if(result.ok){refreshLibrary();renderEditor();renderLineup();say('studioMessage','기물 제작소 해금 완료!');}
@@ -199,16 +203,17 @@ export function initDragonArena({member,isAdmin,openAccount,tokenOwns,tokenBalan
   if(result.ok){library=result.state;draftRev=library.rev;draft={...library.pieces.find(p=>p.id===draft.id),moves:draft.moves.map(m=>({...m}))};renderEditor();renderLineup();say('studioMessage','기물을 저장했어! 대국에서 편성해 봐.');}
   else say('studioMessage',result.message);
  };
- dialog.addEventListener('close',()=>{if(pane==='studio'&&owns())readForm();clearAI();});
- window.addEventListener('jiho-account-change',()=>{const changed=updateIdentity();if(dialog.open){renderLock();renderLineup(!changed);if(pane==='studio'&&owns())renderEditor();paint();scheduleAI();}});
- window.addEventListener('jiho-token-balance-changed',()=>{if(dialog.open){renderLock();renderLineup();}});
+ function onClose(){if(pane==='studio'&&owns())readForm();clearAI();}
+ dialog.addEventListener('close',onClose);
+ window.addEventListener('jiho-account-change',()=>{const changed=updateIdentity();if(isOpen()){renderLock();renderLineup(!changed);if(pane==='studio'&&owns())renderEditor();paint();scheduleAI();}});
+ window.addEventListener('jiho-token-balance-changed',()=>{if(isOpen()){renderLock();renderLineup();}});
  window.addEventListener('storage',e=>{
-  if(e.key===DESIGN_PREFIX+id()){refreshLibrary();if(dialog.open){renderLibrary();renderLineup();say('studioMessage','다른 화면에서 기물이 변경됐어. 저장 전에 목록에서 다시 선택해 줘.');}}
-  if(e.key==='jiho-chess-purchase-tokens-v1:'+id()&&dialog.open){renderLock();renderLineup();}
+  if(e.key===DESIGN_PREFIX+id()){refreshLibrary();if(isOpen()){renderLibrary();renderLineup();say('studioMessage','다른 화면에서 기물이 변경됐어. 저장 전에 목록에서 다시 선택해 줘.');}}
+  if(e.key==='jiho-chess-purchase-tokens-v1:'+id()&&isOpen()){renderLock();renderLineup();}
  });
- function open(){
-  updateIdentity();refreshLibrary();if(!dialog.open)dialog.showModal();switchPane('play');
+ function open(next='play'){
+  updateIdentity();refreshLibrary();if(isOpen()&&pane==='studio'&&owns())readForm();show();switchPane(next==='studio'?'studio':'play');
  }
  renderLineup(false);paint();renderEditor();
- return {open,close:()=>dialog.close()};
+ return {open,close:hide};
 }
