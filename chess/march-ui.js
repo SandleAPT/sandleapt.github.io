@@ -1,4 +1,4 @@
-import {MARCH_RANKS,SCHOOL_PUZZLES,BREAK_PUZZLE,marchSeason,marchProgress,marchBot,recordMarchWin,puzzleStep,submitMarchPuzzle,setMarchSkin,eventAttributes,saveEventAttributes,removeEventAttributes} from './march-event.js?v=20261219-march';
+import {MARCH_RANKS,SCHOOL_PUZZLES,BREAK_PUZZLE,marchSeason,marchProgress,marchBot,recordMarchWin,puzzleStep,puzzleReply,submitMarchPuzzle,setMarchSkin,eventAttributes,saveEventAttributes,removeEventAttributes} from './march-event.js?v=20261220-mate-goals';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
 export function marchPiece(base,rank){
  if(!rank)return base;
@@ -74,9 +74,14 @@ export function initMarch({Chess,member,openAccount,challenge,isBattleActive,dra
     if(attempt.kind==='break'&&performance.now()-attempt.started>30000){resetPuzzle();notice('시간이 끝났어. 다시 도전해 봐.');return;}
     if(piece?.color===game.turn()){selected=sq;paintPuzzle();return;}
     const m=targets.find(x=>x.to===sq);if(!m)return;
-    const code=m.from+m.to+(m.promotion||''),codes=[...attempt.codes,code],line=attempt.puzzle.line;
-    if(!puzzleStep(Chess,attempt.puzzle,codes)){selected=null;notice('다른 수를 찾아 봐.');paintPuzzle();return;}
-    if(line&&codes.length<line.length&&codes.length%2===1)codes.push(line[codes.length]);
+    const code=m.from+m.to+(m.promotion||''),codes=[...attempt.codes,code];
+    const played=puzzleStep(Chess,attempt.puzzle,codes);
+    if(!played){selected=null;notice('다른 수를 찾아 봐.');paintPuzzle();return;}
+    if(!played.complete){
+     const reply=puzzleReply(Chess,attempt.puzzle,codes);
+     if(!reply){resetPuzzle();notice('수순을 다시 시작해 줘.');return;}
+     codes.push(reply);
+    }
     const result=puzzleStep(Chess,attempt.puzzle,codes);if(!result){resetPuzzle();notice('수순을 다시 시작해 줘.');return;}
     attempt.codes=codes;selected=null;
     if(result.complete){

@@ -2,9 +2,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(/^import .*;\s*$/gm,'').replace(/\bexport /g,'');
 const Chess=new Function(read('chess-lib.js').replace(/export\s*\{[^}]*\};/,'')+';return Chess;')();
-const names=['MARCH_START','MARCH_END','MARCH_RANKS','SCHOOL_PUZZLES','BREAK_PUZZLE','marchSeason','deriveEventAttributes','eventAttributes','saveEventAttributes','removeEventAttributes','marchProgress','marchBot','recordMarchWin','puzzleStep','submitMarchPuzzle','setMarchSkin'];
-const core=new Function(clean(read('march-event.js'))+';return {'+names.join(',')+'};')();
-const {MARCH_START:START,MARCH_END:END,MARCH_RANKS:RANKS,SCHOOL_PUZZLES:SCHOOL,marchSeason,deriveEventAttributes,eventAttributes,saveEventAttributes,removeEventAttributes,marchProgress,marchBot,recordMarchWin,puzzleStep,submitMarchPuzzle,setMarchSkin}=core;
+const table=new Function(clean(read('march-mate-table.js'))+';return {MATE_MOVES,matePositionKey};')();
+const names=['MARCH_START','MARCH_END','MARCH_RANKS','SCHOOL_PUZZLES','BREAK_PUZZLE','marchSeason','deriveEventAttributes','eventAttributes','saveEventAttributes','removeEventAttributes','marchProgress','marchBot','recordMarchWin','puzzleStep','puzzleReply','submitMarchPuzzle','setMarchSkin'];
+const core=new Function(...Object.keys(table),clean(read('march-event.js'))+';return {'+names.join(',')+'};')(...Object.values(table));
+const {MARCH_START:START,MARCH_END:END,MARCH_RANKS:RANKS,SCHOOL_PUZZLES:SCHOOL,marchSeason,deriveEventAttributes,eventAttributes,saveEventAttributes,removeEventAttributes,marchProgress,marchBot,recordMarchWin,puzzleStep,puzzleReply,submitMarchPuzzle,setMarchSkin}=core;
 const makeStorage=()=>{const map=new Map();return {map,getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};};
 const active=new Date(START),before=new Date(START-1),after=new Date(END);
 const moveCode=m=>m.from+m.to+(m.promotion||'');
@@ -15,6 +16,95 @@ test('KST midnight boundaries exactly',()=>{assert.equal(new Date(START).toISOSt
 test('before and after start cannot play or write even with forged results',()=>{const storage=makeStorage();for(const date of [before,after]){assert.equal(marchBot('u',date,storage),null);assert.equal(recordMarchWin('u',match(0),{date,storage}).ok,false);assert.equal(submitMarchPuzzle('u',Chess,'poomsae',answer(RANKS[0].puzzle),{date,storage,stage:0}).ok,false);}assert.equal(storage.map.size,0);});
 test('eight ranks and correct night belt',()=>{assert.deepEqual(RANKS.map(r=>r.name),['흰띠','노란띠','초록띠','파란띠','밤띠','빨간띠','품띠','검은띠']);assert.equal(RANKS[7].elo,3000);});
 test('all puzzle lines are legal and mate lines really checkmate',()=>{for(const [i,r] of RANKS.entries()){const a=answer(r.puzzle),v=puzzleStep(Chess,r.puzzle,a);assert.ok(v?.complete,r.name);if([0,3,4,5,7].includes(i))assert.ok(v.game.isCheckmate(),r.name);}});
+const alternates=[
+ [3,['f6f7','h8h7','e5g7'],'Qg7#'],
+ [3,['f6f7','h8h7','e5h2'],'Qh2#'],
+ [5,['d4d7','h8g8','e5f6','g8f8','d7c8'],'Qc8#'],
+ [5,['d4d7','h8g8','e5f6','g8f8','d7d8'],'Qd8#']
+];
+test('all four reported alternatives are real checkmates and accepted',()=>{
+ for(const [stage,codes,san] of alternates){
+  const puzzle=RANKS[stage].puzzle,g=new Chess(puzzle.fen);
+  let move;for(const c of codes)move=g.move({from:c.slice(0,2),to:c.slice(2,4)});
+  assert.equal(move.san,san);assert.ok(g.isCheckmate());
+  assert.ok(puzzleStep(Chess,puzzle,codes)?.complete,san);
+ }
+});
+test('mate goals accept alternate first moves and every legal defense; no non-winning move passes',()=>{
+ // Exercise every reachable bounded-mate position with the actual public engine.
+ const seen=new Set(),checked=new Set();
+ for(const stage of [3,5,7]){
+  const p=RANKS[stage].puzzle;
+  const walk=codes=>{
+   const v=puzzleStep(Chess,p,codes);assert.ok(v);
+   if(v.complete){assert.ok(v.game.isCheckmate());return;}
+   const key=table.matePositionKey(v.game,2*p.mateIn-1-codes.length);
+   if(seen.has(key))return;seen.add(key);
+   const attack=v.game.turn()==='w',winning=table.MATE_MOVES[key];
+   if(attack){assert.ok(winning?.length);checked.add(key);}
+   else assert.ok(puzzleReply(Chess,p,codes));
+   for(const m of v.game.moves({verbose:true})){
+    const c=moveCode(m),next=[...codes,c],allowed=!attack||winning.includes(c);
+    const result=puzzleStep(Chess,p,next);
+    assert.equal(!!result,allowed,key+' '+m.san);
+    if(allowed)walk(next);
+   }
+  };
+  walk([]);
+ }assert.equal(checked.size,Object.keys(table.MATE_MOVES).length);
+});
+test('each multi-mate accepts a different first move, rejecting legal non-winning moves',()=>{
+ for(const [stage,first] of [[3,'e5c7'],[5,'d4a7'],[7,'c5a7']]){
+  const p=RANKS[stage].puzzle;
+  assert.notEqual(first,p.line[0]);const codes=[first];
+  while(!puzzleStep(Chess,p,codes)?.complete){
+   const v=puzzleStep(Chess,p,codes);assert.ok(v);
+   if(v.game.turn()==='b')codes.push(puzzleReply(Chess,p,codes));
+   else codes.push(table.MATE_MOVES[table.matePositionKey(v.game,2*p.mateIn-1-codes.length)][0]);
+   assert.ok(codes.length<=2*p.mateIn-1);
+  }
+ }
+ const p=RANKS[3].puzzle;
+ const g=new Chess(p.fen);const bad=g.moves({verbose:true}).find(m=>!puzzleStep(Chess,p,[moveCode(m)]));
+ assert.ok(bad);assert.equal(puzzleStep(Chess,p,[moveCode(bad)]),null);
+ assert.equal(puzzleStep(Chess,p,['f6f7','h8h7','e5e4']),null);
+ assert.equal(puzzleStep(Chess,p,['f6f7','h8h7','e5g7','h7h8']),null);
+ assert.equal(puzzleStep(Chess,p,['a1a2']),null);
+});
+test('white belt accepts every mate in one, rejects stalemate and nonmate',()=>{
+ const p=RANKS[0].puzzle,g=new Chess(p.fen);let mates=0,stalemates=0;
+ for(const m of g.moves({verbose:true})){
+  g.move(m);const mate=g.isCheckmate(),stalemate=g.isStalemate();g.undo();
+  assert.equal(!!puzzleStep(Chess,p,[moveCode(m)])?.complete,mate);
+  if(mate)mates++;if(stalemate)stalemates++;
+ }assert.ok(mates>1);assert.ok(stalemates>0);
+});
+test('fork, pin, queen sacrifice and Stockfish five-move training remain constrained',()=>{
+ for(const stage of [1,2,4,6]){
+  const p=RANKS[stage].puzzle,g=new Chess(p.fen);
+  for(const [i,c] of p.line.entries()){
+   const other=g.moves({verbose:true}).find(m=>moveCode(m)!==c);
+   if(other)assert.equal(puzzleStep(Chess,p,[...p.line.slice(0,i),moveCode(other)]),null);
+   g.move({from:c.slice(0,2),to:c.slice(2,4)});
+  }
+  assert.ok(puzzleStep(Chess,p,p.line)?.complete);
+ }
+ assert.ok(puzzleStep(Chess,RANKS[4].puzzle,RANKS[4].puzzle.line)?.game.isCheckmate());
+});
+test('alternate submission advances only the eligible stage and preserves existing rewards',()=>{
+ for(const [stage,codes] of alternates){
+  const storage=makeStorage(),key='jiho-march-2027-v1:u';
+  const previous={stage,win:true,puzzle:false,gameIds:[match(0).gameId],school:2,breakClear:true,skin:true};
+  storage.setItem(key,JSON.stringify(previous));
+  for(const date of [before,after])assert.equal(submitMarchPuzzle('u',Chess,'poomsae',codes,{date,storage,stage}).ok,false);
+  assert.equal(submitMarchPuzzle('u',Chess,'poomsae',codes.slice(0,-1),{date:active,storage,stage}).ok,false);
+  assert.equal(submitMarchPuzzle('u',Chess,'poomsae',codes,{date:active,storage,stage:stage-1}).ok,false);
+  assert.deepEqual(JSON.parse(storage.getItem(key)),previous);
+  assert.equal(submitMarchPuzzle('u',Chess,'poomsae',codes,{date:active,storage,stage}).ok,true);
+  assert.deepEqual(marchProgress('u',storage),{...previous,stage:stage+1,win:false,puzzle:false});
+  assert.equal(submitMarchPuzzle('u',Chess,'poomsae',codes,{date:active,storage,stage}).ok,false);
+ }
+});
 test('all eight ranks require two completed tasks; no replay or duplicate rewards',()=>{
  const storage=makeStorage();for(let i=0;i<8;i++){
   assert.equal(marchBot('u',active,storage).id,RANKS[i].id);
@@ -62,7 +152,8 @@ function uiFixture(){
  const d={...core,document,window,setInterval:f=>ticks.push(f),performance:{now:()=>0},
   marchSeason:()=>marchSeason(date),marchProgress:id=>marchProgress(id,storage),marchBot:id=>marchBot(id,date,storage),
   eventAttributes:id=>eventAttributes(id,storage),saveEventAttributes:(id,birth)=>saveEventAttributes(id,birth,storage),
-  removeEventAttributes:id=>removeEventAttributes(id,storage)};
+  removeEventAttributes:id=>removeEventAttributes(id,storage),
+  submitMarchPuzzle:(id,C,kind,codes,opts)=>submitMarchPuzzle(id,C,kind,codes,{...opts,date,storage})};
  const init=new Function(...Object.keys(d),clean(read('march-ui.js'))+';return initMarch;')(...Object.values(d));
  const ui=init({Chess,member:()=>account?{id:account}:null,openAccount(){},challenge:()=>opened++,isBattleActive:()=>false,draw(){}});
  return {$,storage,ui,opened:()=>opened,date:d=>{date=d;ticks.forEach(f=>f());},account:id=>{account=id;listeners.get('jiho-account-change')();}};
@@ -85,5 +176,29 @@ test('age form clears raw input, unlocks school only for selected member',()=>{
  assert.equal(f.$('marchSchool').hidden,true);assert.equal(eventAttributes('adult',f.storage).zodiac,'쌍둥이자리');
  f.account('u');assert.equal(f.$('marchSchool').hidden,false);
  f.$('marchProfileClear').onclick();assert.equal(f.$('marchSchool').hidden,true);
+});
+test('UI automatically plays legal defense and accepts each reported alternate final move',()=>{
+ for(const [stage,codes] of alternates){
+  const f=uiFixture(),key='jiho-march-2027-v1:u';
+  f.storage.setItem(key,JSON.stringify({stage,win:true,puzzle:false,gameIds:[],school:0,breakClear:false,skin:false}));
+  f.date(active);f.$('marchPoomsae').onclick();
+  const click=sq=>f.$('marchPuzzleBoard').children[(8-Number(sq[1]))*8+'abcdefgh'.indexOf(sq[0])].onclick();
+  for(let i=0;i<codes.length;i+=2){click(codes[i].slice(0,2));click(codes[i].slice(2,4));}
+  assert.match(f.$('marchMessage').textContent,/목표 달성/);
+  assert.equal(marchProgress('u',f.storage).stage,stage+1);
+  assert.equal(f.$('marchPuzzleBoard').hidden,true);
+ }
+});
+test('UI can solve an alternate branch using dynamic legal replies',()=>{
+ const f=uiFixture(),stage=3,p=RANKS[stage].puzzle;
+ f.storage.setItem('jiho-march-2027-v1:u',JSON.stringify({stage,win:false,puzzle:false,gameIds:[],school:0,breakClear:false,skin:false}));
+ f.date(active);f.$('marchPoomsae').onclick();
+ const click=sq=>f.$('marchPuzzleBoard').children[(8-Number(sq[1]))*8+'abcdefgh'.indexOf(sq[0])].onclick();
+ click('e5');click('c7');
+ const codes=['e5c7'];codes.push(puzzleReply(Chess,p,codes));
+ const v=puzzleStep(Chess,p,codes);
+ const final=table.MATE_MOVES[table.matePositionKey(v.game,1)][0];
+ click(final.slice(0,2));click(final.slice(2,4));
+ assert.match(f.$('marchMessage').textContent,/목표 달성/);assert.equal(marchProgress('u',f.storage).puzzle,true);
 });
 console.log(count+' March checks passed');

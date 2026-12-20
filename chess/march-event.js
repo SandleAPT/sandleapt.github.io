@@ -1,3 +1,4 @@
+import {MATE_MOVES,matePositionKey} from './march-mate-table.js?v=20261220-mate-goals';
 // Local-only March 2027 Taekwondo event and optional age/zodiac profile.
 // Never store or transmit the birth date: derive only the two event attributes.
 export const MARCH_START=Date.parse('2027-03-01T00:00:00+09:00');
@@ -35,11 +36,11 @@ const puzzles=[
  {goal:'1수 체크메이트',fen:'7k/5Q2/6K1/8/8/8/8/8 w - - 0 1',mate:true},
  {goal:'나이트로 킹과 퀸을 포크해.',fen:'3q3k/8/8/4N3/8/8/8/6K1 w - - 0 1',line:['e5f7']},
  {goal:'비숍으로 킹 앞 나이트를 절대 핀해.',fen:'4k3/3n4/8/8/2B5/8/8/6K1 w - - 0 1',line:['c4b5']},
- {goal:'2수 메이트 · 등록된 훈련 수순',fen:'7k/8/5K2/4Q3/8/8/8/8 w - - 0 1',line:['f6f7','h8h7','e5h5']},
- {goal:'퀸을 희생해서 질식 메이트를 완성해.',fen:'5r1k/6pp/4Q2N/8/8/8/8/K7 w - - 0 1',line:['e6g8','f8g8','h6f7']},
- {goal:'3수 메이트 · 등록된 훈련 수순',fen:'7k/8/8/4K3/3Q4/8/8/8 w - - 0 1',line:['d4d7','h8g8','e5f6','g8f8','d7f7']},
+ {goal:'2수 이내 체크메이트',fen:'7k/8/5K2/4Q3/8/8/8/8 w - - 0 1',mateIn:2,line:['f6f7','h8h7','e5h5']},
+ {goal:'퀸을 희생해서 질식 메이트를 완성해.',fen:'5r1k/6pp/4Q2N/8/8/8/8/K7 w - - 0 1',requiresMate:true,line:['e6g8','f8g8','h6f7']},
+ {goal:'3수 이내 체크메이트',fen:'7k/8/8/4K3/3Q4/8/8/8 w - - 0 1',mateIn:3,line:['d4d7','h8g8','e5f6','g8f8','d7f7']},
  {goal:'Stockfish 깊이 20에서 확인한 수순의 백 최선수 5개를 찾아.',fen:'rnbqkbnr/8/8/pppppppp/PPPPPPPP/8/8/RNBQKBNR w KQkq - 0 9',line:['c4d5','g5f4','f1b5','c8d7','b4c5','d7b5','a4b5','h5g4','d4e5']},
- {goal:'최종 품새 · 4수 메이트 훈련 수순',fen:'7k/8/3K4/2Q5/8/8/8/8 w - - 0 1',line:['d6e7','h8g7','c5g5','g7h7','e7f6','h7h8','g5g7']}
+ {goal:'최종 품새 · 4수 이내 체크메이트',fen:'7k/8/3K4/2Q5/8/8/8/8 w - - 0 1',mateIn:4,line:['d6e7','h8g7','c5g5','g7h7','e7f6','h7h8','g5g7']}
 ];
 const belts=[['흰띠','⚪','#fff',250],['노란띠','🟡','#ffd34e',500],['초록띠','🟢','#39b96c',800],['파란띠','🔵','#4998f2',1200],['밤띠','🟤','#784c32',1600],['빨간띠','🔴','#e34c54',2000],['품띠','🔴⚫','#d53245',2500],['검은띠','⚫','#202127',3000]];
 export const MARCH_RANKS=Object.freeze(belts.map(([name,icon,color,elo],i)=>Object.freeze({id:'march-tkd-'+i,name,icon,color,elo,puzzle:puzzles[i]})));
@@ -75,20 +76,44 @@ export function recordMarchWin(id,match,{date=new Date(),storage=localStorage}={
   !['w','b'].includes(match.player)||match.player!==match.result||!/^battle-[a-f0-9]{32}$/.test(match.gameId||'')||p.gameIds.includes(match.gameId))return fail('이번 대국은 승급 보상 대상이 아니야.');
  p.win=true;p.gameIds.push(match.gameId);return write(id,p,storage);
 }
+const moveCode=m=>m.from+m.to+(m.promotion||'');
 export function puzzleStep(Chess,puzzle,codes){
  try{
   if(!puzzle||!Array.isArray(codes))return null;
-  const g=new Chess(puzzle.fen);
-  let i=0;
-  for(const code of codes){
-   if(g.isGameOver()||!g.moves({verbose:true}).some(m=>m.from+m.to+(m.promotion||'')===code))return null;
-   if(puzzle.line&&puzzle.line[i]!==code)return null;
-   g.move({from:code.slice(0,2),to:code.slice(2,4),promotion:code[4]});i++;
+  const g=new Chess(puzzle.fen),attacker=g.turn();
+  const mateIn=puzzle.mate?1:puzzle.mateIn;
+  const max=mateIn?2*mateIn-1:puzzle.line.length;
+  if(codes.length>max)return null;
+  for(let i=0;i<codes.length;i++){
+   const code=codes[i],attack=g.turn()===attacker;
+   if(typeof code!=='string'||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(code)||g.isGameOver())return null;
+   if(mateIn>1&&attack){
+    // Exhaustive bounded-mate table, generated using our bundled chess engine.
+    // A white move is accepted only if ALL legal black defenses still allow mate in time.
+    if(!MATE_MOVES[matePositionKey(g,max-i)]?.includes(code))return null;
+   }else if(!mateIn&&puzzle.line[i]!==code)return null;
+   // Chess.move throws on illegal moves; exact code check also rejects spurious promotions.
+   if(moveCode(g.move({from:code.slice(0,2),to:code.slice(2,4),promotion:code[4]}))!==code)return null;
   }
-  const complete=puzzle.mate?codes.length===1&&g.isCheckmate():i===puzzle.line.length;
-  if(puzzle.mate&&codes.length>0&&!complete)return null;
+  if(mateIn){
+   const complete=g.turn()!==attacker&&g.isCheckmate();
+   if(codes.length&&!complete&&(codes.length===max||g.isGameOver()))return null;
+   return {game:g,complete};
+  }
+  const complete=codes.length===max;
+  if(complete&&puzzle.requiresMate&&!(g.turn()!==attacker&&g.isCheckmate()))return null;
   return {game:g,complete};
  }catch{return null;}
+}
+export function puzzleReply(Chess,puzzle,codes){
+ const v=puzzleStep(Chess,puzzle,codes);
+ if(!v||v.complete||codes.length%2!==1)return null;
+ const legal=v.game.moves({verbose:true}).map(moveCode).sort();
+ // Preserve the familiar training defense on the original line. On an alternate
+ // winning line, any actual legal defense is valid (every defense was verified).
+ const planned=puzzle.line?.[codes.length];
+ if(planned&&codes.every((c,i)=>c===puzzle.line[i])&&legal.includes(planned))return planned;
+ return puzzle.mateIn?legal[0]||null:null;
 }
 export function submitMarchPuzzle(id,Chess,kind,codes,{date=new Date(),storage=localStorage,stage,elapsedMs}={}){
  if(!id||marchSeason(date)!=='active')return fail('3월 이벤트 기간에만 참여할 수 있어.');
