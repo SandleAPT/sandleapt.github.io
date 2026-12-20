@@ -1,4 +1,4 @@
-import {MATE_MOVES,matePositionKey} from './march-mate-table.js?v=20261220-mate-goals';
+import {canForceMate} from './march-mate-solver.js?v=20261220-engine-mate';
 // Local-only March 2027 Taekwondo event and optional age/zodiac profile.
 // Never store or transmit the birth date: derive only the two event attributes.
 export const MARCH_START=Date.parse('2027-03-01T00:00:00+09:00');
@@ -83,17 +83,17 @@ export function puzzleStep(Chess,puzzle,codes){
   const g=new Chess(puzzle.fen),attacker=g.turn();
   const mateIn=puzzle.mate?1:puzzle.mateIn;
   const max=mateIn?2*mateIn-1:puzzle.line.length;
-  if(codes.length>max)return null;
+  if(!Number.isInteger(max)||max<1||mateIn&&mateIn>4||codes.length>max)return null;
   for(let i=0;i<codes.length;i++){
    const code=codes[i],attack=g.turn()===attacker;
    if(typeof code!=='string'||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(code)||g.isGameOver())return null;
-   if(mateIn>1&&attack){
-    // Exhaustive bounded-mate table, generated using our bundled chess engine.
-    // A white move is accepted only if ALL legal black defenses still allow mate in time.
-    if(!MATE_MOVES[matePositionKey(g,max-i)]?.includes(code))return null;
-   }else if(!mateIn&&puzzle.line[i]!==code)return null;
-   // Chess.move throws on illegal moves; exact code check also rejects spurious promotions.
+   if(!mateIn&&puzzle.line[i]!==code)return null;
+   // First make the actual legal move. A genuine checkmate wins immediately,
+   // even if it was never included in a prerecorded solution.
    if(moveCode(g.move({from:code.slice(0,2),to:code.slice(2,4),promotion:code[4]}))!==code)return null;
+   // For a continuing attack, prove mate within the remaining moves against
+   // every legal defence. Stalemates, draws and non-forcing moves fail.
+   if(mateIn&&attack&&!canForceMate(Chess,g,attacker,max-i-1))return null;
   }
   if(mateIn){
    const complete=g.turn()!==attacker&&g.isCheckmate();

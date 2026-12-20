@@ -1,4 +1,4 @@
-import {MARCH_RANKS,SCHOOL_PUZZLES,BREAK_PUZZLE,marchSeason,marchProgress,marchBot,recordMarchWin,puzzleStep,puzzleReply,submitMarchPuzzle,setMarchSkin,eventAttributes,saveEventAttributes,removeEventAttributes} from './march-event.js?v=20261220-mate-goals';
+import {MARCH_RANKS,SCHOOL_PUZZLES,BREAK_PUZZLE,marchSeason,marchProgress,marchBot,recordMarchWin,puzzleStep,puzzleReply,submitMarchPuzzle,setMarchSkin,eventAttributes,saveEventAttributes,removeEventAttributes} from './march-event.js?v=20261220-engine-mate';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
 export function marchPiece(base,rank){
  if(!rank)return base;
@@ -76,7 +76,7 @@ export function initMarch({Chess,member,openAccount,challenge,isBattleActive,dra
     const m=targets.find(x=>x.to===sq);if(!m)return;
     const code=m.from+m.to+(m.promotion||''),codes=[...attempt.codes,code];
     const played=puzzleStep(Chess,attempt.puzzle,codes);
-    if(!played){selected=null;notice('다른 수를 찾아 봐.');paintPuzzle();return;}
+    if(!played){selected=null;notice(attempt.puzzle.mate||attempt.puzzle.mateIn?'제한 수 안에 강제 체크메이트할 수 있는 수를 찾아 봐.':'이 품새에서 요구하는 전술을 찾아 봐.');paintPuzzle();return;}
     if(!played.complete){
      const reply=puzzleReply(Chess,attempt.puzzle,codes);
      if(!reply){resetPuzzle();notice('수순을 다시 시작해 줘.');return;}

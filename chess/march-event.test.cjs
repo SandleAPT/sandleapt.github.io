@@ -4,7 +4,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),clean=s=>s.replace(
 const Chess=new Function(read('chess-lib.js').replace(/export\s*\{[^}]*\};/,'')+';return Chess;')();
 const table=new Function(clean(read('march-mate-table.js'))+';return {MATE_MOVES,matePositionKey};')();
 const names=['MARCH_START','MARCH_END','MARCH_RANKS','SCHOOL_PUZZLES','BREAK_PUZZLE','marchSeason','deriveEventAttributes','eventAttributes','saveEventAttributes','removeEventAttributes','marchProgress','marchBot','recordMarchWin','puzzleStep','puzzleReply','submitMarchPuzzle','setMarchSkin'];
-const core=new Function(...Object.keys(table),clean(read('march-event.js'))+';return {'+names.join(',')+'};')(...Object.values(table));
+const solver=new Function(clean(read('march-mate-solver.js'))+';return {canForceMate};')();
+const core=new Function(...Object.keys(solver),clean(read('march-event.js'))+';return {'+names.join(',')+'};')(...Object.values(solver));
 const {MARCH_START:START,MARCH_END:END,MARCH_RANKS:RANKS,SCHOOL_PUZZLES:SCHOOL,marchSeason,deriveEventAttributes,eventAttributes,saveEventAttributes,removeEventAttributes,marchProgress,marchBot,recordMarchWin,puzzleStep,puzzleReply,submitMarchPuzzle,setMarchSkin}=core;
 const makeStorage=()=>{const map=new Map();return {map,getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};};
 const active=new Date(START),before=new Date(START-1),after=new Date(END);
@@ -70,6 +71,54 @@ test('each multi-mate accepts a different first move, rejecting legal non-winnin
  assert.equal(puzzleStep(Chess,p,['f6f7','h8h7','e5e4']),null);
  assert.equal(puzzleStep(Chess,p,['f6f7','h8h7','e5g7','h7h8']),null);
  assert.equal(puzzleStep(Chess,p,['a1a2']),null);
+});
+test('mate solver accepts genuine mates outside the old lookup table',()=>{
+ // A different position and a black-to-move mirror were never in the table.
+ const puzzles=[
+  {fen:'7k/5Q2/6K1/8/8/8/8/8 w - - 0 1',mateIn:2},
+  {fen:'8/8/8/8/8/6k1/5q2/7K b - - 0 1',mateIn:3},
+  {fen:'7k/8/5K2/4Q3/8/8/8/8 w - - 0 1',mateIn:3},
+ ];
+ for(const p of puzzles){
+  const g=new Chess(p.fen);
+  assert.equal(table.MATE_MOVES[table.matePositionKey(g,2*p.mateIn-1)],undefined);
+  const moves=g.moves({verbose:true});
+  for(const m of moves.filter(v=>v.san.endsWith('#')))assert.ok(puzzleStep(Chess,p,[moveCode(m)])?.complete,m.san);
+  let found=0;
+  for(const m of moves){
+   const first=[moveCode(m)],v=puzzleStep(Chess,p,first);if(!v||v.complete)continue;
+   found++;
+   const reply=puzzleReply(Chess,p,first);assert.ok(reply);
+   const codes=[...first,reply];
+   while(!puzzleStep(Chess,p,codes)?.complete){
+    const v=puzzleStep(Chess,p,codes);assert.ok(v);
+    if(v.game.turn()!==g.turn())codes.push(puzzleReply(Chess,p,codes));
+    else{const good=v.game.moves({verbose:true}).find(m=>puzzleStep(Chess,p,[...codes,moveCode(m)]));assert.ok(good);codes.push(moveCode(good));}
+    assert.ok(codes.length<=2*p.mateIn-1);
+   }
+   assert.ok(puzzleStep(Chess,p,codes)?.game.isCheckmate());
+   break;
+  }
+  assert.ok(found,'a non-immediate forced mate must be accepted');
+ }
+});
+test('solver rejects stalemate, insufficient material and wrong attacker; board is unchanged',()=>{
+ const mate=new Chess('7k/5Q2/6K1/8/8/8/8/8 w - - 0 1');
+ const fen=mate.fen(),history=mate.history();
+ assert.equal(solver.canForceMate(Chess,mate,'w',1),true);
+ assert.equal(mate.fen(),fen);assert.deepEqual(mate.history(),history);
+ assert.equal(solver.canForceMate(Chess,mate,'b',1),false);
+ const bare=new Chess('7k/8/6K1/8/8/8/8/8 w - - 0 1');assert.equal(solver.canForceMate(Chess,bare,'w',7),false);
+ const stale=mate.moves({verbose:true}).find(m=>{mate.move(m);const v=mate.isStalemate();mate.undo();return v;});
+ assert.ok(stale);assert.equal(puzzleStep(Chess,{fen,mateIn:4},[moveCode(stale)]),null);
+ assert.equal(puzzleStep(Chess,{fen,mateIn:4},['f7f8q']),null);
+});
+test('public engine fallback without optimized hooks gives identical short-mate verdict',()=>{
+ const game=new Chess('7k/5Q2/6K1/8/8/8/8/8 w - - 0 1');
+ // Hide one private helper solely from the adapter; public move/check methods still work.
+ const proxy=new Proxy(game,{get(target,key){if(key==='hash')return undefined;const v=target[key];return typeof v==='function'?v.bind(target):v;}});
+ assert.equal(solver.canForceMate(Chess,proxy,'w',1),true);
+ assert.equal(game.fen(),'7k/5Q2/6K1/8/8/8/8/8 w - - 0 1');
 });
 test('white belt accepts every mate in one, rejects stalemate and nonmate',()=>{
  const p=RANKS[0].puzzle,g=new Chess(p.fen);let mates=0,stalemates=0;
