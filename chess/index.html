@@ -386,7 +386,7 @@ import { makePiece, applyAppearance, connectAppearanceToSettings } from './appea
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js?v=20261218-coach-consistency';
 import { initAccount, member, purchaseTokenBalance, redeemItemWithToken, hasScenario, hasPremium, hasJerry, hasStockfish, hasWinterCoachUpgrade, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
 import { isBombOpening,bombInventory,claimBombItem,spendBombItem,bombPosition } from './bomb-item.js?v=20261214-king-foul';
-import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=bomb-item-use3-20261214-2';
+import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackupFile, shareChessLink } from './cloud-save.js?v=backup-safety-20261222';
 import { initPresence } from './presence.js?v=online-20261204-1';
 import { installLanguageUI, languageFor } from './user-language.js?v=ko-labels-20261207';
 import { installCouponControls } from './coupon-ui.js';
@@ -1162,28 +1162,33 @@ $('pgn').onclick=()=>{
  const blob=new Blob([game.pgn()],{type:'application/x-chess-pgn'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='jiho-stockfish-game.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
 };
-function restoreGame(uciMoves,options={}){
- bombEffectShown=false;bombSelecting=false;
- if(!Array.isArray(uciMoves)||uciMoves.length>5000)return false;
+function prepareGameRestore(uciMoves,options={}){
+ if(!Array.isArray(uciMoves)||uciMoves.length>5000)return null;
  let game=new Chess();const restored=[];let restoredBomb=false;
  try{
   for(const uci of uciMoves){
-   if(restored.at(-1)?.bombFoul)return false;
+   if(restored.at(-1)?.bombFoul)return null;
    if(typeof uci==='string'&&/^bomb:[a-h][1-8]$/.test(uci)){
-    if(restoredBomb)return false;const action=bombPosition(Chess,game.fen(),uci.slice(5));if(!action)return false;restored.push(action);game=new Chess(action.fen);restoredBomb=true;continue;
+    if(restoredBomb)return null;const action=bombPosition(Chess,game.fen(),uci.slice(5));if(!action)return null;restored.push(action);game=new Chess(action.fen);restoredBomb=true;continue;
    }
-   if(typeof uci!=='string'||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci))return false;
+   if(typeof uci!=='string'||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci))return null;
    const m=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'});
-   if(!m)return false;
+   if(!m)return null;
    restored.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:game.fen(),color:m.color,from:m.from,to:m.to});
   }
- }catch{return false;}
- battle?.stop();customFen=null;
- clearRvcForNewGame();
- if(typeof options.flipped==='boolean')flipped=options.flipped;
- moves=restored;cursor=moves.length;selected=null;scores={};bombUsedThisGame=restoredBomb;bombRewardClaimed=true;
- closePromotion();$('message').textContent='';
- settingsController?.resetBack();draw();schedule();return true;
+ }catch{return null;}
+ return ()=>{
+  bombEffectShown=false;bombSelecting=false;
+  battle?.stop();customFen=null;
+  clearRvcForNewGame();
+  if(typeof options.flipped==='boolean')flipped=options.flipped;
+  moves=restored;cursor=moves.length;selected=null;scores={};bombUsedThisGame=restoredBomb;bombRewardClaimed=true;
+  closePromotion();$('message').textContent='';
+  settingsController?.resetBack();draw();schedule();
+ };
+}
+function restoreGame(uciMoves,options={}){
+ const apply=prepareGameRestore(uciMoves,options);if(!apply)return false;apply();return true;
 }
 function setupShareMenu(){
  const header=document.querySelector('header');
@@ -1241,14 +1246,14 @@ function setupShareMenu(){
  el('chessBackupImport').onchange=async event=>{
   const file=event.target.files?.[0];if(!file)return;
   event.target.value='';
-  if(file.size>2000000){notice('백업 파일이 너무 커.');return;}
-  if(!member()){notice('먼저 계정에 로그인해 줘.');return;}
-  if(!window.confirm('현재 계정의 진행 상황과 기보를 이 파일로 교체할까?'))return;
   try{
-   const data=importChessBackup(await file.text(),member(),{
+   const data=await importChessBackupFile(file,{
+    getUser:member,isBusy:()=>ongoingBattle()||storyEngineActive,
+    confirmReplace:()=>window.confirm('현재 계정의 진행 상황과 기보를 이 파일로 교체할까?'),
     restoreProfile:restoreChessBackupProfile,
-    restoreMoves:restoreGame
+    prepareMoves:prepareGameRestore
    });
+   if(!data)return;
    notice('✅ 클라우드 백업을 불러왔어! 저장 시각: '+new Date(data.createdAt).toLocaleString('ko-KR'));
    draw();schedule();
   }catch(error){notice('⚠️ 불러오기 실패: '+error.message);}
