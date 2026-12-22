@@ -105,3 +105,6 @@
 
 ## v0.8.4
 - Ballerina: all simulation, survival, spawn and invulnerability timing use accumulated foreground frame intervals; 30s required. Frame gaps >250ms discarded; <=250ms simulated in <=20ms substeps. Visibility/focus/page lifecycle suspends and resets the frame baseline, cancels stale callbacks and held keys. Loss precedes victory, reward only once, no unlock or save changes. Test: node brain-arcade/ballerina-time.test.cjs. Mock RAF/lifecycle verification only, device lock testing pending.
+
+## v0.8.5
+- Slide Number: optional five-second local demo promotion (no external ad, account, tracking or payment) grants a single jump per viewing for the current puzzle; eligible tiles are exactly Manhattan distance 3 from the blank (two intermediate squares), preserving solvability on odd/even boards. Tap or drag highlighted tiles, ordinary moves remain available and do not consume the jump. The jump counts as one move, with unchanged completion XP and Lv10 badge. Close/background/restart/home invalidate incomplete viewing, and an unused jump expires on puzzle change. Test: node brain-arcade/slide-jump.test.cjs.
