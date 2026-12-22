@@ -11,12 +11,23 @@ const STORE='jiho-chess-local-accounts-v1';
 const ADMIN='jiho-admin-mode-session';
 const read=()=>{try{const x=JSON.parse(localStorage.getItem(STORE)||'null');return x&&Array.isArray(x.users)?x:{users:[],current:null};}catch{return {users:[],current:null};}};
 let state=read();
+// GitHub IDs do not encode when the game account was created. Remember a
+// pre-May local membership as one derived flag, never birth date or new PII.
+// Separate keys avoid a migration rewrite of the account record or old tabs.
+function rememberMayEarlyMembers(){
+ if(Date.now()>=Date.parse('2027-05-01T00:00:00+09:00'))return;
+ for(const u of state.users){
+  if(typeof u?.id!=='string'||!/^github-\d+$/.test(u.id))continue;
+  try{const key='jiho-may-early-member-v1:'+u.id;if(localStorage.getItem(key)!=='1')localStorage.setItem(key,'1');}catch{}
+ }
+}
+rememberMayEarlyMembers();
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(state));return true;}catch{return false;}};
 let overlay=null,changeHandler=null,guestMode=false;
 export const member=()=>state.users.find(u=>u.id===state.current)||null;
 export const isAdmin=()=>!!member()&&localStorage.getItem(ADMIN)==='yes';
 export function setAdmin(flag){if(flag&&!member())return false;if(flag)localStorage.setItem(ADMIN,'yes');else localStorage.removeItem(ADMIN);changed();return true;}
-const changed=()=>{changeHandler?.(member());window.dispatchEvent(new Event('jiho-account-change'));};
+const changed=()=>{rememberMayEarlyMembers();changeHandler?.(member());window.dispatchEvent(new Event('jiho-account-change'));};
 export const premiumTier=()=>{
  const u=member();if(!u)return 0;
  if(isAdmin())return 4;
