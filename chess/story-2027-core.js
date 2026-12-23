@@ -156,7 +156,7 @@ export function normalizeStory(raw){
  const c=chooseStory(raw?.choice?.level,raw?.choice?.crelPlayed);if(!c)return null;
  const stages=['prologue','move','first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete','pending','routeScene','routePuzzle','routeEnding','routeComplete','glitchScene','glitch','glitchDone','tailScene','tailPuzzle','finalEnding','finalComplete'];
  let stage=stages.includes(raw.stage)?raw.stage:'prologue';
- if(['first','token','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete'].includes(stage)&&!firstChessAvailable(c))stage='pending';
+ if(['first','second','gambit','secondDone','third','coach','fourth','jerry','fourthDone','complete'].includes(stage)&&!firstChessAvailable(c))stage='pending';
  const extra=extraRoute(c);
  if(stage==='routeEnding'||stage==='routeComplete')return {choice:c,stage:'glitchScene',index:0};
  if(stage==='pending'&&firstChessAvailable(c))return {choice:c,stage:'first',index:0};
@@ -169,7 +169,7 @@ export function normalizeStory(raw){
 export function advanceStory(state,event){
  const s=normalizeStory(state);if(!s)return null;
  if(event==='next'&&s.stage==='prologue')return s.index+1<PROLOGUE.panels.length?{...s,index:s.index+1}:{...s,stage:'move',index:0};
- if(event==='legal-move'&&s.stage==='move')return {...s,stage:extraRoute(s.choice)?'routeScene':firstChessAvailable(s.choice)?'first':'pending',index:0};
+ if(event==='legal-move'&&s.stage==='move')return {...s,stage:extraRoute(s.choice)?'token':firstChessAvailable(s.choice)?'first':'pending',index:0};
  if(event==='next'&&s.stage==='routeScene')return {...s,stage:'routePuzzle'};
  if(event==='route-win'&&s.stage==='routePuzzle')return s.index+1<extraRoute(s.choice).chapters.length?{...s,stage:'routeScene',index:s.index+1}:{...s,stage:'glitchScene',index:0};
  if(event==='next'&&s.stage==='fourthDone')return {...s,stage:'glitchScene',index:0};
@@ -180,7 +180,7 @@ export function advanceStory(state,event){
  if(event==='route-win'&&s.stage==='tailPuzzle')return s.index+1<AFTER_GLITCH.length?{...s,stage:'tailScene',index:s.index+1}:{...s,stage:'finalEnding',index:0};
  if(event==='next'&&s.stage==='finalEnding')return {...s,stage:'finalComplete',index:0};
  if(event==='next'&&s.stage==='first')return s.index+1<FIRST_CHESS.panels.length?{...s,index:s.index+1}:{...s,stage:'token',index:0};
- if(event==='stockfish-unlocked'&&s.stage==='token')return {...s,stage:'second',index:0};
+ if(event==='stockfish-unlocked'&&s.stage==='token')return {...s,stage:extraRoute(s.choice)?'routeScene':'second',index:0};
  if(event==='next'&&s.stage==='second')return {...s,stage:'gambit',index:0};
  if(event==='prisoner-win'&&s.stage==='gambit')return {...s,stage:'secondDone',index:0};
  if(event==='next'&&s.stage==='secondDone')return {...s,stage:'third',index:0};

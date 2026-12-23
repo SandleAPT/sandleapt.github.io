@@ -93,9 +93,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.equal(mod.redeemItemWithToken(STUDIO_PRODUCT).ok,false);
  });
  test('main, scenario and standalone use same wallet; arena opens as a separate page',()=>{
-  for(const name of ['index.html','scenario.html'])assert.match(fs.readFileSync(path.join(__dirname,name),'utf8'),/"\.\/purchase-tokens\.js":"\.\/purchase-tokens\.js\?v=20261223-ad-free"/);
+  for(const name of ['index.html','scenario.html'])assert.match(fs.readFileSync(path.join(__dirname,name),'utf8'),/"\.\/purchase-tokens\.js":"\.\/purchase-tokens\.js\?v=20261223-token-shop"/);
   assert.match(fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),/id="dragonArenaOpen" href="\.\/dragon-rune\/"/);
-  assert.match(fs.readFileSync(path.join(__dirname,'dragon-rune/index.html'),'utf8'),/"\.\.\/purchase-tokens\.js":"\.\.\/purchase-tokens\.js\?v=20261223-ad-free"/);
+  assert.match(fs.readFileSync(path.join(__dirname,'dragon-rune/index.html'),'utf8'),/"\.\.\/purchase-tokens\.js":"\.\.\/purchase-tokens\.js\?v=20261223-token-shop"/);
   assert.match(fs.readFileSync(path.join(__dirname,'dragon-rune/page.js'),'utf8'),/import .*from '\.\.\/dragon-arena\.js\?v=20261220-info'/);
  });
  console.log(count+' Dragon Rune checks passed');

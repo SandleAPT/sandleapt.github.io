@@ -1,12 +1,14 @@
 // Local purchase-token wallet for JIHO CHESS LAB.
 // One achievement gives exactly one token. One token unlocks exactly one item.
-// This is a free in-game mock shop, not an actual payment system.
+// Free in-game tokens only; no real payment system.
 const PREFIX='jiho-chess-purchase-tokens-v1:';
 // A separate receipt protects the new entitlement if an older open tab
 // writes the wallet with its older allow-list. It never grants extra tokens.
 const DRAGON_RECEIPT='jiho-dragon-studio-receipt-v1:';
 const AD_FREE_RECEIPT='jiho-chess-ad-free-receipt-v1:';
-export const TOKEN_PRODUCTS=['stockfish','premium','scenario','dragon-studio','ad-free'];
+const UPGRADE_RECEIPT='jiho-chess-token-product-receipt-v1:';
+const EXTRA_PRODUCTS=['platinum','diamond','scenarioReview','avatarPack'];
+export const TOKEN_PRODUCTS=['stockfish','premium','scenario','dragon-studio','ad-free',...EXTRA_PRODUCTS];
 const blank=()=>({earned:[],spent:[],entitlements:[]});
 function read(userId){
  if(!userId)return blank();
@@ -25,6 +27,11 @@ function read(userId){
   if(!data.entitlements.includes('ad-free')){
    const receipt=localStorage.getItem(AD_FREE_RECEIPT+userId);
    if(receipt&&data.earned.includes(receipt)&&data.spent.includes(receipt))data.entitlements.push('ad-free');
+  }
+  for(const product of EXTRA_PRODUCTS){
+   if(data.entitlements.includes(product))continue;
+   const receipt=localStorage.getItem(UPGRADE_RECEIPT+product+':'+userId);
+   if(receipt&&data.earned.includes(receipt)&&data.spent.includes(receipt))data.entitlements.push(product);
   }
   return data;
  }catch{return blank();}
@@ -63,10 +70,13 @@ export function redeemPurchaseToken(userId,product){
  if(!achievement)return {ok:false,error:'사용 가능한 구매토큰이 없어.'};
  data.spent.push(achievement);
  data.entitlements.push(product);
+ // Existing Diamond benefit: one token, granted atomically with the purchase.
+ if(product==='diamond'&&!data.earned.includes('premium:diamond-once'))data.earned.push('premium:diamond-once');
  if(!write(userId,data))return {ok:false,error:'이 브라우저에 기록을 저장하지 못했어.'};
  // The wallet write already committed the entitlement; this is only a
  // best-effort recovery receipt and must not turn success into a second charge.
  if(product==='dragon-studio'||product==='ad-free')try{localStorage.setItem((product==='ad-free'?AD_FREE_RECEIPT:DRAGON_RECEIPT)+userId,achievement);}catch{}
+ if(EXTRA_PRODUCTS.includes(product))try{localStorage.setItem(UPGRADE_RECEIPT+product+':'+userId,achievement);}catch{}
  window.dispatchEvent(new Event('jiho-token-balance-changed'));
  return {ok:true,product,balance:data.earned.length-data.spent.length};
 }

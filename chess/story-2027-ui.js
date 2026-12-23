@@ -1,7 +1,10 @@
-import {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT,PROLOGUE,FIRST_CHESS,SECOND_CHESS,THIRD_CHESS,FOURTH_CHESS,COACH_GOAL_ELO,battleGoalEvent,beginStory,normalizeStory,advanceStory,extraRoute,mateAfterMove,toughestReply,GLITCH_CHESS,FINAL_STORY,tailChapter,glitchGoal} from './story-2027-core.js?v=20261210-glitch-goals';
+import {LEVELS,ROUTES,storyAccess,chooseStory,RELEASE_AT,PROLOGUE,FIRST_CHESS,SECOND_CHESS,THIRD_CHESS,FOURTH_CHESS,COACH_GOAL_ELO,battleGoalEvent,beginStory,normalizeStory,advanceStory,extraRoute,mateAfterMove,toughestReply,GLITCH_CHESS,FINAL_STORY,tailChapter,glitchGoal} from './story-2027-core.js?v=20261223-token-tutorial';
 import {initPrisonerChallenge} from './story-prisoner.js?v=20261206-3';
 
-export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>null,Chess,hasStockfish=()=>false,tokenBalance=()=>0,redeemToken=()=>({ok:false}),tokenOwns=()=>false,acquireStoryEngine=()=>true,releaseStoryEngine=()=>{},getElo=()=>null,hasJerry=()=>false,canLaunchGoal=()=>false,openGoalBattle=()=>{}}={}){
+export const JANUARY_STORY_END=Date.parse('2027-02-01T00:00:00+09:00');
+export function januaryAutoStory(now){return +now>=RELEASE_AT&&+now<JANUARY_STORY_END;}
+
+export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>null,Chess,hasStockfish=()=>false,tokenBalance=()=>0,redeemToken=()=>({ok:false}),tokenOwns=()=>false,acquireStoryEngine=()=>true,releaseStoryEngine=()=>{},getElo=()=>null,hasJerry=()=>false,canLaunchGoal=()=>false,openGoalBattle=()=>{},autoLaunch=false,isAutoBusy=()=>false}={}){
  const $=id=>document.getElementById(id);
  const open=$('story2027Open'),dialog=$('story2027Dialog'),form=$('story2027Form'),result=$('story2027Result'),levelBox=$('story2027Levels');
  if(!open||!dialog||!form||!result||!levelBox)return;
@@ -16,7 +19,7 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
  // Failed checkpoints survive closing/reopening the dialog in this page only.
  // Keys separate accounts and administrator/public progress.
  const unsaved=new Map();
- let saveWarning='',goalEpoch=0;
+ let saveWarning='',goalEpoch=0,autoOpenedId=null;
  const challenge=initPrisonerChallenge({Chess,board:$('story2027PrisonerBoard'),notice:$('story2027PrisonerNotice'),log:$('story2027PrisonerLog'),promotion:$('story2027PrisonerPromotion'),retry:$('story2027PrisonerRetry'),allowed:()=>access()!=='locked'&&dialog.open&&state?.stage==='gambit'&&activeKey===storageKey()&&(isAdmin()||hasStockfish()),onWin:()=>transition('prisoner-win'),acquire:acquireStoryEngine,release:releaseStoryEngine});
  function showSaveWarning(){
   $('story2027SaveWarning').textContent=saveWarning;
@@ -136,7 +139,28 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
   label.append(input,document.createTextNode(level.label));levelBox.append(label);
  }
  for(const input of form.querySelectorAll('input[name="storyCrel"]'))input.addEventListener('change',()=>{if(input.checked){crelPlayed=input.value==='yes';$('story2027CrelLink').hidden=crelPlayed;}});
- open.onclick=()=>{if(refresh()==='locked')return;reset();if(!dialog.open)dialog.showModal();};
+ function openStory(resume=false){
+  if(refresh()==='locked')return false;
+  reset();
+  if(!dialog.open)dialog.showModal();
+  if(member()?.id)autoOpenedId=member().id;
+  if(resume)$('story2027Resume').onclick();
+  return true;
+ }
+ function maybeAutoOpen(){
+  if(!autoLaunch)return;
+  const id=member()?.id;
+  if(!id){autoOpenedId=null;return;}
+  if(autoOpenedId&&autoOpenedId!==id)autoOpenedId=null;
+  if(!januaryAutoStory(now())||isAdmin()||autoOpenedId===id)return;
+  if(dialog.open){autoOpenedId=id;return;}
+  if(isAutoBusy())return;
+  if(refresh()==='locked')return;
+  const checkpoint=load();
+  if(checkpoint?.stage==='finalComplete'){autoOpenedId=id;return;}
+  openStory(!!checkpoint);
+ }
+ open.onclick=()=>openStory(false);
  $('story2027Close').onclick=()=>{if(dialog.open)dialog.close();};
  $('story2027Back').onclick=()=>{if(refresh()!=='locked')reset();};
  $('story2027Resume').onclick=()=>{if(access()==='locked'||activeKey!==storageKey())return;state=load();if(state){saveWarning=unsaved.has(activeKey)?'진행 상황을 저장하지 못했어요. 다시 저장해 주세요. 페이지를 새로고침하거나 나가면 미저장 진행 상황이 사라질 수 있어요.':'';showSaveWarning();render();}};
@@ -161,12 +185,13 @@ export function initStory2027({isAdmin=()=>false,now=()=>new Date(),member=()=>n
   goalEpoch++;state=beginStory(choice);save();render();
  });
  dialog.addEventListener('close',reset);
- window.addEventListener('jiho-account-change',refresh);
+ window.addEventListener('jiho-account-change',()=>{refresh();if(!member())autoOpenedId=null;if(autoLaunch)setTimeout(maybeAutoOpen,0);});
  window.addEventListener('jiho-token-balance-changed',()=>{if(dialog.open&&state?.stage==='token'&&access()!=='locked')render();});
  window.addEventListener('pagehide',()=>challenge.stop());
  window.addEventListener('pageshow',()=>{refresh();if(dialog.open&&state?.stage==='gambit')render();});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
  refresh();
+ if(autoLaunch){setTimeout(maybeAutoOpen,0);setInterval(maybeAutoOpen,500);}
  const remaining=RELEASE_AT-+now();
  if(remaining>0){const timer=setInterval(()=>{if(+now()>=RELEASE_AT){refresh();clearInterval(timer);}},60000);}
  // Snapshot the account, role and objective when a real main-game match starts.

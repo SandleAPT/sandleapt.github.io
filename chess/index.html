@@ -121,7 +121,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 @media(max-width:760px){.battle-quick-open{font-size:17px;padding:12px 14px}.battle-quick-open span{font-size:11px}}
 [hidden]#rvcAnalysisExtra,[hidden]#rvcLegend{display:none!important}
 [hidden]#story2027Open,#story2027Dialog [hidden]{display:none!important}
-#story2027Dialog::backdrop{background:#080b17cc}
+#story2027Dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;color:#f1eaff;background:radial-gradient(ellipse at top,#2d305b 0,#1a2035 45%,#101625 100%);padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.story2027-shell{width:min(100%,800px);margin:0 auto;min-height:100%;box-sizing:border-box}
+#story2027Dialog .story-scene{max-width:720px;margin:0 auto}
+#story2027Dialog #story2027Form{max-width:620px;margin:0 auto}
+#story2027Dialog::backdrop{background:#101625}
 #story2027Dialog.story-glitch{border-color:#cf75ff!important;background:linear-gradient(135deg,#160d25,#231235,#122739)!important;box-shadow:0 0 25px #ac67ed66}#story2027Dialog.story-glitch .story-scene h2{color:#f2c7ff;text-shadow:2px 0 #54d5e5,-2px 0 #d4509a}
 .story-scene{padding:14px 0}.story-scene h2{font-size:20px;color:#decaff}.story-scene button{margin-bottom:8px}
 #story2027Board,.story-challenge-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:420px;aspect-ratio:1;border:2px solid #a28bc8;border-radius:7px;overflow:hidden;margin:12px auto}
@@ -196,7 +200,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
   <a id="alienJuniorLink" class="battle-quick-open" href="./alien-junior.html" style="background:linear-gradient(110deg,#44316a,#3c4372);border-color:#bba5ff;text-decoration:none">👽 Alien Junior <span>2027년 한정 봇 · 킹 포획 모드</span></a>
 </div>
 </div>
-<dialog id="story2027Dialog" style="width:min(92vw,520px);max-height:85dvh;overflow:auto;background:#1a2035;color:#f1eaff;border:1px solid #bda5f9;border-radius:18px;padding:20px">
+<dialog id="story2027Dialog" aria-label="스토리 모드 2027"><div class="story2027-shell">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>🌌 CREL × JIHO CHESS LAB</strong><button id="story2027Close" type="button" class="control">닫기 ✕</button></div>
  <h2 style="margin:18px 0 6px">스토리 모드 · 2027</h2>
  <p id="story2027Badge" role="status"></p>
@@ -242,7 +246,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
   </div>
   <button id="story2027Back" type="button" class="control">다시 선택</button>
  </section>
-</dialog>
+</div></dialog>
 <dialog id="onlineRoomDialog" style="width:min(96vw,880px);max-width:none;height:90dvh;max-height:90dvh;padding:12px;border:1px solid #81a9c8;border-radius:16px;background:#142333;color:#f5fbff">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><strong>🌐 온라인 대국실</strong><button id="onlineRoomClose" type="button" class="control">닫기 ✕</button></div>
  <iframe id="onlineRoomFrame" title="온라인 대국실" style="display:block;width:100%;height:calc(100% - 52px);border:0;border-radius:8px" src="about:blank"></iframe>
@@ -347,7 +351,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 })();
 </script>
 <script type="importmap">
-{"imports":{"./purchase-tokens.js":"./purchase-tokens.js?v=20261223-ad-free","./account.js?v=account-cloudsave-20261203-5":"./account.js?v=20261223-ad-free-member","./account.js?v=account-full-language-20261203-6":"./account.js?v=20261223-ad-free-member","./account.js":"./account.js?v=20261223-ad-free-member","./user-language.js?v=ko-labels-20261207":"./user-language.js?v=20261223-dino-labels","./user-language.js?v=language-coverage-20261203-4":"./user-language.js?v=20261223-dino-labels","./winter-event.js":"./winter-event.js?v=event-transfer-20261213","./winter-event.js?v=rvc-event-x2-1":"./winter-event.js?v=event-transfer-20261213"}}
+{"imports":{"./purchase-tokens.js":"./purchase-tokens.js?v=20261223-token-shop","./account.js?v=account-cloudsave-20261203-5":"./account.js?v=20261223-token-shop-member","./account.js?v=account-full-language-20261203-6":"./account.js?v=20261223-token-shop-member","./account.js":"./account.js?v=20261223-token-shop-member","./user-language.js?v=ko-labels-20261207":"./user-language.js?v=20261223-dino-labels","./user-language.js?v=language-coverage-20261203-4":"./user-language.js?v=20261223-dino-labels","./winter-event.js":"./winter-event.js?v=event-transfer-20261213","./winter-event.js?v=rvc-event-x2-1":"./winter-event.js?v=event-transfer-20261213"}}
 </script>
 <script type="module">
 // Load chess rules from our own site first, then try a CDN as backup.
@@ -378,7 +382,7 @@ try {
 import { initSettings } from './settings.js?v=story-admin-20261209-2';
 import { initMayTeachersTheme } from './may-teachers-theme.js?v=20261223-layout';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
-import { initStory2027 } from './story-2027-ui.js?v=20261210-glitch-goals';
+import { initStory2027 } from './story-2027-ui.js?v=20261223-token-tutorial';
 import { initBattle } from './battle.js?v=20261219-march';
 import { marchBot } from './march-event.js?v=20261220-engine-mate';
 import { initMarch, activeMarchSkin, marchPiece } from './march-ui.js?v=20261220-engine-mate';
@@ -1312,7 +1316,10 @@ function setupRvcSheet(){
 initAccount(()=>{});
 initMayTeachersTheme({member,isAdmin:accountIsAdmin,languageFor});
 let storyBattleTicket=null;
-const storyController=initStory2027({isAdmin:accountIsAdmin,member,Chess,hasStockfish,tokenBalance:purchaseTokenBalance,redeemToken:redeemItemWithToken,tokenOwns:()=>storyTokenOwns(member()?.id,'stockfish'),
+const storyController=initStory2027({isAdmin:accountIsAdmin,member,Chess,hasStockfish,autoLaunch:true,
+ isAutoBusy:()=>ongoingBattle()||storyEngineActive||!!promotionPending||selected!==null||
+ (moves.length>0&&!gameOverWithHistory(current()))||
+ [...document.querySelectorAll('dialog[open],[aria-modal="true"]')].some(el=>el.getClientRects().length>0),tokenBalance:purchaseTokenBalance,redeemToken:redeemItemWithToken,tokenOwns:()=>storyTokenOwns(member()?.id,'stockfish'),
  getElo:()=>getEloRecord().elo,hasJerry,canLaunchGoal:()=>!!battle&&!ongoingBattle()&&!storyEngineActive,
  openGoalBattle:kind=>{if(!battle||ongoingBattle()||storyEngineActive)return;if(battle.isActive())battle.stop();battle.showDialog(true,kind);},
  acquireStoryEngine:()=>{if(battle?.isActive())return false;storyEngineActive=true;if(engine){engine.terminate();engine=null;}ready=false;busy=null;pending=[];$('status').textContent='스토리 대국 중 · 분석 일시 정지';return true;},

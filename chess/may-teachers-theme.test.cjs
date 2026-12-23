@@ -37,7 +37,8 @@ const {pathToFileURL}=require('node:url');
   class Clock extends Date{static now(){return now;}}
   const prefix=account.slice(account.indexOf("const STORE="),account.indexOf('export const premiumTier=')).replace(/\bexport /g,'');
   const connect=account.slice(account.indexOf('function connectGithubProfile('),account.indexOf('function guestClose('));
-  const api=new Function('localStorage','Date','window','Event',prefix+connect+';return {connectGithubProfile,member};')(db,Clock,{dispatchEvent(){}},Event);
+  const starter=account.slice(account.indexOf('function grantStarterToken('),account.indexOf('export const purchaseTokenBalance='));
+  const api=new Function('localStorage','Date','window','Event','tokenOwns','grantAchievementToken',prefix+starter+connect+';return {connectGithubProfile,member};')(db,Clock,{dispatchEvent(){}},Event,()=>false,()=>true);
   return {db,api};
  }
  test('old local GitHub profile recorded before May without changing account record',()=>{
@@ -169,7 +170,7 @@ const {pathToFileURL}=require('node:url');
   assert.match(html,/may-teachers-theme\.css\?v=20261223-shortcuts/);
   assert.match(html,/may-teachers-theme\.js\?v=20261223-layout/);
   const map=JSON.parse(html.match(/<script type="importmap">\s*(.*?)\s*<\/script>/s)[1]).imports;
-  for(const alias of ['./account.js','./account.js?v=account-cloudsave-20261203-5','./account.js?v=account-full-language-20261203-6'])assert.equal(map[alias],'./account.js?v=20261223-ad-free-member');
+  for(const alias of ['./account.js','./account.js?v=account-cloudsave-20261203-5','./account.js?v=account-full-language-20261203-6'])assert.equal(map[alias],'./account.js?v=20261223-token-shop-member');
  });
  console.log(count+' May theme checks passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
