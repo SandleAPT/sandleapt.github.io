@@ -140,7 +140,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .march-piece-kit{position:relative;display:grid;place-items:center;width:100%;height:100%;pointer-events:none}.march-collar{position:absolute;top:52%;width:37%;height:22%;background:linear-gradient(55deg,#fff 46%,#243044 47% 53%,#fff 54%);clip-path:polygon(0 0,50% 65%,100% 0,100% 100%,0 100%);z-index:4;filter:drop-shadow(0 1px 1px #0005)}.march-belt{position:absolute;left:24%;width:52%;height:8%;top:70%;background:var(--belt);border:1px solid #242936;z-index:5;border-radius:2px}.march-belt.poom{background:linear-gradient(#d33140 50%,#202127 50%)}
 </style>
 <link rel="stylesheet" href="./admin-hint.css?v=1">
-<link rel="stylesheet" href="./may-teachers-theme.css?v=20261222-teachers">
+<link rel="stylesheet" href="./may-teachers-theme.css?v=20261223-layout">
 </head>
 <body><div class="wrap">
 <header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span><nav class="jiho-game-links" aria-label="다른 게임 바로가기"><a id="dragonArenaOpen" href="./dragon-rune/" target="_blank" rel="noopener noreferrer">🐾 드래곤 룬</a><a id="brainArcadeLink" href="../brain-arcade/" target="_blank" rel="noopener noreferrer">🧠 Brain Arcade <span aria-hidden="true">↗</span></a><a id="crelLink" href="../elements/" target="_blank" rel="noopener noreferrer">🌍 CREL <span aria-hidden="true">↗</span></a><a id="optCampingLink" hidden href="../opt-camping/" target="_blank" rel="noopener noreferrer" aria-label="2월 한정 OPT Camping 새 탭에서 열기">⛺ OPT Camping <span aria-hidden="true">↗</span></a></nav><button type="button" id="mayTeachersPreview" class="control" hidden aria-pressed="false" data-no-translate>5월 디자인 미리보기</button></header>
@@ -148,7 +148,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
  <div><h2 id="mayTeachersTitle"></h2><p id="mayTeachersThanks"></p></div>
  <button type="button" class="control" id="mayTeachersExit" hidden>미리보기 종료</button>
 </section>
-<section class="winter-event" aria-label="12월 겨울간식 모먼트">
+<section id="mayWinterEvent" class="winter-event" aria-label="12월 겨울간식 모먼트">
   <h2>❄️ 2026년 12월 한정 · 겨울간식 모먼트</h2>
   <p id="winterCountdown">2026년 12월 동안만 신규 대국과 제작이 가능해.</p>
   <div id="decemberOpeningNotice" hidden style="border:1px solid #91cfe9;border-radius:10px;padding:10px;margin:10px 0"><strong>🎄 12월 한정 · 클리어 디펜스</strong><p class="winter-items">1. d4 d5 2. e3 c5 3. Bb5+</p><p class="winter-items">메인라인: 3...Bd7 · 제트 변형: 3...Nc6 · 페노 갬빗: 3...Nd7 4.e4</p></div>
@@ -187,12 +187,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
  <section id="marchSchool" hidden class="march-school"><h3>🎒 새 학년 이벤트</h3><p id="marchSchoolProgress"></p><button id="marchSchoolStart" type="button">체스 교실 도전</button></section>
  <p id="marchPuzzleGoal" class="winter-items"></p><div id="marchPuzzleBoard" hidden aria-label="태권도 전술 퍼즐"></div><button id="marchPuzzleReset" type="button" hidden>다시 시작</button><p id="marchMessage" role="status" aria-live="polite"></p>
 </section>
+<div id="mayModeDock" class="may-mode-dock">
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
 <div class="battle-quick-area" style="display:grid;gap:8px">
   <button type="button" id="onlineRoomOpen" class="battle-quick-open" style="background:linear-gradient(110deg,#1b4563,#285772);border-color:#91cfe9">🌐 온라인 대국실 <span>접속 플레이어 · 대국 신청</span></button>
   <button type="button" id="aliensOpen" hidden class="battle-quick-open" disabled style="background:linear-gradient(110deg,#16434a,#2e386f);border-color:#93dcea">🛸 Aliens · 에일리언스 <span id="aliensSeasonStatus">2027년 2월 1일 등장 예정</span></button>
   <button type="button" id="story2027Open" class="battle-quick-open" hidden disabled style="background:linear-gradient(110deg,#29234d,#443868);border-color:#c4a8ff">🌌 스토리 모드 <span id="story2027Status">2027</span></button>
   <a id="alienJuniorLink" class="battle-quick-open" href="./alien-junior.html" style="background:linear-gradient(110deg,#44316a,#3c4372);border-color:#bba5ff;text-decoration:none">👽 Alien Junior <span>2027년 한정 봇 · 킹 포획 모드</span></a>
+</div>
 </div>
 <dialog id="story2027Dialog" style="width:min(92vw,520px);max-height:85dvh;overflow:auto;background:#1a2035;color:#f1eaff;border:1px solid #bda5f9;border-radius:18px;padding:20px">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>🌌 CREL × JIHO CHESS LAB</strong><button id="story2027Close" type="button" class="control">닫기 ✕</button></div>
@@ -253,7 +255,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
  dlg.addEventListener('close',()=>{frame.src='about:blank';open.focus();});
 })();
 </script>
-<main><section><div class="line"><b id="boardTopSide">♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div id="evaluationBar" class="bar" aria-label="백과 흑의 평가 막대"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line"><b id="boardBottomSide">♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
+<main><section class="play-surface"><div class="line player-strip"><b id="boardTopSide">♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div id="evaluationBar" class="bar" aria-label="백과 흑의 평가 막대"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line player-strip" id="mayBoardBottom"><b id="boardBottomSide">♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
 <button id="winterCoachToggle" class="control" type="button" hidden aria-pressed="false">🎓 강화 코치 켜기</button>
 <div id="adminCoachAdvice" class="admin-coach-advice" hidden></div>
 <div id="jihoGlitcherResult" class="jiho-glitch-info" role="status" aria-live="polite"></div>
@@ -297,10 +299,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
     <div class="battle-buttons"><button type="button" id="battleStart">▶ 대국 시작</button><button type="button" id="battleStop">■ 대국 종료</button></div>
   </section>
 </div>
-<div class="actions"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button><a class="control scenario-cta" id="scenario" href="./scenario.html" target="_blank" rel="noopener noreferrer" aria-label="시나리오 에디터 새 탭에서 열기"><span class="scenario-cta-icon" aria-hidden="true">🧩</span><span class="scenario-cta-copy"><strong>시나리오 에디터 열기</strong><small>자유 배치 · 호드 모드 · 파일 다운로드</small></span><span class="scenario-cta-arrow" aria-hidden="true">↗</span></a></div>
+<div class="actions" id="mayOriginalActions"><span id="mayToolbarAnchor" hidden></span><div id="mayBoardToolbar" class="may-board-toolbar"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button></div><a class="control scenario-cta" id="scenario" href="./scenario.html" target="_blank" rel="noopener noreferrer" aria-label="시나리오 에디터 새 탭에서 열기"><span class="scenario-cta-icon" aria-hidden="true">🧩</span><span class="scenario-cta-copy"><strong>시나리오 에디터 열기</strong><small>자유 배치 · 호드 모드 · 파일 다운로드</small></span><span class="scenario-cta-arrow" aria-hidden="true">↗</span></a></div>
 <div id="promotion" class="promote" hidden></div><p id="message" class="error"></p><div id="moveWarning" class="move-warning" role="alert" aria-live="polite"></div></section>
-<aside><div class="panel"><div class="label">실시간 스톡피쉬 분석</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra" id="rvcAnalysisExtra" hidden><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong><small id="openingCandidate" class="opening-candidate" hidden data-no-translate></small></div><div class="bomb-inventory" id="bombPanel"><div id="bombInventory" aria-live="polite"></div><button type="button" class="control" id="bombUse" disabled>💣 아이템 사용</button><p id="bombHelp" class="tip">대국당 한 번 · 킹 제거 시 사용자가 즉시 반칙패</p></div><div id="bombEffect" class="bomb-effect" role="status" aria-live="polite" hidden><div class="bomb-burst" aria-hidden="true">💥</div><div class="bomb-effect-text" id="bombEffectText"></div></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8">8 · Premium</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
-<div class="panel"><div class="line"><h2>📖 기보</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="notation" id="moves"></div><div class="legend" id="rvcLegend" hidden><span>🔖 오프닝</span><span>?? 블런더</span><span style="color:#ff4a58">?? 지는 길로 가는 교환</span><span style="color:#ffa259">X 놓친 수</span><span>? 실수</span><span>👍 좋은 수</span><span>⭐️ 최선</span><span style="color:#4aa5ff">! 참 좋은 수</span><span style="color:#55e8cd">!! 탁월</span><span>!!! 연속 희생</span><span>?! 불확실 / 필요 없는 수</span><span>??? 체스를 포기한 수</span></div></div></aside></main>
+<aside><div class="panel analysis-panel"><div class="label">실시간 스톡피쉬 분석</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra" id="rvcAnalysisExtra" hidden><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong><small id="openingCandidate" class="opening-candidate" hidden data-no-translate></small></div><div class="bomb-inventory" id="bombPanel"><div id="bombInventory" aria-live="polite"></div><button type="button" class="control" id="bombUse" disabled>💣 아이템 사용</button><p id="bombHelp" class="tip">대국당 한 번 · 킹 제거 시 사용자가 즉시 반칙패</p></div><div id="bombEffect" class="bomb-effect" role="status" aria-live="polite" hidden><div class="bomb-burst" aria-hidden="true">💥</div><div class="bomb-effect-text" id="bombEffectText"></div></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8">8 · Premium</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
+<div class="panel notation-panel"><div class="line"><h2>📖 기보</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="notation" id="moves"></div><div class="legend" id="rvcLegend" hidden><span>🔖 오프닝</span><span>?? 블런더</span><span style="color:#ff4a58">?? 지는 길로 가는 교환</span><span style="color:#ffa259">X 놓친 수</span><span>? 실수</span><span>👍 좋은 수</span><span>⭐️ 최선</span><span style="color:#4aa5ff">! 참 좋은 수</span><span style="color:#55e8cd">!! 탁월</span><span>!!! 연속 희생</span><span>?! 불확실 / 필요 없는 수</span><span>??? 체스를 포기한 수</span></div></div></aside></main>
+<details id="mayEventShelf" hidden><summary id="mayEventSummary" data-no-translate>이벤트 및 기록</summary></details>
 <footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
 <script>
 // Fast visual safety net: show a valid starting board even before ES modules finish.
@@ -373,7 +376,7 @@ try {
   }
 }
 import { initSettings } from './settings.js?v=story-admin-20261209-2';
-import { initMayTeachersTheme } from './may-teachers-theme.js?v=20261222-teachers';
+import { initMayTeachersTheme } from './may-teachers-theme.js?v=20261223-layout';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
 import { initStory2027 } from './story-2027-ui.js?v=20261210-glitch-goals';
 import { initBattle } from './battle.js?v=20261219-march';

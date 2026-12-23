@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 (async()=>{
- const {MAY_START,MAY_END,mayEarlyMember,mayThemeMode,initMayTeachersTheme}=await import(pathToFileURL(path.join(__dirname,'may-teachers-theme.js')).href);
+ const {MAY_START,MAY_END,mayEarlyMember,mayThemeMode,initMayTeachersTheme,applyMayLayout}=await import(pathToFileURL(path.join(__dirname,'may-teachers-theme.js')).href);
  const pre={id:'local-'+(MAY_START-1)+'-123'},late={id:'local-'+MAY_START+'-123'},github={id:'github-42'},admin={id:'jiho-premium-admin-local'};
  const STORE='jiho-chess-local-accounts-v1',KEY='jiho-may-early-member-v1:';
  const makeStorage=()=>{const map=new Map();return {map,getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};};
@@ -85,13 +85,65 @@ const {pathToFileURL}=require('node:url');
   active=pre;controller.render();time=MAY_END;doc.dispatchEvent(new Event('visibilitychange'));assert.equal(root.mayTeachersTheme,undefined);
  });
  controller.destroy();
+ // Simulate the real node moves (same objects/listeners, not reconstructed HTML).
+ function layoutFixture(){
+  let focused=null;
+  const node=id=>({id,kids:[],parent:null,hidden:false,open:false,isConnected:true,
+   contains(other){return this===other||this.kids.some(child=>child.contains(other));},
+   remove(){if(this.parent){this.parent.kids.splice(this.parent.kids.indexOf(this),1);this.parent=null;}},
+   append(...nodes){for(const n of nodes){n.remove();this.kids.push(n);n.parent=this;}},
+   prepend(...nodes){for(const n of nodes.reverse()){n.remove();this.kids.unshift(n);n.parent=this;}},
+   before(...nodes){for(const n of nodes){n.remove();this.parent.kids.splice(this.parent.kids.indexOf(this),0,n);n.parent=this.parent;}},
+   after(...nodes){for(const n of nodes.reverse()){n.remove();this.parent.kids.splice(this.parent.kids.indexOf(this)+1,0,n);n.parent=this.parent;}},
+   focus(){focused=this;}
+  });
+  const ids=['mayEventShelf','mayEventSummary','mayModeDock','mayWinterEvent','marchProfile','marchEvent','mayBoardToolbar','mayBoardBottom','mayOriginalActions','mayToolbarAnchor','achievement','winterExport','back','main','header','banner','footer','wrap','play','battle'];
+  const n=Object.fromEntries(ids.map(id=>[id,node(id)]));
+  n.wrap.append(n.header,n.banner,n.mayWinterEvent,n.marchProfile,n.marchEvent,n.mayModeDock,n.main,n.mayEventShelf,n.footer);
+  n.main.append(n.play);n.play.append(n.mayBoardBottom,n.battle,n.mayOriginalActions);
+  n.mayOriginalActions.append(n.achievement,n.mayToolbarAnchor,n.mayBoardToolbar);n.mayBoardToolbar.append(n.back);
+  n.mayEventShelf.append(n.mayEventSummary);n.mayWinterEvent.append(n.winterExport);n.mayEventShelf.hidden=true;
+  const dom={get activeElement(){return focused;},getElementById:id=>n[id]};
+  const order=parent=>parent.kids.map(child=>child.id);
+  return {n,dom,order};
+ }
+ test('May layout moves the original event nodes under the board and controls just below it',()=>{
+  const {n,dom,order}=layoutFixture(),originalEvent=n.winterExport,originalBack=n.back;
+  const before=order(n.wrap),beforePlay=order(n.play);
+  applyMayLayout(true,dom);
+  assert.equal(n.mayEventShelf.hidden,false);assert.equal(n.mayEventShelf.open,false);
+  assert.deepEqual(order(n.mayEventShelf),['mayEventSummary','mayWinterEvent','marchProfile','marchEvent']);
+  assert.deepEqual(order(n.play),['mayBoardBottom','mayBoardToolbar','battle','mayOriginalActions']);
+  assert.equal(n.mayWinterEvent.kids[0],originalEvent);assert.equal(n.mayBoardToolbar.kids[0],originalBack);
+  n.mayEventShelf.open=true;applyMayLayout(false,dom);
+  assert.equal(n.mayEventShelf.hidden,true);assert.deepEqual(order(n.mayEventShelf),['mayEventSummary']);
+  assert.deepEqual(order(n.wrap),before);assert.deepEqual(order(n.play),beforePlay);
+  assert.deepEqual(order(n.mayOriginalActions),['achievement','mayToolbarAnchor','mayBoardToolbar']);
+ });
+ test('an event control is never hidden under an open focus during a date transition',()=>{
+  const {n,dom}=layoutFixture();n.winterExport.focus();
+  applyMayLayout(true,dom);
+  assert.equal(n.mayEventShelf.open,true);assert.equal(dom.activeElement,n.winterExport);
+  applyMayLayout(false,dom);assert.equal(dom.activeElement,n.winterExport);
+ });
+ test('layout markup and mobile overrides are scoped to the May flag',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+  const css=fs.readFileSync(path.join(__dirname,'may-teachers-theme.css'),'utf8');
+  assert.match(html,/<details id="mayEventShelf" hidden>/);
+  assert.match(html,/<div id="mayModeDock" class="may-mode-dock">/);
+  assert.match(html,/<div id="mayBoardToolbar" class="may-board-toolbar">/);
+  assert.match(css,/\.may-mode-dock,\.may-board-toolbar\{display:contents\}/);
+  assert.match(css,/html\[data-may-teachers-theme\] \.may-mode-dock\{display:grid/);
+  assert.match(css,/@media\(max-width:760px\)/);
+  assert.match(css,/body\[data-chess-board-theme="classic"\]:not\(\.jiho-glitch-pack\) #board \.square\.dark/);
+ });
  test('markup and cache keys are safe by default',()=>{
   const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
   assert.match(html,/<button[^>]+id="mayTeachersPreview"[^>]+hidden/);
   assert.match(html,/<section[^>]+id="mayTeachersBanner"[^>]+hidden/);
   assert.match(html,/initMayTeachersTheme\(\{member,isAdmin:accountIsAdmin,languageFor\}\)/);
-  assert.match(html,/may-teachers-theme\.css\?v=20261222-teachers/);
-  assert.match(html,/may-teachers-theme\.js\?v=20261222-teachers/);
+  assert.match(html,/may-teachers-theme\.css\?v=20261223-layout/);
+  assert.match(html,/may-teachers-theme\.js\?v=20261223-layout/);
   const map=JSON.parse(html.match(/<script type="importmap">\s*(.*?)\s*<\/script>/s)[1]).imports;
   for(const alias of ['./account.js','./account.js?v=account-cloudsave-20261203-5','./account.js?v=account-full-language-20261203-6'])assert.equal(map[alias],'./account.js?v=20261222-may-member');
  });
