@@ -106,6 +106,19 @@ $("forgeProgress").max=j?.metal==="diamond"?F.DIAMOND_TIME:j?.metal==="gold"?F.G
 if(j&&!pending&&!blocked)$("forgeResult").textContent=(j.metal==="diamond"?"다이아몬드 제련 중":j.metal==="gold"?"금 녹이는 중":j.metal==="iron"?"철 제련 중":"구리 제련 중")+" · "+(remaining/1000).toFixed(1)+"초";
 }
 function tickForge(){if(!canAct())return;const j=p.forgeJob;if(F.finish(p)){save();const msg=(j.metal==="diamond"?"다이아몬드":j.metal==="gold"?"액체 금":j.metal==="iron"?"철 주괴":"구리 주괴")+" +"+j.count+" · 완료!";notify(msg);forgeMessage(msg);}if($("forge").open)refreshForge();}
+function showForgeTab(name,focus=false){
+ const bench=name==="bench";
+ for(const [id,selected] of [["bench",bench],["furnace",!bench]]){
+  $(id+"Tab").setAttribute("aria-selected",String(selected));$(id+"Tab").tabIndex=selected?0:-1;$(id+"Panel").hidden=!selected;
+ }
+ $("forgeSubtitle").textContent=bench?"장비 및 재료 제작":"시설 설치 및 금속 제련";
+ $("forge").querySelector(".forgeBody").scrollTop=0;
+ if(focus)$(name+"Tab").focus();
+}
+for(const name of ["bench","furnace"]){
+ const tab=$(name+"Tab");tab.onclick=()=>showForgeTab(name);
+ tab.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();showForgeTab(e.key==="Home"?"bench":e.key==="End"?"furnace":name==="bench"?"furnace":"bench",true);}});
+}
 $("forgeBtn").onclick=()=>{clear();if($("bagDialog").open)$("bagDialog").close();forgeMessage("");tickForge();refreshForge();$("forge").showModal();};
 $("closeForge").onclick=()=>$("forge").close();$("forge").addEventListener("close",clear);
 for(const [k,m,b,r] of [["bench","makeBench","placeBench","recoverBench"],["furnace","buildFurnace","placeFurnace","recoverFurnace"],["cauldron","makeCauldron","placeCauldron","recoverCauldron"],["composite","makeComposite","placeComposite","recoverComposite"]]){$(m).onclick=()=>actionResult(F.make(p,k),facilityNames[k]+" 제작 완료!");$(b).onclick=()=>actionResult(F.place(p,k,W),facilityNames[k]+" 설치 완료!");$(r).onclick=()=>actionResult(F.recover(p,k),facilityNames[k]+" 회수 완료! 가방에 보관했어. 무료로 다시 설치할 수 있어.");}
@@ -129,10 +142,10 @@ function openMap(){if(!canAct())return;if(p.cave){notify("동굴 입구로 돌�
 $("mapScale").onclick=()=>{localMap=!localMap;drawMap();};
 function showCollection(){if(!canAct())return;clear();$("collectionItems").replaceChildren();let count=0;for(const e of W.EGG_TYPES){const found=p.chessEggs[e.id]===true;if(found)count++;const item=document.createElement("div");item.className="eggSlot"+(found?" found":"");item.textContent=found?e.glyph+" "+e.name:"? · 미발견";$("collectionItems").append(item);}$("collectionCount").textContent=count+"/13"+(count===13?" · 체스 컬렉션 완성!":" · 숨겨진 유물을 찾아봐.");$("chessLink").hidden=count===0;$("collection").showModal();}
 $("collectionBtn").onclick=showCollection;$("closeCollection").onclick=()=>$("collection").close();$("collection").addEventListener("close",clear);
-function openSeed(value){if(!canAct())return;const url=new URL(window.location.href);url.searchParams.set("worldSeed",String(value));url.searchParams.set("v","017");window.open(url.href,"_blank","noopener");}
+function openSeed(value){if(!canAct())return;const url=new URL(window.location.href);url.searchParams.set("worldSeed",String(value));url.searchParams.set("v","018");window.open(url.href,"_blank","noopener");}
 $("randomWorld").onclick=()=>openSeed(W.randomSeed());
 $("seedWorld").onclick=()=>{const v=$("seedInput").value.trim(),n=Number(v);if(!/^\d+$/.test(v)||!W.validSeed(n)||n===0){$("seedNotice").textContent="1~4294967295 사이의 정수 시드를 입력해 줘.";return;}openSeed(n);};
-$("mainWorld").onclick=()=>{const url=new URL(window.location.href);url.searchParams.delete("worldSeed");url.searchParams.set("v","017");window.open(url.href,"_blank","noopener");};
+$("mainWorld").onclick=()=>{const url=new URL(window.location.href);url.searchParams.delete("worldSeed");url.searchParams.set("v","018");window.open(url.href,"_blank","noopener");};
 $("worldSeedLabel").textContent="세계 시드: "+(p.worldSeed===0?"0 · 클래식":p.worldSeed)+(slot===null?" · 기본 저장":" · 별도 저장");
 
 $("mapBtn").onclick=openMap;$("closeMap").onclick=()=>$("map").close();$("map").addEventListener("close",clear);

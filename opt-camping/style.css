@@ -57,3 +57,35 @@ header small{font-size:8px;letter-spacing:0;white-space:nowrap}
 #recoveryPanel label{flex-basis:100%}
 #recoveryPanel select{width:100%;min-width:0}
 #recoveryPanel button{min-height:36px}
+
+/* v0.0.18 — compact, accessible facility tabs; content scrolls independently. */
+#forge[open]{display:flex;flex-direction:column;gap:10px;width:min(95vw,520px);max-height:88dvh;padding:12px;overflow:hidden}
+#forge .forgeHead{flex:none;gap:9px;align-items:center}
+#forge .forgeHead h2{font-size:20px}
+#forge .forgeHead .forgeIcon{font-size:23px;padding:7px}
+#forge #closeForge{margin-left:auto;min-height:36px;padding:5px 10px;font-size:12px}
+.forgeTabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#102328}
+.forgeTabs button{min-height:40px;font-size:14px;font-weight:700;border-color:transparent;background:transparent;box-shadow:none;color:#b4c7bc}
+.forgeTabs button[aria-selected="true"]{background:#4d6859;border-color:#89a58d;color:#fff8e9}
+.forgeTabs button:focus-visible{outline:2px solid #efc985;outline-offset:1px}
+.forgeBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px 2px}
+#forge [hidden]{display:none!important}
+.forgeResources{border:1px solid #597669;border-radius:10px;padding:9px;font-size:12px;color:#e1d5bc}
+.forgeResources summary{font-weight:650;cursor:pointer}
+.forgeResources p{margin:8px 0 0;line-height:1.55;overflow-wrap:anywhere}
+#forge .recipe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px;margin:8px 0 0;background:#203b3c;border-color:#4e6c60}
+#forge .recipe strong,#forge .recipe small{grid-column:1/-1}
+#forge .recipe strong{font-size:15px;color:#f2deaa}
+#forge .recipe small{font-size:12px;line-height:1.35;color:#b8ccc0}
+#forge .recipe button{min-width:0;min-height:40px;font-size:12px;padding:6px;touch-action:manipulation;line-height:1.25;white-space:normal}
+#forge .recipe button:last-child:nth-child(odd){grid-column:1/-1}
+#forge .gemRecipe{border-color:#77668a;background:#302f43}
+.forgeFooter{flex:none;border-top:1px solid #54736c;padding-top:6px}
+.forgeFooter p{margin:4px 0 0;font-size:12px;min-height:0}
+html[data-theme="light"] .forgeTabs{background:#d8e2d3}
+html[data-theme="light"] .forgeTabs button{color:#37584c}
+html[data-theme="light"] .forgeTabs button[aria-selected="true"]{background:#b9cdaa;color:#203b31;border-color:#8eaa7b}
+html[data-theme="light"] #forge .recipe{background:#e8ecdd;border-color:#a8b99f}
+html[data-theme="light"] #forge .recipe strong,html[data-theme="light"] .forgeResources{color:#514523}
+html[data-theme="light"] #forge .recipe small{color:#486452}
+html[data-theme="light"] #forge .gemRecipe{background:#e7ddec;border-color:#a796b5}
