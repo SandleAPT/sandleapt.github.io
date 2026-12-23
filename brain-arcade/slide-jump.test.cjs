@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
-const C=require('./core.js'),B=require('./badges.js'),V=require('./visuals.js'),S=require('./secret-campaign.js'),FX=require('./effects.js');
+const C=require('./core.js'),B=require('./badges.js'),V=require('./visuals.js'),S=require('./secret-campaign.js'),FX=require('./effects.js'),Ads=require('./house-ads.js');
 const source=fs.readFileSync(path.join(__dirname,'game.js'),'utf8');
 let checks=0;
 function check(value,label){assert.ok(value,label);checks++}
@@ -26,7 +26,7 @@ function boot(initial=sample,level=1){
  const el=id=>els[id]||(els[id]={innerHTML:'',hidden:false,style:{},classList:{add(){},toggle(){}},dataset:{},children:id==='slide-board'?grid:[],addEventListener(k,fn){handlers[id+':'+k]=fn},setPointerCapture(){},querySelectorAll(){return []}});
  const doc={hidden:false,hasFocus:()=>focused,getElementById:el,querySelector:()=>el('footer'),documentElement:{dataset:{}},addEventListener(k,fn){(handlers['doc:'+k]??=[]).push(fn)}};
  const core={...C,slide:()=>({n:3,b:initial.slice(),goal:goal.join(),near:(i,z)=>distance(i,z,3)===1})};
- const win={BrainCore:core,BrainBadges:B,BrainVisuals:V,BrainSecretCampaign:{normalize:S.normalize},BrainEffects:{...FX,audio:()=>({set(){},play(){},unlock(){}})},addEventListener(k,fn){handlers['win:'+k]=fn}};
+ const win={BrainHouseAds:{...Ads,createRotation:()=>Ads.createRotation(()=>0)},BrainCore:core,BrainBadges:B,BrainVisuals:V,BrainSecretCampaign:{normalize:S.normalize},BrainEffects:{...FX,audio:()=>({set(){},play(){},unlock(){}})},addEventListener(k,fn){handlers['win:'+k]=fn}};
  const set=(fn,ms)=>{timers.set(++tid,{fn,at:now+ms});return tid},clear=id=>timers.delete(id);
  new Function('window','document','localStorage','setTimeout','clearTimeout','performance',source)(win,doc,{getItem:k=>saved[k]||null,setItem:(k,v)=>saved[k]=v},set,clear,{now:()=>now});
  function click(d,detail=0){handlers['app:click']({detail,target:{closest:()=>({dataset:d})}})}
@@ -56,4 +56,17 @@ x=boot();x.watch();const staleRestart=x.stale();x.click({action:'restart'});stal
 x=boot();x.watch();const staleHome=x.stale();x.home();staleHome();x.advance(10000);x.click({game:'slide'});eq(x.targets(),[],'home invalidates previous ad');
 x=boot([1,2,3,4,0,5,6,7,8]);x.watch();check(!x.html().includes('id="slide-ad-time"'),'center blank cannot buy unavailable jump');
 x=boot(swap(goal,1,8),9);earn(x);x.click({slide:'8'});eq(x.board(),goal,'jump can finish puzzle');eq(x.read().xp,640,'same +20 XP');eq(x.read().wins,32,'one win');eq(x.read().levels.slide,10,'level advances');check(x.read().badges.includes('slide'),'level 10 badge unchanged');check(x.read().badges.includes('patience'),'other badge unchanged');eq(x.read().best,77,'other save unchanged');x.click({slide:'8'});x.watch();x.advance(10000);eq(x.read().xp,640,'finished board cannot reward twice');
+// Four first-party ad cards rotate without changing the reward rules.
+x=boot();
+const adIds=['chess','crel','dragon','infinity','chess'],links=['/chess/','/elements/','/chess/dragon-rune/',null,'/chess/'];
+for(let i=0;i<adIds.length;i++){
+ x.watch();check(x.html().includes('data-house-ad="'+adIds[i]+'"'),'advertised creative '+adIds[i]);
+ check(links[i]?x.html().includes('href="'+links[i]+'" target="_blank" rel="noopener noreferrer"'):!x.html().includes('house-ad-link'),'direct route only for existing games');
+ if(adIds[i]==='infinity')check(x.html().includes('출시 예고')&&x.html().includes('추후 공개'),'pass teaser is honest');
+ x.advance(4900);eq(x.targets(),[],'no early reward');
+ x.advance(100);eq(x.targets(),[0,6],'same five-second jump for every ad');
+ check(links[i]?x.html().includes('href="'+links[i]+'"'):!x.html().includes('house-ad-link'),'optional link stays after reward');
+ x.click({action:'restart'});eq(x.board(),sample,'new puzzle with intact board');
+}
+eq(x.read().xp,620,'viewing ads never grants XP');eq(x.read().wins,31,'viewing ads never grants wins');
 console.log('PASS',checks);

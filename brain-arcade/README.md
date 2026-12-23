@@ -108,3 +108,6 @@
 
 ## v0.8.5
 - Slide Number: optional five-second local demo promotion (no external ad, account, tracking or payment) grants a single jump per viewing for the current puzzle; eligible tiles are exactly Manhattan distance 3 from the blank (two intermediate squares), preserving solvability on odd/even boards. Tap or drag highlighted tiles, ordinary moves remain available and do not consume the jump. The jump counts as one move, with unchanged completion XP and Lv10 badge. Close/background/restart/home invalidate incomplete viewing, and an unused jump expires on puzzle change. Test: node brain-arcade/slide-jump.test.cjs.
+
+## v0.8.6
+- Replaced the local test promotion with four first-party, static ads (JIHO CHESS LAB, CREL, Dragon Rune, Infinity Pass launch teaser). Random session starting creative, then round-robin; game links open a new tab and remain available after reward until the jump is spent. Infinity Pass is a teaser only; no purchase, account change, tracking, actual benefit or subscription implemented. Existing five-second foreground viewing, jump, cancellation and save rules unchanged. Tests: node brain-arcade/house-ads.test.cjs; node brain-arcade/slide-jump.test.cjs.

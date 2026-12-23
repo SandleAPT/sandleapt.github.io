@@ -61,3 +61,32 @@
 
 /* Slide Number: optional local demo promotion and available jump tiles. */
 #slide-board button.jump-target{outline:3px dashed #ffdf65;outline-offset:-6px;box-shadow:inset 0 0 0 2px #1c183d,inset 0 -3px 0 #0002}#slide-board button.jump-target:focus-visible{outline-style:solid}.slide-ad{border:1px solid currentColor;border-radius:14px;padding:14px;margin:12px auto;max-width:360px;text-align:center}.slide-ad p{margin:8px 0}.slide-jump-info{font-weight:700;margin:12px 0}
+
+/* First-party game promotions: isolated colors, native links and existing game art. */
+.slide-ad{max-width:440px;padding:10px}
+.house-ad-creative{--ad-accent:#ede8de;position:relative;display:grid;grid-template-columns:minmax(0,1fr);text-align:left;overflow:hidden;border-radius:12px;background:#121d29;color:#fff;border:1px solid #ffffff28}
+.house-ad-art{display:grid;place-items:center;position:relative;height:clamp(104px,29vw,150px);overflow:hidden;background:#263447}
+.house-ad-art span{display:grid;place-items:center;font-size:clamp(72px,23vw,116px);line-height:1;font-weight:800;filter:drop-shadow(0 8px 12px #0007)}
+.house-ad-copy{padding:14px;min-width:0}
+.house-ad-label{font-weight:600;font-size:12px;letter-spacing:.04em;color:var(--ad-accent)}
+.house-ad-copy h3{font-size:clamp(20px,6vw,30px);letter-spacing:-.02em;margin:4px 0 7px;line-height:1.1;color:#fff;overflow-wrap:anywhere}
+.house-ad-copy strong{font-size:16px;color:var(--ad-accent)}
+.house-ad-copy p{font-size:14px;color:#e6e9f0!important;margin:6px 0 12px;line-height:1.5}
+.house-ad-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:8px;text-decoration:none;font-weight:700;background:var(--ad-accent,#dbe9fa);color:#172236}
+.house-ad-link:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.house-ad-link.compact{font-size:13px;border:1px solid currentColor;margin-bottom:10px}
+.slide-ad-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px}
+.slide-ad-controls p{font-variant-numeric:tabular-nums;text-align:left}
+.house-ad-chess{--ad-accent:#f3dba3;background:#182a2f}
+.house-ad-chess .house-ad-art{background:repeating-conic-gradient(#516b65 0% 25%,#d2c8a9 0% 50%) 50%/44px 44px;color:#182b27}
+.house-ad-chess .house-ad-art span{text-shadow:0 1px 1px #fff;color:#fff3d1;filter:drop-shadow(0 3px 8px #142a25)}
+.house-ad-crel{--ad-accent:#99dff9;background:#142d43}
+.house-ad-crel .house-ad-art{background:linear-gradient(0deg,#10233544,#10233500),url('../elements/story-art/c5-city.webp') center 45%/cover no-repeat,#345e77;color:#fff}
+.house-ad-crel .house-ad-art span{font-size:70px;text-shadow:0 0 20px #6ce6ff}
+.house-ad-dragon{--ad-accent:#e6c48c;background:#172d27}
+.house-ad-dragon .house-ad-art{background:radial-gradient(ellipse,#597362,#1a352a 75%)}
+.house-ad-dragon .house-ad-art span{width:126px;height:126px;background:url('../chess/dragon-rune/animal-atlas.webp?v=1') 66.6667% 0%/400% 200% no-repeat}
+.house-ad-infinity{--ad-accent:#f9d990;background:#241a3f}
+.house-ad-infinity .house-ad-art{background:radial-gradient(ellipse at 50% 40%,#5b438c,#211932 78%);color:#ffe3a8}
+.house-ad-infinity .house-ad-art span{font-size:clamp(96px,32vw,150px);text-shadow:0 0 22px #f3c77166}
+@media(min-width:480px){.house-ad-creative{grid-template-columns:42% 1fr;align-items:stretch}.house-ad-art{height:100%;min-height:180px}}

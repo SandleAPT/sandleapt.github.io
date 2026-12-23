@@ -2749,3 +2749,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261222-01 — 슬라이드넘버 점프권
 
 - GPT, review, 2026-12-22 17:57:18 KST. Brain Arcade v0.8.5. 사용자 그림의 두 칸 건너뛰기(빈칸까지 맨해튼 거리 3), 로컬 5초 테스트 광고(외부 광고망/추적/결제 없음) 한 번당 현재 퍼즐 점프 1회. 탭 또는 드래그, 취소/백그라운드/새 퍼즐/홈/완료 보호 및 정렬 가능성 보존, 기존 +20 XP·Lv10 배지·저장 정보 유지. 변경 brain-arcade/core.js, game.js, index.html, style.css, README.md, slide-jump.test.cjs 및 이 기록. Node 검증 신규 10099건, 기존 core/badges/goliet/hidden-games/nonogram-drag/nonogram-gap/ballerina-time/secret-campaign/themes 테스트 모두 통과, 문법 검사 통과. 실제 iPhone 터치와 Pages 배포는 미확인. 다음: 배포된 v0.8.5에서 점프권 UI 실제 기기 검증. 재현: node brain-arcade/slide-jump.test.cjs. 캐시 키와 기능을 원자적 커밋으로 동시 반영. 시작 기준 e4370a7cf6f58ab5cb58914547d4165f22885808.
+
+### BRAIN-20261223-01 — 자체 보상 광고 4종
+
+- GPT, review, 2026-12-23 14:38:41 KST. Brain Arcade v0.8.6. 슬라이드넘버 5초 보상형 광고를 체스웹·CREL·드래곤 룬·INFINITY PASS 출시 예고 4종으로 교체. 세 게임의 실제 저장소 경로 확인 및 새 탭 바로가기(보상 후에도 점프권 사용 전까지 유지), 로컬 랜덤 시작+순환, 외부 광고망/추적/결제/패스 권한 변경 없음. 기존 점프권/취소/저장/XP 규칙 유지. 변경 brain-arcade/house-ads.js, house-ads.test.cjs, game.js, style.css, index.html, slide-jump.test.cjs, README.md 및 이 기록. 신규 광고 31건, 슬라이드 회귀 10132건, 나머지 brain-arcade 최상위 테스트 전부 Node 통과. 실기기/Pages 반영 미확인. 다음: 배포된 v0.8.6 모바일 카드 및 링크 확인. 재현: node brain-arcade/house-ads.test.cjs; node brain-arcade/slide-jump.test.cjs. 시작 기준 8c002356b7c3054e60d0e483e85229530704df8a. 캐시 키와 기능을 한 커밋에 반영.
