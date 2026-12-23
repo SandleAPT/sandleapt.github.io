@@ -107,7 +107,7 @@ test('ordinary palettes and remote sets still work; dino styles scoped and local
 test('both exact strings fit the actual coupon input and main imports one current account module',()=>{
  const limit=Number(read('coupon-ui.js').match(/id="couponInputCode" maxlength="(\d+)"/)[1]);for(const code of CODES)assert.ok(code.length<=limit);
  const html=read('index.html'),map=JSON.parse(html.match(/<script type="importmap">\s*(.*?)\s*<\/script>/s)[1]).imports;
- for(const alias of ['./account.js','./account.js?v=account-cloudsave-20261203-5','./account.js?v=account-full-language-20261203-6'])assert.equal(map[alias],'./account.js?v=20261223-dino-member');
+ for(const alias of ['./account.js','./account.js?v=account-cloudsave-20261203-5','./account.js?v=account-full-language-20261203-6'])assert.equal(map[alias],'./account.js?v=20261223-ad-free-member');
  assert.match(html,/appearance\.js\?v=20261223-dino/);
 });
 console.log(count+' dinosaur coupon/theme checks passed');

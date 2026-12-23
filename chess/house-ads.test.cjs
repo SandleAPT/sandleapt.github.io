@@ -1,0 +1,60 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const test=require('node:test');
+const src=name=>fs.readFileSync(require('node:path').join(__dirname,name),'utf8');
+const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v))};};
+const ads=new Function(src('house-ads.js').replace(/\bexport /g,'')+';return {ADS_START,AD_DURATION,HOUSE_ADS,shouldShowAd,nextHouseAd,advanceAdTime,installHouseAds};')();
+const walletStore=storage();
+const wallet=new Function('localStorage','window','Event',src('purchase-tokens.js').replace(/\bexport /g,'')+';return {tokenWallet,tokenOwns,grantAchievementToken,redeemPurchaseToken};')(walletStore,{dispatchEvent(){}},class {});
+test('starts exactly on Jan 1 Korea time, not December or May',()=>{
+ const base={accountId:'user',owned:false,seen:false,busy:false,visible:true};
+ assert.equal(ads.ADS_START,Date.UTC(2026,11,31,15));
+ assert.equal(ads.shouldShowAd({...base,now:ads.ADS_START-1}),false);
+ assert.equal(ads.shouldShowAd({...base,now:ads.ADS_START}),true);
+ assert.equal(ads.shouldShowAd({...base,now:Date.UTC(2027,4,1)}),true);
+ for(const field of ['owned','seen','busy'])assert.equal(ads.shouldShowAd({...base,now:ads.ADS_START,[field]:true}),false);
+ assert.equal(ads.shouldShowAd({...base,now:ads.ADS_START,visible:false}),false);
+ assert.equal(ads.shouldShowAd({...base,now:ads.ADS_START,accountId:null}),false);
+});
+test('round-robin links lead only to the three requested live game paths',()=>{
+ const s=storage();
+ assert.deepEqual(Array.from({length:4},()=>ads.nextHouseAd(s).href),['../brain-arcade/','../elements/','./dragon-rune/','../brain-arcade/']);
+ for(const ad of ads.HOUSE_ADS)assert.equal(new URL(ad.href,'https://sandleapt.github.io/chess/').origin,'https://sandleapt.github.io');
+});
+test('six seconds of visible time; hidden or suspended browser cannot skip it',()=>{
+ let remaining=ads.AD_DURATION;
+ assert.equal(remaining,6000);
+ for(let i=0;i<59;i++)remaining=ads.advanceAdTime(remaining,100,true);
+ assert.equal(remaining,100);
+ assert.equal(ads.advanceAdTime(remaining,60000,false),100);
+ assert.equal(ads.advanceAdTime(remaining,100,true),0);
+ assert.equal(ads.advanceAdTime(6000,60000,true),5750);
+});
+test('ad removal spends one existing token, is account scoped, and cannot be bought twice',()=>{
+ wallet.grantAchievementToken('u','first');wallet.grantAchievementToken('u','second');
+ assert.equal(wallet.redeemPurchaseToken('u','stockfish').ok,true);
+ assert.equal(wallet.redeemPurchaseToken('u','ad-free').ok,true);
+ assert.equal(wallet.tokenWallet('u').balance,0);
+ assert.equal(wallet.tokenOwns('u','stockfish'),true);
+ assert.equal(wallet.tokenOwns('u','ad-free'),true);
+ assert.equal(wallet.tokenOwns('v','ad-free'),false);
+ assert.equal(wallet.redeemPurchaseToken('u','ad-free').ok,false);
+ assert.equal(wallet.redeemPurchaseToken('v','ad-free').ok,false);
+ const key='jiho-chess-purchase-tokens-v1:u',data=JSON.parse(walletStore.getItem(key));
+ data.entitlements=['stockfish'];walletStore.setItem(key,JSON.stringify(data));
+ assert.equal(wallet.tokenOwns('u','ad-free'),true);
+ assert.equal(wallet.redeemPurchaseToken('u','ad-free').ok,false);
+ walletStore.setItem(key,JSON.stringify({earned:[],spent:[],entitlements:[]}));
+ assert.equal(wallet.tokenOwns('u','ad-free'),false);
+});
+test('page is wired to token shop, in-progress games and visible modal guard',()=>{
+ const html=src('index.html'),account=src('account.js'),ad=src('house-ads.js');
+ assert.match(account,/id="tokenAdFree"/);assert.match(account,/redeemItemWithToken\('ad-free'\)/);
+ assert.match(html,/ownsAdFree:id=>storyTokenOwns\(id,'ad-free'\)/);
+ assert.match(html,/isBusy:\(\)=>ongoingBattle\(\)\|\|storyEngineActive\|\|!!promotionPending/);
+ assert.match(html,/moves.length>0&&!gameOverWithHistory\(current\(\)\)/);
+ assert.match(html,/dialog\[open\],\[aria-modal="true"\]/);
+ assert.match(ad,/target="_blank" rel="noopener noreferrer"/);
+ assert.match(ad,/if\(completed&&activeId\)remember\(activeId\)/);
+ assert.match(ad,/if\(remaining<=0\)finish\(true\)/);
+});

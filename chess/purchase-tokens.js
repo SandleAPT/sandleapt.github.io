@@ -5,7 +5,8 @@ const PREFIX='jiho-chess-purchase-tokens-v1:';
 // A separate receipt protects the new entitlement if an older open tab
 // writes the wallet with its older allow-list. It never grants extra tokens.
 const DRAGON_RECEIPT='jiho-dragon-studio-receipt-v1:';
-export const TOKEN_PRODUCTS=['stockfish','premium','scenario','dragon-studio'];
+const AD_FREE_RECEIPT='jiho-chess-ad-free-receipt-v1:';
+export const TOKEN_PRODUCTS=['stockfish','premium','scenario','dragon-studio','ad-free'];
 const blank=()=>({earned:[],spent:[],entitlements:[]});
 function read(userId){
  if(!userId)return blank();
@@ -20,6 +21,10 @@ function read(userId){
   if(!data.entitlements.includes('dragon-studio')){
    const receipt=localStorage.getItem(DRAGON_RECEIPT+userId);
    if(receipt&&data.earned.includes(receipt)&&data.spent.includes(receipt))data.entitlements.push('dragon-studio');
+  }
+  if(!data.entitlements.includes('ad-free')){
+   const receipt=localStorage.getItem(AD_FREE_RECEIPT+userId);
+   if(receipt&&data.earned.includes(receipt)&&data.spent.includes(receipt))data.entitlements.push('ad-free');
   }
   return data;
  }catch{return blank();}
@@ -61,7 +66,7 @@ export function redeemPurchaseToken(userId,product){
  if(!write(userId,data))return {ok:false,error:'이 브라우저에 기록을 저장하지 못했어.'};
  // The wallet write already committed the entitlement; this is only a
  // best-effort recovery receipt and must not turn success into a second charge.
- if(product==='dragon-studio')try{localStorage.setItem(DRAGON_RECEIPT+userId,achievement);}catch{}
+ if(product==='dragon-studio'||product==='ad-free')try{localStorage.setItem((product==='ad-free'?AD_FREE_RECEIPT:DRAGON_RECEIPT)+userId,achievement);}catch{}
  window.dispatchEvent(new Event('jiho-token-balance-changed'));
  return {ok:true,product,balance:data.earned.length-data.spent.length};
 }

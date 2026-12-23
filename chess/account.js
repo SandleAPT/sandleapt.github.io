@@ -334,7 +334,7 @@ function render(mode='signup'){
   document.getElementById('accountClose').onclick=close;return;
  }
  if(mode==='purchases'&&u){
-  p.innerHTML='<h2>🛒 구매목록</h2><p>🪙 보유 구매토큰: <b id="shopTokenBalance">0</b>개</p><p>업적 하나를 해금하면 토큰 1개! 토큰 1개로 상품 하나를 무료 해금할 수 있어.</p><div class="account-lock"><h3>🤖 Stockfish 대국 + Coach Elo 평가</h3><p>두 모드를 함께 영구 해금해.</p><button id="buyStockfish"></button><button id="tokenStockfish"></button></div><div class="account-lock"><h3>🧩 시나리오 에디터 다운로드</h3><p id="scenarioState"></p><button id="buyScenario"></button><button id="tokenScenario"></button></div><div class="account-lock"><h3>✨ In Premium</h3><p>프로필 사진 업로드·이름 변경</p><button id="buyPremium"></button><button id="tokenPremium"></button></div><p class="account-warning">실제 결제는 없어. 모든 일반 구매 버튼은 0원 모의 구매야. 구매토큰은 이 게임에서만 사용하며 현금 가치가 없어.</p><button id="purchaseBack">← 계정으로</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
+  p.innerHTML='<h2>🛒 구매목록</h2><p>🪙 보유 구매토큰: <b id="shopTokenBalance">0</b>개</p><p>업적 하나를 해금하면 토큰 1개! 토큰 1개로 상품 하나를 무료 해금할 수 있어.</p><div class="account-lock"><h3>🤖 Stockfish 대국 + Coach Elo 평가</h3><p>두 모드를 함께 영구 해금해.</p><button id="buyStockfish"></button><button id="tokenStockfish"></button></div><div class="account-lock"><h3>🧩 시나리오 에디터 다운로드</h3><p id="scenarioState"></p><button id="buyScenario"></button><button id="tokenScenario"></button></div><div class="account-lock"><h3>✨ In Premium</h3><p>프로필 사진 업로드·이름 변경</p><button id="buyPremium"></button><button id="tokenPremium"></button></div><div class="account-lock"><h3>🚫 광고 제거</h3><p>2027년 1월 1일부터 표시되는 게임 광고를 영구 제거해.</p><button id="tokenAdFree"></button></div><p class="account-warning">실제 결제는 없어. 모든 일반 구매 버튼은 0원 모의 구매야. 구매토큰은 이 게임에서만 사용하며 현금 가치가 없어.</p><button id="purchaseBack">← 계정으로</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
   document.getElementById('scenarioState').textContent=u.trialUsed?'무료 다운로드 1회 사용 완료':'무료 다운로드 1회 남음';
   document.getElementById('shopTokenBalance').textContent=String(purchaseTokenBalance());
   const z=document.getElementById('buyStockfish');
@@ -352,6 +352,10 @@ function render(mode='signup'){
     else say(result.error||'구매토큰을 사용할 수 없어.');
    };
   }
+  const adFree=document.getElementById('tokenAdFree'),adOwned=tokenOwns(u.id,'ad-free');
+  adFree.textContent=adOwned?'✅ 광고 제거 완료':'🪙 토큰 1개로 광고 제거';
+  adFree.disabled=adOwned||purchaseTokenBalance()<1||isAdmin();
+  adFree.onclick=()=>{const result=redeemItemWithToken('ad-free');if(result.ok)render('purchases');else say(result.error||'구매토큰을 사용할 수 없어.');};
   const s=document.getElementById('buyScenario'),v=document.getElementById('buyPremium');
   s.textContent=u.scenarioPurchased||tokenOwns(u.id,'scenario')?'✅ 시나리오 구매 완료':'🤑 무료 모의 구매하기';
   s.disabled=!!u.scenarioPurchased||tokenOwns(u.id,'scenario');s.onclick=()=>{if(mockBuy('scenario'))render('purchases');else say('저장에 실패했어.');};
