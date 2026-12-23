@@ -32,8 +32,30 @@ html[data-may-teachers-theme] header #mayTeachersPreview{
 }
 html[data-may-teachers-theme] header #mayTeachersPreview{color:#864d49;border-color:#d8b8b0;background:#fbede8}
 html[data-may-teachers-theme] header .admin-flag{color:#69532d;background:#f6edda;border-color:#ded0aa}
-html[data-may-teachers-theme] header button:not(:disabled):hover,
-html[data-may-teachers-theme] .jiho-game-links a:hover{background:#e6eee2;border-color:#a8c0a9}
+html[data-may-teachers-theme] header button:not(:disabled):hover{background:#e6eee2;border-color:#a8c0a9}
+/* Some shortcuts have ID-specific colors in the original dark theme. Override
+   both foreground and background together, including visited/hover states,
+   only inside this seasonal header. The original links/hidden states remain. */
+html[data-may-teachers-theme] header .jiho-game-links a:not([hidden]){
+ --may-link-bg:#e6eee2;--may-link-ink:#244331;--may-link-border:#a9c0a3;--may-link-hover:#d5e5d0;
+ background:var(--may-link-bg)!important;color:var(--may-link-ink)!important;
+ border-color:var(--may-link-border)!important;
+}
+html[data-may-teachers-theme] header .jiho-game-links #brainArcadeLink{
+ --may-link-bg:#ede7f4;--may-link-ink:#443358;--may-link-border:#c4b4d5;--may-link-hover:#e1d7ed;
+}
+html[data-may-teachers-theme] header .jiho-game-links #crelLink{
+ --may-link-bg:#e0eeeb;--may-link-ink:#234a45;--may-link-border:#aecbc5;--may-link-hover:#d1e4df;
+}
+html[data-may-teachers-theme] header .jiho-game-links #optCampingLink{
+ --may-link-bg:#f5ead7;--may-link-ink:#60451f;--may-link-border:#d8c298;--may-link-hover:#eadbc1;
+}
+html[data-may-teachers-theme] header .jiho-game-links a:not([hidden]):is(:hover,:focus-visible,:active){
+ background:var(--may-link-hover)!important;color:var(--may-link-ink)!important;
+ border-color:var(--may-link-border)!important;
+}
+html[data-may-teachers-theme] header .jiho-game-links a:not([hidden]) span{color:inherit}
+html[data-may-teachers-theme] header .jiho-game-links a:not([hidden]):focus-visible{outline:3px solid var(--may-link-ink);outline-offset:2px}
 
 /* A compact letterpress-style thank-you card. The petals have no external asset. */
 html[data-may-teachers-theme] .may-teachers-banner{

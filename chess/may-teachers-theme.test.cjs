@@ -137,12 +137,36 @@ const {pathToFileURL}=require('node:url');
   assert.match(css,/@media\(max-width:760px\)/);
   assert.match(css,/body\[data-chess-board-theme="classic"\]:not\(\.jiho-glitch-pack\) #board \.square\.dark/);
  });
+ test('May shortcuts override dark-theme ID colors and exceed 4.5:1 contrast in normal and hover states',()=>{
+  const css=fs.readFileSync(path.join(__dirname,'may-teachers-theme.css'),'utf8');
+  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+  assert.match(html,/#brainArcadeLink\{background:#34345a/);
+  assert.match(html,/#crelLink\{background:#214f56/);
+  const selector='html[data-may-teachers-theme] header .jiho-game-links ';
+  function rules(suffix){
+   const start=css.indexOf(selector+suffix+'{');assert.ok(start>=0,suffix);
+   return css.slice(start,css.indexOf('}',start)+1);
+  }
+  const base=rules('a:not([hidden])'),hover=rules('a:not([hidden]):is(:hover,:focus-visible,:active)');
+  assert.match(base,/background:var\(--may-link-bg\)!important;color:var\(--may-link-ink\)!important/);
+  assert.match(hover,/background:var\(--may-link-hover\)!important;color:var\(--may-link-ink\)!important/);
+  const luminance=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((v,x,i)=>v+x*[.2126,.7152,.0722][i],0);
+  const value=(rule,key)=>{const m=rule.match(new RegExp('--may-link-'+key+':#([0-9a-f]{6})'));assert.ok(m,key);return luminance(m[1]);};
+  for(const rule of [base,rules('#brainArcadeLink'),rules('#crelLink'),rules('#optCampingLink')]){
+   for(const key of ['bg','hover']){
+    const color=value(rule,'ink'),bg=value(rule,key),ratio=(Math.max(color,bg)+.05)/(Math.min(color,bg)+.05);
+    assert.ok(ratio>=4.5,`contrast ${ratio}`);
+    console.log('  shortcut contrast '+key+': '+ratio.toFixed(2)+':1');
+   }
+  }
+  assert.match(html,/\.jiho-game-links a\[hidden\]\{display:none!important\}/);
+ });
  test('markup and cache keys are safe by default',()=>{
   const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
   assert.match(html,/<button[^>]+id="mayTeachersPreview"[^>]+hidden/);
   assert.match(html,/<section[^>]+id="mayTeachersBanner"[^>]+hidden/);
   assert.match(html,/initMayTeachersTheme\(\{member,isAdmin:accountIsAdmin,languageFor\}\)/);
-  assert.match(html,/may-teachers-theme\.css\?v=20261223-layout/);
+  assert.match(html,/may-teachers-theme\.css\?v=20261223-shortcuts/);
   assert.match(html,/may-teachers-theme\.js\?v=20261223-layout/);
   const map=JSON.parse(html.match(/<script type="importmap">\s*(.*?)\s*<\/script>/s)[1]).imports;
   for(const alias of ['./account.js','./account.js?v=account-cloudsave-20261203-5','./account.js?v=account-full-language-20261203-6'])assert.equal(map[alias],'./account.js?v=20261223-dino-member');
