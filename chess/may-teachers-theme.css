@@ -3,12 +3,27 @@
 .may-mode-dock,.may-board-toolbar{display:contents}
 #mayTeachersBanner[hidden],#mayTeachersPreview[hidden],#mayTeachersExit[hidden],#mayEventSummary[hidden],#mayEventShelf[hidden],#mayToolbarAnchor[hidden]{display:none!important}
 
+/* The glyphs are original vector outlines, not operating-system emoji.
+   No strings, element identities, labels or saved data are changed. */
+@font-face{
+ font-family:"Jiho May Art";src:url("./may-art/may-icons.woff?v=20261223-art") format("woff");font-weight:100 900;font-style:normal;font-display:swap;
+}
 html[data-may-teachers-theme]{
+ --may-ui-font:"Jiho May Art",-apple-system,BlinkMacSystemFont,"Noto Sans KR",system-ui,sans-serif;
+ font-family:var(--may-ui-font);font-variant-emoji:text;
  --may-paper:#f5f3eb;--may-card:#fffdf8;--may-surface:#f0efe5;--may-border:#d9ded0;
  --may-ink:#233a31;--may-muted:#52665c;--may-forest:#254d3e;--may-accent:#93635d;
  --may-shadow:0 4px 20px #3b443010;
  color:var(--may-ink);background:var(--may-paper);
 }
+/* Native form controls do not always inherit the document font. Preserve
+   chess-piece typefaces, including puzzle/review boards and promotion cells. */
+html[data-may-teachers-theme] :is(button,select,option,optgroup,input,textarea):not(.square,.story-square,.march-cell,.camp-square){
+ font-family:var(--may-ui-font);font-variant-emoji:text;
+}
+html[data-may-teachers-theme] :is(.piece,.square,.story-square,.march-cell,.camp-square,.rvc-replay-cell,#promotion){font-variant-emoji:normal}
+html[data-may-teachers-theme] .march-cell,html[data-may-teachers-theme] #promotion button:not(.promote-cancel){font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-variant-emoji:normal}
+html[data-may-teachers-theme] #story2027PrisonerLog{font-family:"Jiho May Art",ui-monospace,monospace!important}
 html[data-may-teachers-theme] body{
  min-height:100vh;background:radial-gradient(ellipse at 100% top,#e4e8d9 0,transparent 34rem),var(--may-paper);
 }
@@ -57,7 +72,7 @@ html[data-may-teachers-theme] header .jiho-game-links a:not([hidden]):is(:hover,
 html[data-may-teachers-theme] header .jiho-game-links a:not([hidden]) span{color:inherit}
 html[data-may-teachers-theme] header .jiho-game-links a:not([hidden]):focus-visible{outline:3px solid var(--may-link-ink);outline-offset:2px}
 
-/* A compact letterpress-style thank-you card. The petals have no external asset. */
+/* A compact letterpress-style thank-you card with an original carnation. */
 html[data-may-teachers-theme] .may-teachers-banner{
  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;
  overflow:hidden;min-height:108px;margin:0 0 18px;padding:21px 26px;
@@ -72,12 +87,7 @@ html[data-may-teachers-theme] .may-teachers-banner::before{
 }
 html[data-may-teachers-theme] .may-teachers-banner::after{
  content:"";position:absolute;right:27px;top:50%;width:126px;height:126px;transform:translateY(-50%) rotate(-14deg);z-index:-1;
- background:radial-gradient(ellipse at 50% 40%,#f7d4c7 0 9%,transparent 10%),
- radial-gradient(ellipse at 35% 27%,#e3a29b 0 15%,transparent 16%),radial-gradient(ellipse at 56% 22%,#ecb3a7 0 19%,transparent 20%),
- radial-gradient(ellipse at 72% 37%,#c88885 0 18%,transparent 19%),radial-gradient(ellipse at 58% 51%,#dba5a0 0 19%,transparent 20%),
- radial-gradient(ellipse at 31% 46%,#e8b7ad 0 19%,transparent 20%),radial-gradient(ellipse at 24% 34%,#f1c7ba 0 13%,transparent 14%),
- radial-gradient(ellipse at 64% 75%,#a3ad82 0 12%,transparent 13%),
- linear-gradient(93deg,transparent 47%,#9fa97d 48% 50%,transparent 51%);
+ background:url("./may-art/carnation.svg?v=20261223-art") center / contain no-repeat;
  opacity:.94;
 }
 html[data-may-teachers-theme="preview"] .may-teachers-banner::after{opacity:.58;right:145px}

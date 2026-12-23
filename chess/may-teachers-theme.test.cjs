@@ -167,7 +167,7 @@ const {pathToFileURL}=require('node:url');
   assert.match(html,/<button[^>]+id="mayTeachersPreview"[^>]+hidden/);
   assert.match(html,/<section[^>]+id="mayTeachersBanner"[^>]+hidden/);
   assert.match(html,/initMayTeachersTheme\(\{member,isAdmin:accountIsAdmin,languageFor\}\)/);
-  assert.match(html,/may-teachers-theme\.css\?v=20261223-shortcuts/);
+  assert.match(html,/may-teachers-theme\.css\?v=20261223-art/);
   assert.match(html,/may-teachers-theme\.js\?v=20261223-layout/);
   const map=JSON.parse(html.match(/<script type="importmap">\s*(.*?)\s*<\/script>/s)[1]).imports;
   for(const alias of ['./account.js','./account.js?v=account-cloudsave-20261203-5','./account.js?v=account-full-language-20261203-6'])assert.equal(map[alias],'./account.js?v=20261223-token-shop-member');
