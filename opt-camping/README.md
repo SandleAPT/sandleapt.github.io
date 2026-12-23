@@ -1,4 +1,4 @@
-# OPT Camping v0.0.14
+# OPT Camping v0.0.20
 2D top-view chunk-world prototype. Open index.html through a static web server. No backend/dependencies. Controls: WASD/arrows, Shift run, Space guard, E gather, M map; touch buttons. 16x16 deterministic chunks, LRU max 96 (24,576 tiles), only visible tiles drawn. Water requires a crafted boat (8 wood; gather 2 per tree). Sea speed 16 blocks/sec (v0.0.3). Wood, loose stone, berries respawn after 60s; ore veins are finite. All five islands use temporary 128x128 maximum footprint; four outer islands have distinct biomes and puzzle shrines. Coordinates follow user decisions. Core at (0,0) is only a neutral marker, not final art. Main camp, story opening, core insertion/return, combat damage, dagger dodge, civilization and respawn not implemented in this prototype. HP and food healing wired, no damage source yet. Local storage only. Node regression: node opt-camping/world.test.cjs. Browser/device tests still needed.
 
 v0.0.2: persistent starter tent at island center, new players spawn immediately in front (existing saves preserved). Dark/Light UI themes persist separately. Analog circular joystick supports all directions and independent action buttons; keyboard unchanged. Test: node opt-camping/controls.test.cjs. Real Safari touch testing pending.
@@ -38,3 +38,11 @@ v0.0.13: JIHO CHESS LAB collaboration: 13 hidden unique collectibles (board and 
 
 
 v0.0.14: fixed full-viewport HUD and touch overlay; HP/stamina, joystick, primary actions and world stay together in portrait or landscape. Inventory/crafting and detailed resources moved into bag dialog; quick eating remains on-screen. Movement continues during normal save transactions; inventory/forge mutations remain gated, failed saves still restore confirmed snapshot. Improved pointer capture, cancel/leave, multitouch and orientation reset. Existing seeds and save schema unchanged. Tests node opt-camping/controls.test.cjs and mobile-layout.test.cjs. Real iPhone not verified.
+
+v0.0.17: recovery journal successor checkpoint on page hide during an in-flight write; restore only when exact base or intermediate record matches. Recovery controls no longer clipped; pending recovery is checked before forge completion. Current/previous IndexedDB keys and version retained. Local browser data only; real iPhone storage still needs verification.
+
+v0.0.18: crafting and smelting tabs separate existing recipes, expandable inventory/facility status, compact scrolling layout.
+
+v0.0.19: seed-stable land wildlife (rabbit, deer, bird, fox, lizard), 80 seconds of day and 40 seconds of night during active play. Night introduces roaming slime and wisp monsters; no creatures in caves or ocean, original terrain/resources untouched. Clock is backward-compatible.
+
+v0.0.20: craft wooden (5 wood), copper (3 copper ingots + 2 wood) or iron (3 iron ingots + 2 wood) swords near placed workbench; highest tier automatically equipped. J/attack button swings at nearby hostile targets only. Four optional original shrine-island guardian encounters; attack to initiate. Existing puzzle crystals remain independent. Boss wins and sword/HP persisted; unfinished encounters reset when leaving/reloading. Night monsters may approach and hit the player; guard reduces damage. At zero HP, return to tent with 50 HP and all items retained, no penalties. Camp is safe. Tests: node opt-camping/combat.test.cjs; node opt-camping/wildlife.test.cjs; node opt-camping/forge-ui.test.cjs; node opt-camping/save.test.cjs. Real phone layout and save lifecycle unverified.

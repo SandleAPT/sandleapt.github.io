@@ -1,5 +1,10 @@
 # 공동 작업 현황
 
+### OPT-20261223-20 — 검 제작 및 네 크리스탈 섬 수호자
+
+- GPT, done(코드/자동검증), 2026-12-23 16:48:16 KST. 시작 e3ae9a00525ee7e76cff25d2e25041cd21d0fe7d. 설치된 제작대의 나무/구리/철 검(나무 5 / 구리 주괴3+나무2 / 철 주괴3+나무2) 자동 장착. 버튼/J로 근접 적 공격. 밤 몬스터 접근/공격, 방어 피해 75% 경감, 외딴섬 텐트 안전 구역. 플릿/라이털/그레플리/유볼 네 수호자 도전은 첫 공격으로 시작, 각 HP 80/95/110/125. 패배 시 텐트 복귀 HP50·스태미나100, 인벤토리/시설/크리스탈 무손실. 기존 퍼즐과 획득 크리스탈 및 지형 유지, 검 단계/승리 기록만 선택적 저장 필드, 미완료 보스전은 재진입/재접속 시 초기화. 공격 중/피해/승리 및 장비 변경에 기존 저장 보호 적용. 동물은 공격 대상 아님.
+- 변경 opt-camping/combat.js, opt-camping/combat.test.cjs, opt-camping/index.html, opt-camping/style.css, opt-camping/game.js, opt-camping/README.md, 이 기록. 전체 OPT *.test.cjs 통과. 4개 보스 x 4시드, 검 제작/차감/저장, 방어·쿨다운·피해/퇴각, 안전구역·동물 제외, DOM ID/스크립트 존재 및 JS 문법 검사 통과. 실제 iPhone 레이아웃·입력·IndexedDB 종료는 미검증. 다음: Pages 완료 및 실제 기기에서 저장 재접속/미완료 기록 확인. 재현: for t in opt-camping/*.test.cjs; do node "$t" || exit; done.
+
 ### OPT-20261223-19 — 섬별 야생동물과 낮/밤 순환
 
 - GPT, done(코드/자동검증), 2026-12-23 16:44:41 KST. 시작 21793451331daf8a663cf75c4a7942acd5a49bb5. 새 월드/기존 월드 모두 시드별 섬에 토끼·사슴·새·도마뱀·여우가 배회하며 밤에는 슬라임/위습 추가. 원본 지형/자원/섬/저장 유지, 시계만 선택적 dayTime 필드(기존은 낮부터 시작), 활성 플레이 80초 낮/40초 밤. 지상 섬에만 생성, 물과 채집 노드 회피, 최대 한 섬 15개 오리지널 픽셀 개체, 밤 톤 및 HUD 표시. 이번 단계는 전투 없는 배회. 변경 opt-camping/wildlife.js, opt-camping/wildlife.test.cjs, opt-camping/index.html, opt-camping/game.js, opt-camping/mobile-layout.test.cjs, 이 기록. 전체 OPT 테스트 통과(4종 시드/전 섬 위치·밤 전환·동굴 제외·모의 그리기). 실제 기기 미검증. 다음: 검과 보스 전투, HP 저장 및 무손실 패배 처리.
