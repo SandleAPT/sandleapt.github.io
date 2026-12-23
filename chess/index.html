@@ -347,7 +347,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 })();
 </script>
 <script type="importmap">
-{"imports":{"./purchase-tokens.js":"./purchase-tokens.js?v=20261220-dragon","./account.js?v=account-cloudsave-20261203-5":"./account.js?v=20261222-may-member","./account.js?v=account-full-language-20261203-6":"./account.js?v=20261222-may-member","./account.js":"./account.js?v=20261222-may-member","./winter-event.js":"./winter-event.js?v=event-transfer-20261213","./winter-event.js?v=rvc-event-x2-1":"./winter-event.js?v=event-transfer-20261213"}}
+{"imports":{"./purchase-tokens.js":"./purchase-tokens.js?v=20261220-dragon","./account.js?v=account-cloudsave-20261203-5":"./account.js?v=20261223-dino-member","./account.js?v=account-full-language-20261203-6":"./account.js?v=20261223-dino-member","./account.js":"./account.js?v=20261223-dino-member","./user-language.js?v=ko-labels-20261207":"./user-language.js?v=20261223-dino-labels","./user-language.js?v=language-coverage-20261203-4":"./user-language.js?v=20261223-dino-labels","./winter-event.js":"./winter-event.js?v=event-transfer-20261213","./winter-event.js?v=rvc-event-x2-1":"./winter-event.js?v=event-transfer-20261213"}}
 </script>
 <script type="module">
 // Load chess rules from our own site first, then try a CDN as backup.
@@ -391,7 +391,7 @@ import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glit
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
 import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegularBotDefeat } from './elo-rating.js';
-import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
+import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js?v=20261223-dino';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js?v=20261218-coach-consistency';
 import { initAccount, member, purchaseTokenBalance, redeemItemWithToken, hasScenario, hasPremium, hasJerry, hasStockfish, hasWinterCoachUpgrade, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
 import { isBombOpening,bombInventory,claimBombItem,spendBombItem,bombPosition } from './bomb-item.js?v=20261214-king-foul';

@@ -84,11 +84,29 @@ export function consumeTrial(){
  if(u.trialUsed)return {ok:false,message:'무료 다운로드 1회를 사용했어. 설정 → 구매목록에서 시나리오 에디터를 모의 구매해 줘.'};
  u.trialUsed=true;if(!persist()){u.trialUsed=false;return {ok:false,message:'체험 기록 저장 실패'};}changed();return {ok:true};
 }
+// The two exact spellings refer to a single, account-local cosmetic reward.
+const DINO_COUPON_ID='dino-theme';
+const DINO_COUPON_CODES=new Set(['Dino_code/www.gihub.JiHo CHESS WEB/','Dino_code//m.JiHo_Chess_Web']);
+export function hasDinoTheme(){
+ const coupons=member()?.usedCoupons;
+ return Array.isArray(coupons)&&coupons.includes(DINO_COUPON_ID);
+}
 // Local-only coupons. The public GitHub Pages source is NOT a secure payment or identity system.
 export function redeemGameCoupon(code){
  const u=member();
  if(!u)return {ok:false,message:'쿠폰은 계정에 로그인한 뒤 사용할 수 있어.'};
  const input=String(code||'').trim();
+ if(DINO_COUPON_CODES.has(input)){
+  if(hasDinoTheme())return {ok:false,message:'이미 공룡 테마가 해금된 계정이야.'};
+  const previous=u.usedCoupons,used=Array.isArray(previous)?previous:[];
+  u.usedCoupons=[...used,DINO_COUPON_ID];
+  if(!persist()){
+   if(previous===undefined)delete u.usedCoupons;else u.usedCoupons=previous;
+   return {ok:false,message:'쿠폰 기록을 저장하지 못했어.'};
+  }
+  changed();
+  return {ok:true,kind:'dino-theme',message:'🦕 공룡 테마 해금! 설정 → 체스판 & 말 디자인에서 공룡 보드와 기물을 선택할 수 있어.'};
+ }
  if(input==='Event.com12_2026')return redeemWinterCoachCoupon(u.id,input);
  if(input==='GodMyGL')return redeemGlitchPack(u.id);
  if(input==='CP2026'){

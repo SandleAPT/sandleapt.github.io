@@ -997,5 +997,11 @@ export const KO_LABEL_ROWS=[
 ["놓친 수","Missed opportunity","Oportunidad perdida","見逃した手","Verpasste Chance"],
 ["지는 길로 가는 교환","Losing exchange","Cambio desfavorable","負けにつながる交換","Verlustbringender Tausch"],
 ["필요 없는 수","Unnecessary move","Jugada innecesaria","不要な手","Unnötiger Zug"],
-["불확실 / 필요 없는 수","Inaccuracy / Unnecessary move","Imprecisión / jugada innecesaria","不正確 / 不要な手","Ungenauigkeit / unnötiger Zug"]
+["불확실 / 필요 없는 수","Inaccuracy / Unnecessary move","Imprecisión / jugada innecesaria","不正確 / 不要な手","Ungenauigkeit / unnötiger Zug"],
+["기물 디자인","Piece design","Diseño de piezas","駒デザイン","Figurendesign"],
+["공룡 보드","Dinosaur board","Tablero de dinosaurios","恐竜ボード","Dinosaurierbrett"],
+["공룡 기물","Dinosaur pieces","Piezas de dinosaurios","恐竜の駒","Dinosaurierfiguren"],
+["공룡 보드와 공룡 기물은 공룡 테마 쿠폰을 사용하면 해금돼.","Use the Dinosaur theme coupon to unlock the dinosaur board and pieces.","Usa el cupón del tema de dinosaurios para desbloquear el tablero y las piezas.","恐竜テーマのクーポンで恐竜ボードと駒が解放されます。","Mit dem Dinosaurier-Gutschein schaltest du Brett und Figuren frei."],
+["공룡 테마 해금! 설정 → 체스판 & 말 디자인에서 공룡 보드와 기물을 선택할 수 있어.","Dinosaur theme unlocked! Choose the board and pieces in Settings → Board & piece design.","¡Tema de dinosaurios desbloqueado! Elige tablero y piezas en Ajustes → Diseño de tablero y piezas.","恐竜テーマ解放！設定 → 盤と駒のデザインから選べます。","Dinosaurier-Thema freigeschaltet! Brett und Figuren findest du unter Einstellungen → Brett- und Figurendesign."],
+["이미 공룡 테마가 해금된 계정이야.","This account has already unlocked the Dinosaur theme.","Esta cuenta ya ha desbloqueado el tema de dinosaurios.","このアカウントでは恐竜テーマがすでに解放されています。","Dieses Konto hat das Dinosaurier-Thema bereits freigeschaltet."]
 ];

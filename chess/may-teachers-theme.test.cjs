@@ -145,7 +145,7 @@ const {pathToFileURL}=require('node:url');
   assert.match(html,/may-teachers-theme\.css\?v=20261223-layout/);
   assert.match(html,/may-teachers-theme\.js\?v=20261223-layout/);
   const map=JSON.parse(html.match(/<script type="importmap">\s*(.*?)\s*<\/script>/s)[1]).imports;
-  for(const alias of ['./account.js','./account.js?v=account-cloudsave-20261203-5','./account.js?v=account-full-language-20261203-6'])assert.equal(map[alias],'./account.js?v=20261222-may-member');
+  for(const alias of ['./account.js','./account.js?v=account-cloudsave-20261203-5','./account.js?v=account-full-language-20261203-6'])assert.equal(map[alias],'./account.js?v=20261223-dino-member');
  });
  console.log(count+' May theme checks passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
