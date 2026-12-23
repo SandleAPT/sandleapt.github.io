@@ -58,11 +58,11 @@ x=boot([1,2,3,4,0,5,6,7,8]);x.watch();check(!x.html().includes('id="slide-ad-tim
 x=boot(swap(goal,1,8),9);earn(x);x.click({slide:'8'});eq(x.board(),goal,'jump can finish puzzle');eq(x.read().xp,640,'same +20 XP');eq(x.read().wins,32,'one win');eq(x.read().levels.slide,10,'level advances');check(x.read().badges.includes('slide'),'level 10 badge unchanged');check(x.read().badges.includes('patience'),'other badge unchanged');eq(x.read().best,77,'other save unchanged');x.click({slide:'8'});x.watch();x.advance(10000);eq(x.read().xp,640,'finished board cannot reward twice');
 // Four first-party ad cards rotate without changing the reward rules.
 x=boot();
-const adIds=['chess','crel','dragon','infinity','chess'],links=['/chess/','/elements/','/chess/dragon-rune/',null,'/chess/'];
+const adIds=['chess','crel','dragon','infinity','chess'],links=['/chess/','/elements/','/chess/dragon-rune/','/infinity-pass/','/chess/'];
 for(let i=0;i<adIds.length;i++){
  x.watch();check(x.html().includes('data-house-ad="'+adIds[i]+'"'),'advertised creative '+adIds[i]);
  check(links[i]?x.html().includes('href="'+links[i]+'" target="_blank" rel="noopener noreferrer"'):!x.html().includes('house-ad-link'),'direct route only for existing games');
- if(adIds[i]==='infinity')check(x.html().includes('출시 예고')&&x.html().includes('추후 공개'),'pass teaser is honest');
+ if(adIds[i]==='infinity')check(x.html().includes('출시 예고')&&x.html().includes('혜택 보기'),'pass teaser is honest');
  x.advance(4900);eq(x.targets(),[],'no early reward');
  x.advance(100);eq(x.targets(),[0,6],'same five-second jump for every ad');
  check(links[i]?x.html().includes('href="'+links[i]+'"'):!x.html().includes('house-ad-link'),'optional link stays after reward');

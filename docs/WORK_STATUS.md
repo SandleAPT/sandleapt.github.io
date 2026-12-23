@@ -2753,3 +2753,7 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 ### BRAIN-20261223-01 — 자체 보상 광고 4종
 
 - GPT, review, 2026-12-23 14:38:41 KST. Brain Arcade v0.8.6. 슬라이드넘버 5초 보상형 광고를 체스웹·CREL·드래곤 룬·INFINITY PASS 출시 예고 4종으로 교체. 세 게임의 실제 저장소 경로 확인 및 새 탭 바로가기(보상 후에도 점프권 사용 전까지 유지), 로컬 랜덤 시작+순환, 외부 광고망/추적/결제/패스 권한 변경 없음. 기존 점프권/취소/저장/XP 규칙 유지. 변경 brain-arcade/house-ads.js, house-ads.test.cjs, game.js, style.css, index.html, slide-jump.test.cjs, README.md 및 이 기록. 신규 광고 31건, 슬라이드 회귀 10132건, 나머지 brain-arcade 최상위 테스트 전부 Node 통과. 실기기/Pages 반영 미확인. 다음: 배포된 v0.8.6 모바일 카드 및 링크 확인. 재현: node brain-arcade/house-ads.test.cjs; node brain-arcade/slide-jump.test.cjs. 시작 기준 8c002356b7c3054e60d0e483e85229530704df8a. 캐시 키와 기능을 한 커밋에 반영.
+
+### BRAIN-20261223-02 — 인피니티 패스 혜택 안내
+
+- GPT, review, 2026-12-23 14:51:36 KST. Brain Arcade v0.8.7 및 /infinity-pass/ 출시 예고. 체스웹 혜택은 사용자가 지정한 프로필 사진·테마·봇·체스판·기물·♾️ 표시 6개만, CREL 행성 디자인 변경 제외(힌트/조합 이펙트/미발견 실마리/도감 테마), Brain Arcade 직전 기획(점프권 5개/XP 1.5배/전용 미니게임/골리엣 음악 및 배경/테마) 유지. 패스 발급 및 실제 해금 조건은 미확정이며 결제·계정 권한·게임 저장 변경 없음. 광고는 출시 예고로 유지하고 소개 페이지 링크 추가. 변경 infinity-pass/index.html, pass.css, README.md, preview.test.cjs, brain-arcade/index.html, house-ads.js, house-ads.test.cjs, slide-jump.test.cjs, README.md 및 이 기록. Node 신규 14건, 광고 32건, 점프 10132건과 배지/테마/발레리나 회귀 통과. 실제 모바일 화면 및 Pages 반영 미검증. 다음: 패스 획득 정책 결정 후 별도 혜택 구현. 재현 node infinity-pass/preview.test.cjs; node brain-arcade/house-ads.test.cjs; node brain-arcade/slide-jump.test.cjs. 시작 기준 0ddb2b5c5b29dada8278b9622cb08f0a61d0e51e.

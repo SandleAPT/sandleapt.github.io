@@ -111,3 +111,6 @@
 
 ## v0.8.6
 - Replaced the local test promotion with four first-party, static ads (JIHO CHESS LAB, CREL, Dragon Rune, Infinity Pass launch teaser). Random session starting creative, then round-robin; game links open a new tab and remain available after reward until the jump is spent. Infinity Pass is a teaser only; no purchase, account change, tracking, actual benefit or subscription implemented. Existing five-second foreground viewing, jump, cancellation and save rules unchanged. Tests: node brain-arcade/house-ads.test.cjs; node brain-arcade/slide-jump.test.cjs.
+
+## v0.8.7
+- Infinity Pass teaser now links to /infinity-pass/, a public preview of the planned game benefits; no live entitlement, payment, membership or save changes. Existing reward duration and ad rotation unchanged.
