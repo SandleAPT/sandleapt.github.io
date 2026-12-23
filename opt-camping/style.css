@@ -50,3 +50,10 @@ header small{font-size:8px;letter-spacing:0;white-space:nowrap}
 
 /* v0.0.16: direct Brain Arcade event link; wrap header on narrow screens */
 #campingHard{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:4px 7px;white-space:nowrap;font-size:11px;font-weight:700;text-decoration:none;color:#ffdf9c;background:#3b4940;border:1px solid #a98c57;border-radius:9px;touch-action:manipulation}#campingHard:focus-visible{outline:2px solid #e8bf78;outline-offset:2px}html[data-theme="light"] #campingHard{background:#ece3cb;color:#614719;border-color:#ac8c52}@media(max-width:520px){header{height:auto;flex-wrap:wrap;row-gap:3px}.headerActions{flex-wrap:wrap;min-width:0;max-width:100%;justify-content:flex-start;flex-shrink:1}header>div:first-child{min-width:0}header small{white-space:normal}}@media(orientation:landscape) and (max-height:520px){#campingHard{min-height:28px}}
+
+/* Recovery records are actionable, not clipped inside the one-line status bar. */
+#savePanel:has(#recoveryPanel:not([hidden])){max-height:min(42dvh,240px);overflow:auto;flex-wrap:wrap;align-content:flex-start}
+#savePanel #recoveryPanel{width:100%;min-width:0;flex:1 1 100%;}
+#recoveryPanel label{flex-basis:100%}
+#recoveryPanel select{width:100%;min-width:0}
+#recoveryPanel button{min-height:36px}

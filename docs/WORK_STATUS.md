@@ -1,5 +1,10 @@
 # 공동 작업 현황
 
+### OPT-20261223-17 — 미완료 저장과 종료 시점 보호
+
+- GPT, done(코드/자동검증), 2026-12-23 16:40:20 KST. 시작 520a8430b0c528b77c2ac01914b3ab472f8007bb. 복구 UI가 34px 상태줄에 잘리는 문제, 복구 확인 전에 제련 완료가 저장 순번을 바꿀 수 있는 초기화 순서, 저장 중 종료/숨김에서 최신 상태를 놓치는 문제 개선. 정확한 원본 또는 중간 기록과 일치할 때만 후속 저널 복구하고 충돌 시 별도 보관. 기존 IndexedDB 이름/키/시드/레거시/직전 확인본 유지. 기존 아이템·월드 데이터 자동 초기화/덮어쓰기 없음.
+- 변경: opt-camping/save.js, opt-camping/game.js, opt-camping/style.css, opt-camping/index.html, opt-camping/save.test.cjs, opt-camping/mobile-layout.test.cjs, 이 기록. 전체 OPT *.test.cjs 통과, 신규 저널 복구 및 초기화 순서·UI 정적 검사 포함. 실제 Safari 저장/종료 및 실기기 복구 검증은 미수행. 사용자 보고의 정확한 증상은 요청 후 구체 답변 대기. 다음: 실제 데이터 백업 후 재접속/복구 확인. 재현: for t in opt-camping/*.test.cjs; do node "$t" || exit; done.
+
 ### OPT-20261223-16 — 캠핑이 힘듦 바로가기
 
 - GPT, done(코드/자동검증), 2026-12-23 16:36:10 KST. 시작 기준 8b0f5f79bb55cf6688983cfcb69195e3889b3bbe. 사용자 요청으로 OPT Camping 헤더에 '캠핑이 힘듦' 링크 추가, Brain Arcade 기존 DEVIL’S PLAN: DEAD AGAIN 전용 페이지로 직접 이동. 캠핑 탭을 보존하는 새 탭 방식, 좁은 화면 헤더 줄바꿈 및 밝은 테마 대비, v0.0.16 표시/CSS 캐시 키 갱신. 저장, 지도, HP/스태미나, 조작, 이벤트 규칙 및 다른 게임 파일은 변경하지 않음.

@@ -1,7 +1,7 @@
 (async()=>{"use strict";
 const W=OPTWorld,$=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d"),cache=W.cache(96),key="opt-camping:save:v1",keys=new Set(),touch=new Map(),T=18;
 const A=OPTArt,C=OPTControls,M=OPTMining,F=OPTForge,joystick=C.bind($("joystick"),$("stickKnob"),()=>canMove()),themeKey="opt-camping:theme:v1";
-let p,session,confirmed,journal=null,volatileRecovery=null,recoveryHold=false,skipRecovery=false,ready=false,saveError=false,pending=false,blocked=false,queuedHint=null,queuedForge=null;
+let p,session,confirmed,journal=null,volatileRecovery=null,recoveryHold=false,skipRecovery=false,ready=false,saveError=false,pending=false,blocked=false,queuedHint=null,queuedForge=null,pendingSave=null,queuedExit=false;
 const seedParam=new URLSearchParams(window.location.search).get("worldSeed"),slot=seedParam===null?null:Number(seedParam);const newSeed=slot===null?W.randomSeed():slot;
 const fresh=()=>({...C.SPAWN,hp:100,st:100,wood:0,stone:0,berry:0,boat:false,used:{},target:"core"});
 function applyState(s){p=fresh();W.restoreExtras(p,s);if(s===null)p.worldSeed=newSeed;W.setSeed(p.worldSeed);M.restore(p,null);F.restore(p,null);p.ironMap=false;W.setIronMap(false);W.restoreCave(p,null);
@@ -15,7 +15,7 @@ catch(e){setBlocked("저장소를 열 수 없어. 기존 저장은 건드리지 
 $("backupSave").hidden=false;$("backupSave").onclick=()=>{const blob=new Blob([confirmed],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="opt-camping-seed-"+p.worldSeed+"-confirmed-"+session.revision+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 function exportSnapshot(raw,name){const url=URL.createObjectURL(new Blob([raw],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 try{journal=OPTSave.recovery(localStorage,slot,globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2));}catch{}
-function recoveryEntries(){const list=journal?.list(session.revision,session.raw)||[];if(volatileRecovery&&volatileRecovery.raw!==session.raw)list.unshift({...volatileRecovery,key:null,restorable:volatileRecovery.base===session.revision&&volatileRecovery.baseRaw===session.raw});return list.filter(e=>{try{return OPTSave.decode(e.raw).worldSeed===p.worldSeed;}catch{return false;}});}
+function recoveryEntries(){const list=journal?.list(session.revision,session.raw)||[];if(volatileRecovery&&volatileRecovery.raw!==session.raw)list.unshift({...volatileRecovery,key:null,restorable:OPTSave.canRestore(volatileRecovery,session.revision,session.raw)});return list.filter(e=>{try{return OPTSave.decode(e.raw).worldSeed===p.worldSeed;}catch{return false;}});}
 function refreshRecovery(){
  const list=recoveryEntries(),select=$("recoveryChoice"),old=select.value;select.replaceChildren();
  for(const e of list){const option=document.createElement("option");option.value=e.key||"volatile";option.textContent=new Date(e.at).toLocaleString("ko-KR")+" · "+(e.restorable?"복구 가능":"충돌 백업");select.append(option);}
@@ -43,7 +43,7 @@ $("recoverPending").onclick=async()=>{
   status("🛡️ 미완료 저장 복구 완료 · #"+session.revision);
  }catch(error){pending=false;recoveryHold=false;setBlocked("복구 중 저장이 변경됐거나 저장에 실패했어. 원본과 복구 백업은 유지돼. 다시 열어 줘.");refreshRecovery();}
 };
-function canAct(){return !pending&&!blocked;}
+function canAct(){return !pending&&!blocked&&ready;}
 function canMove(){return ready&&!blocked&&!modalOpen();}
 function gated(fn){return (...args)=>{if(canAct())return fn(...args);};}
 let theme="dark";try{theme=C.theme(localStorage.getItem(themeKey));}catch(e){}
@@ -52,14 +52,27 @@ function notify(s){if(pending){queuedHint=s;return;}if(!blocked)$("hint").textCo
 async function save(manual=false){
  if(!canAct())return false;
  const now=Date.now();for(const k of Object.keys(p.used))if(now-p.used[k]>60000)delete p.used[k];
- const raw=JSON.stringify(p);const recoveryRecord={base:session.revision,baseRaw:session.raw,raw,at:Date.now()};const journaled=raw===session.raw||journal?.stage(raw,session.revision,session.raw)===true;if(!journaled)volatileRecovery=recoveryRecord;pending=true;queuedHint=$("hint").textContent;queuedForge=$("forgeResult").textContent;status("💾 저장 중…");$("hint").textContent="저장 중…";if($("forge").open)$("forgeResult").textContent="저장 중…";
+ const raw=JSON.stringify(p);const recoveryRecord={base:session.revision,baseRaw:session.raw,raw,at:Date.now()};const journaled=raw===session.raw||journal?.stage(raw,session.revision,session.raw)===true;if(!journaled)volatileRecovery=recoveryRecord;pendingSave=recoveryRecord;pending=true;queuedHint=$("hint").textContent;queuedForge=$("forgeResult").textContent;status("💾 저장 중…");$("hint").textContent="저장 중…";if($("forge").open)$("forgeResult").textContent="저장 중…";
  try{const result=await session.commit(raw);
  if(result.status!=="ok"&&result.status!=="unchanged")throw Error(result.status);
  confirmed=raw;journal?.discard(journal.key,raw);if(volatileRecovery?.raw===raw)volatileRecovery=null;saveError=false;pending=false;status("🛡️ 저장 완료 · #"+session.revision);refreshRecovery();
  $("hint").textContent=manual?"이 기기에 안전하게 저장했어.":queuedHint||"저장 완료";
  if(queuedForge!==null)$("forgeResult").textContent=queuedForge;return true;
  }catch(e){pending=false;applyState(JSON.parse(confirmed));clear();for(const id of ["forge","puzzle","resident","map","collection","bagDialog"])if($(id).open)$(id).close();setBlocked((e.message==="conflict"?"다른 탭이 먼저 저장했어. 최신 저장은 유지했어.":"저장 실패! 마지막 확인된 상태로 돌아갔어.")+(raw===recoveryRecord.baseRaw?" 이 탭에는 새로 저장할 진행이 없었어. 다시 열어 줘.":journaled?" 미완료 진행은 복구 백업에서 확인해 줘.":" 미완료 진행은 이 탭에만 남아 있어. 탭을 닫기 전에 백업을 받아 줘."));refreshRecovery();return false;}
- finally{queuedHint=null;queuedForge=null;}
+ finally{queuedHint=null;queuedForge=null;pendingSave=null;if(queuedExit){queuedExit=false;if(!blocked&&JSON.stringify(p)!==session.raw)queueMicrotask(()=>save());}}
+}
+// A lifecycle event can arrive while a transaction is in flight. Capture the
+// latest position/state synchronously and allow recovery on either exact base.
+function saveOnExit(){
+ if(!ready||blocked)return;
+ if(!pending){save();return;}
+ if(!pendingSave)return;
+ const raw=JSON.stringify(p);
+ if(raw===pendingSave.raw)return;
+ const base=pendingSave.base,baseRaw=pendingSave.baseRaw,afterRaw=pendingSave.raw===baseRaw?undefined:pendingSave.raw;
+ const rec={base,baseRaw,afterRaw,raw,at:Date.now()};
+ if(journal?.stage(raw,base,baseRaw,afterRaw)!==true)volatileRecovery=rec;
+ queuedExit=true;
 }
 function available(x,y,t){return M.available(p,x,y,t);}
 function nearest(oreOnly=false){let hit=null,best=3.2;for(let y=Math.floor(p.y)-3;y<=Math.floor(p.y)+3;y++)for(let x=Math.floor(p.x)-3;x<=Math.floor(p.x)+3;x++){const t=W.at(cache,x,y),d=Math.hypot(x+.5-p.x,y+.5-p.y);if(d<best&&available(x,y,t)&&(!oreOnly||M.isOre(t.node))){best=d;hit={x,y,t};}}return hit;}
@@ -101,13 +114,13 @@ $("copperPick").onclick=()=>actionResult(F.upgrade(p),"구리 곡괭이 장착!"
 $("coolGold").onclick=$("coolQuick").onclick=()=>actionResult(F.coolGold(p,W),"금 주괴 +1!");$("makeSuit").onclick=()=>actionResult(F.make(p,"suit"),"잠수복 제작 완료!");$("combineGold").onclick=()=>actionResult(F.combineGold(p),"금 주괴 +1!");
 $("dive").onclick=()=>actionResult(F.toggleDive(p,W),p.diving?"잠수 종료!":"잠수 시작! 반짝이는 금조각을 찾아봐.");
 $("goldPick").onclick=()=>actionResult(F.upgradeGold(p),"금 곡괭이 장착! 내구도 30회.");$("combineAmethyst").onclick=()=>actionResult(F.combineAmethyst(p),"자수정 +1!");$("breakAmethyst").onclick=()=>actionResult(F.breakAmethyst(p),"다이아몬드 조각 +1!");$("makeDiamond").onclick=()=>actionResult(F.diamond(p),"다이아몬드 제련 시작!");
-setInterval(tickForge,100);tickForge();
+setInterval(tickForge,100);
 const mapping={w:"up",arrowup:"up",s:"down",arrowdown:"down",a:"left",arrowleft:"left",d:"right",arrowright:"right",shift:"run"," ":"guard"};
 function clear(){keys.clear();touch.clear();joystick.reset();document.querySelectorAll(".held").forEach(b=>b.classList.remove("held"));}
 window.addEventListener("keydown",e=>{if(!canMove()){return;}const k=e.key.toLowerCase();if(mapping[k]){e.preventDefault();keys.add(mapping[k]);}if(!e.repeat&&k==="e")gather();if(!e.repeat&&k==="f")gather(true);if(!e.repeat&&k==="m")openMap();if(!e.repeat&&k==="c")caveAction();});
 window.addEventListener("keyup",e=>{keys.delete(mapping[e.key.toLowerCase()]);});
 document.querySelectorAll("[data-key]").forEach(b=>{const end=e=>{touch.delete(e.pointerId);if(!Array.from(touch.values()).includes(b.dataset.key))b.classList.remove("held");};b.addEventListener("pointerdown",e=>{if(!canMove()||(e.pointerType==="mouse"&&e.button!==0))return;e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}touch.set(e.pointerId,b.dataset.key);b.classList.add("held");});b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);b.addEventListener("lostpointercapture",end);b.addEventListener("pointerleave",e=>{if(!b.hasPointerCapture?.(e.pointerId))end(e);});});
-window.addEventListener("blur",clear);window.addEventListener("orientationchange",clear);document.addEventListener("visibilitychange",()=>{if(document.hidden){clear();save();}});window.addEventListener("pagehide",()=>save());setInterval(()=>save(),15000);
+window.addEventListener("blur",clear);window.addEventListener("orientationchange",clear);document.addEventListener("visibilitychange",()=>{if(document.hidden){clear();saveOnExit();}});window.addEventListener("pagehide",saveOnExit);setInterval(()=>save(),15000);
 const active=k=>keys.has(k)||Array.from(touch.values()).includes(k);
 const targets=()=>[{id:"core",name:"코어",...W.CORE},...W.islands()];let localMap=true;
 function destination(){return targets().find(a=>a.id===p.target)||targets()[0];}
@@ -116,10 +129,10 @@ function openMap(){if(!canAct())return;if(p.cave){notify("동굴 입구로 돌�
 $("mapScale").onclick=()=>{localMap=!localMap;drawMap();};
 function showCollection(){if(!canAct())return;clear();$("collectionItems").replaceChildren();let count=0;for(const e of W.EGG_TYPES){const found=p.chessEggs[e.id]===true;if(found)count++;const item=document.createElement("div");item.className="eggSlot"+(found?" found":"");item.textContent=found?e.glyph+" "+e.name:"? · 미발견";$("collectionItems").append(item);}$("collectionCount").textContent=count+"/13"+(count===13?" · 체스 컬렉션 완성!":" · 숨겨진 유물을 찾아봐.");$("chessLink").hidden=count===0;$("collection").showModal();}
 $("collectionBtn").onclick=showCollection;$("closeCollection").onclick=()=>$("collection").close();$("collection").addEventListener("close",clear);
-function openSeed(value){if(!canAct())return;const url=new URL(window.location.href);url.searchParams.set("worldSeed",String(value));url.searchParams.set("v","015");window.open(url.href,"_blank","noopener");}
+function openSeed(value){if(!canAct())return;const url=new URL(window.location.href);url.searchParams.set("worldSeed",String(value));url.searchParams.set("v","017");window.open(url.href,"_blank","noopener");}
 $("randomWorld").onclick=()=>openSeed(W.randomSeed());
 $("seedWorld").onclick=()=>{const v=$("seedInput").value.trim(),n=Number(v);if(!/^\d+$/.test(v)||!W.validSeed(n)||n===0){$("seedNotice").textContent="1~4294967295 사이의 정수 시드를 입력해 줘.";return;}openSeed(n);};
-$("mainWorld").onclick=()=>{const url=new URL(window.location.href);url.searchParams.delete("worldSeed");url.searchParams.set("v","015");window.open(url.href,"_blank","noopener");};
+$("mainWorld").onclick=()=>{const url=new URL(window.location.href);url.searchParams.delete("worldSeed");url.searchParams.set("v","017");window.open(url.href,"_blank","noopener");};
 $("worldSeedLabel").textContent="세계 시드: "+(p.worldSeed===0?"0 · 클래식":p.worldSeed)+(slot===null?" · 기본 저장":" · 별도 저장");
 
 $("mapBtn").onclick=openMap;$("closeMap").onclick=()=>$("map").close();$("map").addEventListener("close",clear);
@@ -151,5 +164,5 @@ requestAnimationFrame(frame);}
 for(const id of ["takeMap","goldToggle","gather","mine","caveAction","pickaxe","craft","eat","save","forgeBtn","makeBench","placeBench","recoverBench","buildFurnace","placeFurnace","recoverFurnace","makeCauldron","placeCauldron","recoverCauldron","makeComposite","placeComposite","recoverComposite","smelt","smeltCoal","smeltIron","copperPick","ironPick","meltGold","coolGold","coolQuick","makeSuit","combineGold","dive","goldPick","combineAmethyst","breakAmethyst","makeDiamond","mapBtn","collectionBtn","randomWorld","seedWorld","mainWorld","bagBtn","eatQuick"]){$(id).onclick=gated($(id).onclick);}
 window.addEventListener("beforeunload",e=>{if(pending||volatileRecovery){e.preventDefault();e.returnValue="";}});
 if(!skipRecovery&&recoveryEntries().some(e=>e.restorable)){recoveryHold=true;blocked=true;status("미완료 저장 발견 · 복구하거나 현재 기록으로 계속해 줘.");}
-refreshRecovery();ready=true;requestAnimationFrame(frame);
+refreshRecovery();ready=true;tickForge();requestAnimationFrame(frame);
 })().catch(e=>{const el=document.getElementById("saveStatus");if(el)el.textContent="게임 초기화 실패 · 기존 저장 유지 · 새로고침해 줘.";});

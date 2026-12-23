@@ -16,5 +16,28 @@ const state=(wood=0,extra={})=>JSON.stringify({x:1,y:-1000,wood,stone:2,...extra
  const empty=fakeIDB(),e=await OPTSave.open(empty,()=>null);assert.equal(e.raw,null);assert.equal((await e.commit(state(1))).status,"ok");
  const corrupt=fakeIDB();await assert.rejects(OPTSave.open(corrupt,()=>"{"));assert.equal(corrupt.data.has("current"),false);await assert.rejects(OPTSave.open(undefined,()=>null));await assert.rejects(d.commit('{"x":1}'));assert.equal(d.revision,3);
  const bad=fakeIDB();bad.data.set("current",{rev:2,raw:"{"});await assert.rejects(OPTSave.open(bad,()=>state(100)));assert.equal(bad.data.get("current").raw,"{");
+ // Recovery survives page close both before and after the in-flight commit.
+ const storage=()=>{const data=new Map();return {get length(){return data.size;},key(i){return [...data.keys()][i]??null;},getItem(k){return data.get(k)??null;},setItem(k,v){data.set(k,v);},removeItem(k){data.delete(k);}};};
+ const ls=storage(),journal=OPTSave.recovery(ls,null,"test-tab"),other=OPTSave.recovery(ls,123,"test-tab");
+ const base=state(10),middle=state(11),last=state(11,{x:8});
+ assert.equal(journal.stage(middle,5,base),true);
+ assert.equal(journal.stage(last,5,base,middle),true);
+ assert.equal(journal.list(5,base)[0].restorable,true);
+ assert.equal(journal.list(6,middle)[0].restorable,true);
+ assert.equal(journal.list(6,state(99))[0].restorable,false);
+ assert.equal(journal.list(7,middle)[0].restorable,false);
+ journal.discard(journal.key,middle);assert.equal(journal.list(6,middle)[0].raw,last);
+ assert.equal(other.list(5,base).length,0);
+ assert.equal(journal.list(7,last).length,0);
+ assert.equal(journal.stage(last,5,base,base),false);
+ assert.equal(journal.stage(last,5,"{"),false);
+ assert.equal(journal.stage(last,5,base),true);
+ assert.equal(journal.list(5,base)[0].restorable,true);
+ const fs=require("node:fs"),game=fs.readFileSync(require.resolve("./game.js"),"utf8"),css=fs.readFileSync(require.resolve("./style.css"),"utf8");
+ assert(game.includes('window.addEventListener("pagehide",saveOnExit)'));
+ assert(game.includes('journal?.stage(raw,base,baseRaw,afterRaw)'));
+ assert(game.indexOf('refreshRecovery();ready=true;tickForge()')>game.indexOf('recoveryEntries().some'));
+ assert(css.includes('#savePanel:has(#recoveryPanel:not([hidden])){max-height:min(42dvh,240px);overflow:auto;flex-wrap:wrap'));
+ console.log("OPT recovery successor, conflict isolation, and recovery panel checks passed");
  console.log("OPT atomic saves: migration, stale-tab collision, rollback, one-writer transaction, no-op, invalid saves passed");
 })().catch(e=>{console.error(e);process.exitCode=1;});
