@@ -1,5 +1,9 @@
 # 공동 작업 현황
 
+### OPT-20261223-19 — 섬별 야생동물과 낮/밤 순환
+
+- GPT, done(코드/자동검증), 2026-12-23 16:44:41 KST. 시작 21793451331daf8a663cf75c4a7942acd5a49bb5. 새 월드/기존 월드 모두 시드별 섬에 토끼·사슴·새·도마뱀·여우가 배회하며 밤에는 슬라임/위습 추가. 원본 지형/자원/섬/저장 유지, 시계만 선택적 dayTime 필드(기존은 낮부터 시작), 활성 플레이 80초 낮/40초 밤. 지상 섬에만 생성, 물과 채집 노드 회피, 최대 한 섬 15개 오리지널 픽셀 개체, 밤 톤 및 HUD 표시. 이번 단계는 전투 없는 배회. 변경 opt-camping/wildlife.js, opt-camping/wildlife.test.cjs, opt-camping/index.html, opt-camping/game.js, opt-camping/mobile-layout.test.cjs, 이 기록. 전체 OPT 테스트 통과(4종 시드/전 섬 위치·밤 전환·동굴 제외·모의 그리기). 실제 기기 미검증. 다음: 검과 보스 전투, HP 저장 및 무손실 패배 처리.
+
 ### OPT-20261223-18 — 제작대·용광로 탭 정리
 
 - GPT, done(코드/자동검증), 2026-12-23 16:41:57 KST. 시작 6637265d2ef132cbd7ef1d49de0dbbad65d17560. 한 화면에 섞인 시설/제작/제련을 제작대와 용광로 탭으로 구분하고 기존 모든 버튼 ID, 레시피 재료, 설치/회수 및 진행 상태 유지. 재료/시설 상태 접기, 상단 닫기, 스크롤 분리, 키보드 탭 전환, 밝은 테마 적용. 저장 로직/월드 변경 없음. 변경 opt-camping/index.html, opt-camping/style.css, opt-camping/game.js, opt-camping/forge-ui.test.cjs, 이 기록. 전체 OPT 테스트 통과. 실제 iPhone 화면 미검증. 다음: 야생동물·밤 몬스터, 이후 검/보스 추가.
