@@ -12,6 +12,15 @@ function flags(){
 let handleChange=null,handleAdvice=null;
 function fire(){try{localStorage.setItem(KEY,JSON.stringify(saved));}catch{};handleChange?.(flags());}
 export function getAdminTools(){return flags();}
+// The notation shortcut can only enable the existing local analysis coach.
+// It does not authenticate, grant a role, or change the match rules.
+export function enableAdminCoach(){
+ if(!isAdmin())return false;
+ if(!saved.coach){saved.coach=true;fire();}
+ const toggle=document.getElementById('adminCoachToggle');
+ if(toggle)toggle.checked=true;
+ return true;
+}
 export function onAdminToolsChange(callback){handleChange=callback;callback(flags());}
 export function getRecommendedMove(){return handleAdvice?.()||null;}
 export function setupAdminTools({onChange,onAdvice}){

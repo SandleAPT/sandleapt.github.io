@@ -142,9 +142,17 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .march-ranks{display:grid;gap:4px}.march-rank-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;padding:8px;border:1px solid #6b777b;border-radius:8px;font-size:13px;color:#e6f0e8}.march-rank-row.current{border-color:#f5d68c;background:#3c5147}.march-school{border:1px solid #80b7db;background:#25435b;padding:12px;border-radius:12px;margin:10px 0}.march-school h3{margin:0 0 6px}
 #marchPuzzleBoard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:360px;width:100%;aspect-ratio:1;margin:10px auto;border:2px solid #d8c38b;border-radius:8px;overflow:hidden}.march-event button.march-cell{display:grid;place-items:center;border:0;margin:0;border-radius:0;padding:0;aspect-ratio:1;min-width:0;font-size:clamp(20px,6vw,44px);color:#20252c;position:relative}.march-event .march-cell.light{background:#ede4ce}.march-event .march-cell.dark{background:#84a49b}.march-event .march-cell.selected{box-shadow:inset 0 0 0 4px #f7d955}.march-event .march-cell.target:after{content:'';position:absolute;width:24%;aspect-ratio:1;border-radius:100%;background:#0e6e5670}
 .march-piece-kit{position:relative;display:grid;place-items:center;width:100%;height:100%;pointer-events:none}.march-collar{position:absolute;top:52%;width:37%;height:22%;background:linear-gradient(55deg,#fff 46%,#243044 47% 53%,#fff 54%);clip-path:polygon(0 0,50% 65%,100% 0,100% 100%,0 100%);z-index:4;filter:drop-shadow(0 1px 1px #0005)}.march-belt{position:absolute;left:24%;width:52%;height:8%;top:70%;background:var(--belt);border:1px solid #242936;z-index:5;border-radius:2px}.march-belt.poom{background:linear-gradient(#d33140 50%,#202127 50%)}
+.notation-entry{margin:12px 0 8px}.notation-entry-row{display:flex;gap:8px;align-items:stretch}
+.notation-entry input{min-width:0;flex:1;background:#101c2b;border:1px solid #526a83;border-radius:9px;padding:9px 11px;color:#eef5ff;font-size:16px}
+.notation-entry input::placeholder{color:#9fb3c6}.notation-entry input:focus{outline:2px solid #79cdae;outline-offset:1px}
+.notation-entry input[aria-invalid=true]{border-color:#ee9b9b}.notation-entry button{min-width:54px;min-height:40px}
+#notationMoveStatus{margin:5px 0 0;min-height:1em;font-size:12px;line-height:1.4;color:#b2dcca}#notationMoveStatus[data-state=error]{color:#ffc1bd}
+html[data-may-teachers-theme] .notation-entry input{background:#fbfaf4;border-color:#9fab9e;color:#233a31}html[data-may-teachers-theme] .notation-entry input::placeholder{color:#52665c}
+html[data-may-teachers-theme] #notationMoveStatus{color:#30553f}html[data-may-teachers-theme] #notationMoveStatus[data-state=error]{color:#a9413d}
 </style>
 <link rel="stylesheet" href="./admin-hint.css?v=1">
 <link rel="stylesheet" href="./may-teachers-theme.css?v=20261223-art">
+<link rel="stylesheet" href="./ui-icons.css?v=20261225-1">
 </head>
 <body><div class="wrap">
 <header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span><nav class="jiho-game-links" aria-label="다른 게임 바로가기"><a id="dragonArenaOpen" href="./dragon-rune/" target="_blank" rel="noopener noreferrer">🐾 드래곤 룬</a><a id="brainArcadeLink" href="../brain-arcade/" target="_blank" rel="noopener noreferrer">🧠 Brain Arcade <span aria-hidden="true">↗</span></a><a id="crelLink" href="../elements/" target="_blank" rel="noopener noreferrer">🌍 CREL <span aria-hidden="true">↗</span></a><a id="optCampingLink" hidden href="../opt-camping/" target="_blank" rel="noopener noreferrer" aria-label="2월 한정 OPT Camping 새 탭에서 열기">⛺ OPT Camping <span aria-hidden="true">↗</span></a></nav><button type="button" id="mayTeachersPreview" class="control" hidden aria-pressed="false" data-no-translate>5월 디자인 미리보기</button></header>
@@ -306,7 +314,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <div class="actions" id="mayOriginalActions"><span id="mayToolbarAnchor" hidden></span><div id="mayBoardToolbar" class="may-board-toolbar"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button></div><a class="control scenario-cta" id="scenario" href="./scenario.html" target="_blank" rel="noopener noreferrer" aria-label="시나리오 에디터 새 탭에서 열기"><span class="scenario-cta-icon" aria-hidden="true">🧩</span><span class="scenario-cta-copy"><strong>시나리오 에디터 열기</strong><small>자유 배치 · 호드 모드 · 파일 다운로드</small></span><span class="scenario-cta-arrow" aria-hidden="true">↗</span></a></div>
 <div id="promotion" class="promote" hidden></div><p id="message" class="error"></p><div id="moveWarning" class="move-warning" role="alert" aria-live="polite"></div></section>
 <aside><div class="panel analysis-panel"><div class="label">실시간 스톡피쉬 분석</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra" id="rvcAnalysisExtra" hidden><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong><small id="openingCandidate" class="opening-candidate" hidden data-no-translate></small></div><div class="bomb-inventory" id="bombPanel"><div id="bombInventory" aria-live="polite"></div><button type="button" class="control" id="bombUse" disabled>💣 아이템 사용</button><p id="bombHelp" class="tip">대국당 한 번 · 킹 제거 시 사용자가 즉시 반칙패</p></div><div id="bombEffect" class="bomb-effect" role="status" aria-live="polite" hidden><div class="bomb-burst" aria-hidden="true">💥</div><div class="bomb-effect-text" id="bombEffectText"></div></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8">8 · Premium</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
-<div class="panel notation-panel"><div class="line"><h2>📖 기보</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="notation" id="moves"></div><div class="legend" id="rvcLegend" hidden><span>🔖 오프닝</span><span>?? 블런더</span><span style="color:#ff4a58">?? 지는 길로 가는 교환</span><span style="color:#ffa259">X 놓친 수</span><span>? 실수</span><span>👍 좋은 수</span><span>⭐️ 최선</span><span style="color:#4aa5ff">! 참 좋은 수</span><span style="color:#55e8cd">!! 탁월</span><span>!!! 연속 희생</span><span>?! 불확실 / 필요 없는 수</span><span>??? 체스를 포기한 수</span></div></div></aside></main>
+<div class="panel notation-panel"><div class="line"><h2>📖 기보</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><form id="notationMoveForm" class="notation-entry" data-no-translate>
+ <div class="notation-entry-row"><input id="notationMoveInput" type="text" placeholder="e4 / Nf3" aria-label="수 입력" aria-describedby="notationMoveStatus" maxlength="24" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="notationMoveSubmit" class="control" type="submit">두기</button></div>
+ <p id="notationMoveStatus" role="status" aria-live="polite"></p>
+</form><div class="notation" id="moves"></div><div class="legend" id="rvcLegend" hidden><span>🔖 오프닝</span><span>?? 블런더</span><span style="color:#ff4a58">?? 지는 길로 가는 교환</span><span style="color:#ffa259">X 놓친 수</span><span>? 실수</span><span>👍 좋은 수</span><span>⭐️ 최선</span><span style="color:#4aa5ff">! 참 좋은 수</span><span style="color:#55e8cd">!! 탁월</span><span>!!! 연속 희생</span><span>?! 불확실 / 필요 없는 수</span><span>??? 체스를 포기한 수</span></div></div></aside></main>
 <details id="mayEventShelf" hidden><summary id="mayEventSummary" data-no-translate>이벤트 및 기록</summary></details>
 <footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
 <script>
@@ -392,7 +403,8 @@ import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, a
 import { initRvcSheet } from './rvc-review.js?v=20261218-coach-consistency';
 import { parseReviewInfo,finalizeReviewInfo } from './rvc-coach.js?v=20261218-coach-consistency';
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
-import { setupAdminTools, getAdminTools } from './admin-tools.js';
+import { setupAdminTools, getAdminTools, enableAdminCoach } from './admin-tools.js?v=20261225-notation';
+import { installNotationEntry } from './notation-entry.js?v=20261225-1';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
 import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegularBotDefeat } from './elo-rating.js';
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js?v=20261223-dino';
@@ -1513,6 +1525,17 @@ setupAdminTools({
  onChange:()=>{applyAnalysisLevel();draw();},
  onAdvice:()=>({fen:current().fen(),best:scores[cursor]?.best||null})
 });
+const refreshNotationEntry=installNotationEntry({
+ form:$('notationMoveForm'),input:$('notationMoveInput'),submitButton:$('notationMoveSubmit'),status:$('notationMoveStatus'),
+ language:()=>languageFor(member()?.id),isAdmin:accountIsAdmin,
+ canUseCoach:()=>!battle?.isActive()&&!storyEngineActive&&!promotionPending&&!bombSelecting,
+ enableCoach:enableAdminCoach,
+ isBusy:()=>storyEngineActive||!!promotionPending||bombSelecting||!!battle?.isLocked(),
+ isLatest:()=>cursor===moves.length,getGame:current,isGameOver:gameOverWithHistory,
+ play:(from,to,promotion)=>move(from,to,promotion)
+});
+window.addEventListener('jiho-language-changed',refreshNotationEntry);
+window.addEventListener('jiho-account-change',refreshNotationEntry);
 initAchievements();
 const scenarioLink=$('scenario');
 scenarioLink.addEventListener('click', e=>{

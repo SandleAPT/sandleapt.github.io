@@ -1,0 +1,59 @@
+/* Original JIHO CHESS LAB UI icon artwork, drawn on a common 24×24 grid.
+   Reuse the checked-in, self-hosted May art font for every theme and page.
+   The icon-only cmap (including emoji/text selectors and joined symbols)
+   leaves normal letters, notation, IDs, labels and saved strings untouched. */
+@font-face {
+  font-family: "Jiho UI Icons";
+  src: url("./may-art/may-icons.woff?v=20261223-art") format("woff");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --jiho-ui-font: "Jiho UI Icons", -apple-system, BlinkMacSystemFont, "Noto Sans KR", system-ui, sans-serif;
+  --jiho-system-font: "Jiho UI Icons", system-ui, -apple-system, sans-serif;
+}
+/* Use a font, not a text replacement or a DOM observer: translations, live
+   event labels, dynamically created controls and accessibility names stay intact. */
+:root:not([data-may-teachers-theme]),
+:root:not([data-may-teachers-theme]) body {
+  font-family: var(--jiho-ui-font);
+  font-variant-emoji: text;
+}
+:root:not([data-may-teachers-theme]) :is(button, select, option, optgroup, input, textarea):not(.square,.story-square,.march-cell,.camp-square,.rvc-replay-cell):not(#promotion button:not(.promote-cancel)) {
+  font-family: var(--jiho-ui-font);
+  font-variant-emoji: text;
+}
+/* These independently styled areas set their own font shorthand, including
+   the embedded Dragon Rune page and the replay evaluation markers. */
+:root :is(#dragonArena,#beastArena,#landArena,#beastTutorial),
+:root :is(#dragonArena,#beastArena,#landArena,#beastTutorial) .dr-piece {
+  font-family: var(--jiho-system-font);
+  font-variant-emoji: text;
+}
+:root .brand h1 {
+  font-family: "Jiho UI Icons", Georgia, "Times New Roman", serif;
+}
+:root :is(#game,#report) .notation,
+:root:not([data-may-teachers-theme]) #story2027PrisonerLog {
+  font-family: "Jiho UI Icons", ui-monospace, monospace !important;
+  font-variant-emoji: text;
+}
+:root :is(.rvc-marker,.rvc-replay-eval,.rvc-preview-coord) {
+  font-family: var(--jiho-system-font);
+  font-variant-emoji: text;
+}
+/* Keep the real black pawn (U+265F) and all chess piece artwork separate
+   from the UI pawn icon. Do not change custom image-based piece themes. */
+:root :is(.piece,.square,.story-square,.march-cell,.camp-square,.rvc-replay-cell),
+:root #promotion button:not(.promote-cancel),
+:root #story2027PrisonerPromotion button {
+  font-variant-emoji: normal;
+}
+:root:not([data-may-teachers-theme]) .march-cell {
+  font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
+}
+:root:not([data-may-teachers-theme]) #promotion button:not(.promote-cancel),
+:root #story2027PrisonerPromotion button {
+  font-family: "Segoe UI Symbol", "DejaVu Sans", serif;
+}
