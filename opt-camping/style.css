@@ -98,3 +98,7 @@ html[data-theme="light"] #swordInfo{color:#775722}
 #controls #attack:not(:disabled){background:#725d43e8;border-color:#e3c28a;color:#fff7e4}
 #forge .swordRecipe{border-color:#ac8b54}
 
+
+/* v0.0.21: distinguish held buttons from active actions while exhausted. */
+#controls[data-exhausted="true"] [data-key="guard"],#controls[data-exhausted="true"] [data-key="run"]{opacity:.58;background:#293542;border-color:#7b7370;color:#f7d8b2}
+#stText{font-variant-numeric:tabular-nums;white-space:nowrap}

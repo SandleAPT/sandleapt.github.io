@@ -31,3 +31,51 @@ const ctx={save(){},restore(){},translate(){},fillRect(){}};for(const i of W.ISL
 const fs=require('node:fs'),html=fs.readFileSync(require.resolve('./index.html'),'utf8'),src=fs.readFileSync(require.resolve('./game.js'),'utf8');for(const id of ['woodSword','copperSword','ironSword','attack','swordInfo','bossStatus','locationText'])a(html.includes('id="'+id+'"'));
 a(src.includes('if(hit.retreat)retreat()'));a(src.includes('B.restore(p,s)'));a(src.includes('if(r.status==="bossWin")'));a(src.includes('p.hp=50;p.st=100;'));a(src.includes('p.cave=null;p.diving=false;W.setCave(null)'));
 console.log('OPT combat: sword recipes and ownership, four bosses/4 seeds, guard, cooldown, defeat restores, innocent wildlife and safe camp passed');
+
+// v0.0.21 stamina regressions: test the same pure step used by game.frame.
+require('./controls.js');const C=OPTControls,S=C.STAMINA;
+function step(state,input,dt){return C.staminaStep(state.st,state.exhausted,input,dt);}
+const freshStamina={st:100,exhausted:false};
+for(const fps of [30,60,120,240]){
+ for(const mode of ['guard','run']){
+  const dt=1/fps,input={guardPressed:mode==='guard',runPressed:mode==='run',moving:true,water:false};
+  let state=freshStamina,frames=0,activeFrames=0;
+  while(!state.exhausted&&frames<fps*6){state=step(state,input,dt);frames++;if(state[mode])activeFrames++;}
+  a(state.exhausted);a.equal(state.st,0);a(Math.abs(frames*dt-100/(mode==='guard'?S.guardDrain:S.runDrain))<=dt+1e-9);
+  a(activeFrames>0);let post=0;
+  for(let i=0;i<fps*10;i++){state=step(state,input,dt);post+=Number(state.guard||state.run);a.equal(state.st,0);}
+  a.equal(post,0,`${mode} at ${fps} FPS must not reactivate while held`);
+  // Alternate inputs and even hold both: all remain locked.
+  for(let i=0;i<fps;i++){state=step(state,{guardPressed:i%2===0,runPressed:i%2===1,moving:true},dt);a.equal(state.guard||state.run,false);a.equal(state.st,0);}
+  // Release, then try too early. Recovery pauses (no effect or extra stamina).
+  for(let i=0;i<Math.floor(fps*.3);i++)state=step(state,{},dt);
+  a(state.st>0&&state.st<S.resume&&state.exhausted);
+  const partial=state.st;
+  for(let i=0;i<fps;i++)state=step(state,input,dt);
+  a.equal(state.st,partial);a(state.exhausted);a.equal(state.guard||state.run,false);
+  // Both actions released for enough time; then an intentional press works.
+  let release=0;while(state.exhausted&&release<fps*2){state=step(state,{},dt);release++;}
+  a(!state.exhausted&&state.st>=S.resume-1e-8);a.equal(state.guard||state.run,false);
+  state=step(state,input,dt);a.equal(state[mode],true);
+  console.log(`OPT stamina ${fps} FPS ${mode}: depleted at ${(frames*dt).toFixed(3)}s; 0/${fps*10} post-depletion active frames`);
+ }
+}
+let irregular=freshStamina;for(let i=0;i<2000;i++)irregular=step(irregular,{guardPressed:true,runPressed:true,moving:true},[.008,.033,.05,.01][i%4]);
+a.equal(irregular.st,0);a(irregular.exhausted);a.equal(irregular.guard||irregular.run,false);
+const priority=step(freshStamina,{guardPressed:true,runPressed:true,moving:true},.05);
+a(priority.guard&&!priority.run);a.equal(priority.st,99);
+a.equal(step({st:50,exhausted:false},{runPressed:true,moving:false},.05).st,51.9);
+a.equal(step({st:50,exhausted:false},{runPressed:true,moving:true,water:true},.05).run,false);
+a.equal(step({st:50,exhausted:false},{guardPressed:true,moving:true,enabled:false},.05).st,50);
+a.equal(step({st:50,exhausted:false},{guardPressed:true,moving:true,enabled:false},.05).guard,false);
+a.equal(step({st:0,exhausted:true},{enabled:false},.05).st,0);
+a.deepEqual(step({st:.1,exhausted:false},{guardPressed:true},1/60),{st:0,exhausted:true,guard:false,run:false});
+a.equal(C.staminaLocked(0),true);a.equal(C.staminaLocked(24),true);a.equal(C.staminaLocked(25),false);a.equal(C.staminaLocked(100),false);
+a.equal(step({st:99.9,exhausted:false},{},.05).st,100);
+// A real damage calculation must receive the *effective* guard, not the raw held key.
+const readied={x:10.5,y:-999.5,hp:100,swordTier:1,bossWins:{}};
+function damageUnder(st,exhausted,guardPressed){const fx=B.create(),m={kind:'slime',hostile:true,hp:20,x:readied.x,y:readied.y,attackAt:0};readied.hp=100;const effective=C.staminaStep(st,exhausted,{guardPressed},1/60);return fx.update(readied,[m],W,.05,1000,true,effective.guard).damage;}
+a.equal(damageUnder(0,true,true),6);a.equal(damageUnder(20,true,true),6);a.equal(damageUnder(25,false,true),2);
+a(src.includes('stamina=C.staminaStep(p.st,staminaExhausted'));a(src.includes('battle.update(p,wildlife,W,dt,now,canMove()&&canAct(),guard)'));
+a(src.includes('staminaExhausted=C.staminaLocked(p.st)'));a(src.includes('p.hp=50;p.st=100;staminaExhausted=false'));
+console.log('OPT stamina lock, hold/switch/release, frame rates, guard damage and load/retreat checks passed');
