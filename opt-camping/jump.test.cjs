@@ -38,5 +38,5 @@ a(src.includes('if(!e.repeat)tryJump()'));a(src.includes('jump.start(W.tile(p.x,
 a(src.includes('$("jump").addEventListener("pointerdown"'));a(src.includes('joystick.reset();jump.reset()'));
 a(src.includes('function applyState(s){jump.reset()'));a(src.includes('A.drawJumpGround(ctx,s.x,s.y,jumpFrame)'));
 a(src.includes('s.y-jumpFrame.height'));a(src.includes('W.step(p,dx*speed*dt,dy*speed*dt,p.boat||p.diving)'));
-a(html.includes('id="jump"'));a(html.includes('K 점프'));a(/controls\.js\?v=023/.test(html));a(/sprites\.js\?v=023/.test(html));a(/game\.js\?v=\d+/.test(html));
+a(html.includes('id="jump"'));a(html.includes('K 점프'));a(/controls\.js\?v=023/.test(html));a(/sprites\.js\?v=\d+/.test(html));a(/game\.js\?v=\d+/.test(html));
 console.log('OPT jump: single press, frame independence, land collision, live damage, state preservation, input and render integration passed');

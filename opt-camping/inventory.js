@@ -1,6 +1,6 @@
 /* Inventory is a view of existing player state, never a second inventory or save. */
 globalThis.OPTInventory=(()=>{
- const categories=[["all","전체"],["materials","재료"],["equipment","장비"],["quest","탐험"]];
+ const categories=[["all","전체"],["materials","재료"],["equipment","장비"],["quest","탐험"],["misc","기타"]];
  const materials=[
   ["wood","🪵","나무","배, 도구 및 시설을 만드는 재료."],["stone","🪨","돌","곡괭이와 시설을 만드는 재료."],["berry","🍓","열매","먹으면 HP가 최대 20 회복돼."],
   ["coal","⚫","석탄","용광로에서 사용하는 연료."],["copper","🟠","구리 광석","용광로에서 구리 주괴로 제련."],["ingots","🟧","구리 주괴","구리 도구와 검 제작 재료."],
@@ -27,6 +27,10 @@ globalThis.OPTInventory=(()=>{
   for(const [id,icon,name] of [["fleet","🟡","플릿 크리스탈"],["lital","🔷","라이털 크리스탈"],["greply","🟢","그레플리 크리스탈"],["ubol","🟣","유볼 크리스탈"]])add("crystal-"+id,"quest",icon,name,p.crystals?.[id]?1:0,"섬의 제단에서 획득한 크리스탈.");
   add("ironMap","quest","🗺️","철철섬 지도",p.ironMap?1:0,"철철섬의 위치를 알려 주는 지도.");
   for(const e of eggs)add("egg-"+e.id,"quest",e.glyph,e.name,p.chessEggs?.[e.id]?1:0,"JIHO CHESS LAB 숨겨진 수집품.");
+  for(const [id,icon,name,desc] of [["herb","🌿","야생 약초","사용하면 HP 10 회복."],["shell","🐚","조개껍데기","모래사장에서 모은 조개 장식 재료."],["bandage","🩹","응급 붕대","사용하면 HP 35 회복."],["lantern","🏮","랜턴","밤과 동굴에서 주변을 밝혀 줘."],["charm","📿","조개 장식","탐험 기념품. 능력치 효과는 없어."]]){
+   const action=id==="herb"?{id:"useHerb",label:"약초 사용",disabled:p.hp>=100}:id==="bandage"?{id:"useBandage",label:"붕대 사용",disabled:p.hp>=100}:id==="lantern"?{id:"toggleLantern",label:p.misc?.lanternOn?"랜턴 끄기":"랜턴 켜기",disabled:false}:null;
+   add("misc-"+id,"misc",icon,name,p.misc?.[id],desc,id==="lantern"?(p.misc?.lanternOn?"켜짐":"꺼짐"):"",action);
+  }
   return list;
  }
  function filter(list,category){return category==="all"?list:list.filter(i=>i.category===category);}

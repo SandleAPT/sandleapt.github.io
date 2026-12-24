@@ -123,7 +123,7 @@ html[data-theme="light"] #swordInfo{color:#775722}
 .invHead #inventory{margin:5px 0 0;font-size:12px;color:#a9c1b3;font-weight:500}
 #bagDialog #closeBag{width:40px;min-height:40px;margin:0;padding:4px;font-size:19px;flex:none}
 .invBody{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:auto;overscroll-behavior:contain;padding:1px 2px 3px}
-.invTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:#102328;border-radius:10px}
+.invTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;background:#102328;border-radius:10px}
 .invTabs button{min-width:0;min-height:36px;padding:6px 2px;background:transparent;border-color:transparent;color:#a9c1b3;font-size:12px;font-weight:650;touch-action:manipulation;box-shadow:none}
 .invTabs button[aria-pressed="true"]{background:#49685a;color:#fff4d9;border-color:#829d81}
 .invContents{display:grid;gap:7px;min-width:0}
