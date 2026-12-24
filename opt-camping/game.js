@@ -1,6 +1,6 @@
 (async()=>{"use strict";
 const W=OPTWorld,$=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d"),cache=W.cache(96),key="opt-camping:save:v1",keys=new Set(),touch=new Map(),T=18;
-const E=OPTWildlife,ecology=E.create(),B=OPTCombat,battle=B.create(),A=OPTArt,C=OPTControls,M=OPTMining,F=OPTForge,joystick=C.bind($("joystick"),$("stickKnob"),()=>canMove()),themeKey="opt-camping:theme:v1";
+const E=OPTWildlife,ecology=E.create(),B=OPTCombat,battle=B.create(),FX=OPTCombatFX,A=OPTArt,C=OPTControls,M=OPTMining,F=OPTForge,joystick=C.bind($("joystick"),$("stickKnob"),()=>canMove()),themeKey="opt-camping:theme:v1";
 let p,session,confirmed,journal=null,volatileRecovery=null,recoveryHold=false,skipRecovery=false,ready=false,saveError=false,pending=false,blocked=false,queuedHint=null,queuedForge=null,pendingSave=null,queuedExit=false,staminaExhausted=false;
 const seedParam=new URLSearchParams(window.location.search).get("worldSeed"),slot=seedParam===null?null:Number(seedParam);const newSeed=slot===null?W.randomSeed():slot;
 const fresh=()=>({...C.SPAWN,hp:100,st:100,wood:0,stone:0,berry:0,boat:false,used:{},target:"core"});
@@ -86,7 +86,7 @@ let nextMine=0;
 function gather(oreOnly=false){if(!canAct()||modalOpen())return;if(!oreOnly){const egg=W.collectEgg(p);if(egg){notify("✨ 이스터에그 발견! "+egg.name+" ("+Object.keys(p.chessEggs).length+"/13)");save();return;}}if(p.diving&&W.tile(p.x,p.y).kind==="water"){let best=null,dist=3.2;for(let y=Math.floor(p.y)-3;y<=Math.floor(p.y)+3;y++)for(let x=Math.floor(p.x)-3;x<=Math.floor(p.x)+3;x++){const d=Math.hypot(p.x-x-.5,p.y-y-.5);if(d<dist&&F.fragment(p,W,x,y)){dist=d;best={x,y};}}if(best&&F.collectFragment(p,W,best.x,best.y)){save();notify("금조각 +1!");}else notify("반짝이는 바닷속 금조각 가까이 가 봐.");return;}if(!oreOnly&&Math.hypot(p.x,p.y)<8){notify("코어 발견! 크리스탈 "+Object.keys(p.crystals).length+"/4. 장착 및 최종 디자인은 다음 개발 단계야.");return;}if(!oreOnly&&W.tile(p.x,p.y).biome==="emptyIsland"){openResident();return;}const a=W.ISLANDS.slice(1).find(a=>Math.hypot(p.x-a.x,p.y-a.y)<5);if(!oreOnly&&a){openPuzzle(a);return;}const h=nearest(oreOnly);if(!h){notify(oreOnly?"가까운 광석으로 이동해 줘.":"가까운 나무, 돌, 열매 또는 광석으로 이동해 줘.");return;}const ore=M.isOre(h.t.node);const mode=oreOnly?"mine":"gather",hand=h.t.node==="amethyst"&&!oreOnly;const blocked=M.failureMessage(M.toolFailure(p,h.t.node,mode));if(blocked){notify(blocked);return;}if(ore&&!hand&&M.toolLevel(p)>0&&performance.now()<nextMine){notify("곡괭이를 다시 휘두를 준비 중이야!");return;}const result=M.collect(p,h.x,h.y,h.t,Date.now(),mode);const message=M.failureMessage(result.status);if(message){notify(message);return;}if(result.status==="ok"){notify(result.name+" +"+result.n+(result.broken?" · 금 곡괭이가 부서져 철 곡괭이로 돌아왔어!":""));if(ore&&!hand)nextMine=performance.now()+F.cooldown(p);save();}}
 function attack(){
  if(!canAct()||modalOpen())return;
- const r=battle.attack(p,ecology.actors,W,performance.now());
+ const r=battle.attack(p,ecology.actors,W,performance.now(),facing);
  if(r.status==="cooldown")return;
  if(r.status==="sword")notify("제작대에서 검을 만들어 줘.");
  else if(r.status==="land")notify("검은 지상의 육지에서 사용할 수 있어.");
@@ -163,10 +163,10 @@ function openMap(){if(!canAct())return;if(p.cave){notify("동굴 입구로 돌�
 $("mapScale").onclick=()=>{localMap=!localMap;drawMap();};
 function showCollection(){if(!canAct())return;clear();$("collectionItems").replaceChildren();let count=0;for(const e of W.EGG_TYPES){const found=p.chessEggs[e.id]===true;if(found)count++;const item=document.createElement("div");item.className="eggSlot"+(found?" found":"");item.textContent=found?e.glyph+" "+e.name:"? · 미발견";$("collectionItems").append(item);}$("collectionCount").textContent=count+"/13"+(count===13?" · 체스 컬렉션 완성!":" · 숨겨진 유물을 찾아봐.");$("chessLink").hidden=count===0;$("collection").showModal();}
 $("collectionBtn").onclick=showCollection;$("closeCollection").onclick=()=>$("collection").close();$("collection").addEventListener("close",clear);
-function openSeed(value){if(!canAct())return;const url=new URL(window.location.href);url.searchParams.set("worldSeed",String(value));url.searchParams.set("v","021");window.open(url.href,"_blank","noopener");}
+function openSeed(value){if(!canAct())return;const url=new URL(window.location.href);url.searchParams.set("worldSeed",String(value));url.searchParams.set("v","022");window.open(url.href,"_blank","noopener");}
 $("randomWorld").onclick=()=>openSeed(W.randomSeed());
 $("seedWorld").onclick=()=>{const v=$("seedInput").value.trim(),n=Number(v);if(!/^\d+$/.test(v)||!W.validSeed(n)||n===0){$("seedNotice").textContent="1~4294967295 사이의 정수 시드를 입력해 줘.";return;}openSeed(n);};
-$("mainWorld").onclick=()=>{const url=new URL(window.location.href);url.searchParams.delete("worldSeed");url.searchParams.set("v","021");window.open(url.href,"_blank","noopener");};
+$("mainWorld").onclick=()=>{const url=new URL(window.location.href);url.searchParams.delete("worldSeed");url.searchParams.set("v","022");window.open(url.href,"_blank","noopener");};
 $("worldSeedLabel").textContent="세계 시드: "+(p.worldSeed===0?"0 · 클래식":p.worldSeed)+(slot===null?" · 기본 저장":" · 별도 저장");
 
 $("mapBtn").onclick=openMap;$("closeMap").onclick=()=>$("map").close();$("map").addEventListener("close",clear);
@@ -194,12 +194,16 @@ const actor={kind:water&&p.diving?"diver":water&&p.boat?"boat":"player",x:w/2,y:
 for(const e of wildlife){const x=ox+e.x*T,y=oy-e.y*T;if(x>-35&&x<w+35&&y>-35&&y<h+35&&(!e.hostile||e.hp>0))scenery.push({kind:"wildlife",x,y:y+5,entity:e});}
 if(battle.boss){const e=battle.boss,x=ox+e.x*T,y=oy-e.y*T;if(x>-50&&x<w+50&&y>-50&&y<h+50)scenery.push({kind:"boss",x,y:y+8,entity:e});}
 scenery.push(actor);scenery.sort((a,b)=>a.y-b.y);
-for(const s of scenery){if(s.kind==="wildlife")E.draw(ctx,s.entity,s.x,s.y);else if(s.kind==="boss")B.drawBoss(ctx,s.entity,s.x,s.y);else A.draw(ctx,s.kind,s.x,s.y,s.variant||0,s.phase||0);}
+for(const s of scenery){
+ if(s.kind==="wildlife")FX.drawEnemy(ctx,s.entity,s.x,s.y,now,(x,y)=>E.draw(ctx,s.entity,x,y));
+ else if(s.kind==="boss")FX.drawEnemy(ctx,s.entity,s.x,s.y,now,(x,y)=>B.drawBoss(ctx,s.entity,x,y));
+ else if(s===actor&&s.kind==="player")FX.drawPlayer(ctx,(x,y,dir,phase)=>A.draw(ctx,"player",x,y,dir,phase),s.x,s.y,facing,s.phase,p.swordTier,guard,battle.swing,battle.playerImpact,now);
+ else A.draw(ctx,s.kind,s.x,s.y,s.variant||0,s.phase||0);
+}
 if(!p.cave&&E.night(p.dayTime)){ctx.fillStyle="#12274a55";ctx.fillRect(0,0,w,h);}
 if(p.cave){const glow=ctx.createRadialGradient(w/2,h/2,40,w/2,h/2,Math.max(60,Math.max(w,h)*.65));glow.addColorStop(0,"#00000000");glow.addColorStop(1,p.cave==="amethyst"?"#150b2d99":"#10191f99");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);}
-if(now-battle.slashAt<170){ctx.strokeStyle="#fff2bf";ctx.lineWidth=3;ctx.beginPath();ctx.arc(w/2,h/2,27,now/100,now/100+Math.PI*1.25);ctx.stroke();}
-if(guard){ctx.strokeStyle="#f9db8a";ctx.lineWidth=2;ctx.beginPath();ctx.arc(w/2,h/2,15,0,Math.PI*2);ctx.stroke();}
-
+if(battle.hitEffect&&!p.cave){const hit=battle.hitEffect;FX.impact(ctx,ox+hit.x*T,oy-hit.y*T-15,hit,now);}
+if(battle.playerImpact&&actor.kind==="player")FX.impact(ctx,w/2,h/2-12,battle.playerImpact,now,true);
 if(now-hudTime>100){hudTime=now;const d=destination(),vx=d.x-p.x,vy=d.y-p.y,angle=Math.atan2(vx,vy)*180/Math.PI,dir=["북","북동","동","남동","남","남서","서","북서"][(Math.round(angle/45)+8)%8];const biome=W.BIOMES[W.tile(p.x,p.y).biome];$("locationText").textContent=p.cave?(W.CAVES.find(a=>a.id===p.cave).name+" · 지하 탐험\n입구까지 "+Math.round(Math.hypot(p.x-W.CAVES.find(a=>a.id===p.cave).x-.5,p.y-W.CAVES.find(a=>a.id===p.cave).y-.5))+"블록"+(saveError?" · 저장 오류":"")):(biome?biome.name+" · ":"")+"("+Math.floor(p.x)+", "+Math.floor(p.y)+") · "+(water?(p.diving?"잠수":"항해"):"육지")+" · "+(E.night(p.dayTime)?"🌙 밤":"☀️ 낮")+"\n청크 "+cache.size+"/96 · 목표 "+d.name+" "+dir+" "+Math.round(Math.hypot(vx,vy)).toLocaleString()+"블록"+(saveError?" · 저장 오류":"");$("bossStatus").hidden=!battle.boss||Math.hypot(p.x-battle.boss.x,p.y-battle.boss.y)>15;
 if(!$("bossStatus").hidden){const boss=battle.boss;$("bossStatus").textContent=boss.name+" · "+(boss.engaged?"HP "+boss.hp+"/"+boss.maxHp:"검으로 도전")+" · 격파 "+Object.keys(p.bossWins).length+"/4";}
 $("attack").disabled=!p.swordTier||water||!!p.cave||blocked;$("attack").textContent=p.swordTier?"⚔️ 공격":"검 필요";

@@ -19,8 +19,8 @@ globalThis.OPTCombat=(()=>{
   if(land(w,x,y,biome)&&!w.tile(x,y).node){e.x=x;e.y=y;e.angle=Math.atan2(dy,dx);e.step+=dt*9;}
  }
  function create(){
-  let boss=null,zone="",nextAttack=0,invulnerable=0,slashAt=-99999;
-  function reset(){boss=null;zone="";nextAttack=0;invulnerable=0;slashAt=-99999;}
+  let boss=null,zone="",nextAttack=0,invulnerable=0,slashAt=-99999,swing=null,playerImpact=null,hitEffect=null,sequence=0;
+  function reset(){boss=null;zone="";nextAttack=0;invulnerable=0;slashAt=-99999;swing=null;playerImpact=null;hitEffect=null;sequence=0;}
   function update(p,animals,w,dt,now,enabled,guard){
    const island=!p.cave?w.ISLANDS.slice(1).find(a=>Math.hypot(p.x-a.x,p.y-a.y)<46):null;
    const key=island?[w.getSeed(),island.id].join(":"):"";
@@ -39,26 +39,32 @@ globalThis.OPTCombat=(()=>{
     if(distance<=1.7&&now>=invulnerable&&now>=(e.attackAt||0)){
      const base=isBoss?BOSSES[e.id].damage:6,damage=guard?Math.max(1,Math.ceil(base*.25)):base;
      e.attackAt=now+(isBoss?1700:1500);invulnerable=now+950;p.hp=Math.max(0,p.hp-damage);
+     const angle=Math.atan2(e.y-p.y,p.x-e.x);e.attackVisual={at:now,angle};playerImpact={at:now,angle,damage,guarded:!!guard};
      return {damage,name:isBoss?e.name:"밤 몬스터",retreat:p.hp===0};
     }
    }
    return null;
   }
-  function attack(p,animals,w,now){
+  function attack(p,animals,w,now,facing="s"){
    if(!SWORDS[p.swordTier])return {status:"sword"};
    if(p.cave||!["grass","sand"].includes(w.tile(p.x,p.y).kind))return {status:"land"};
    if(now<nextAttack)return {status:"cooldown"};
    nextAttack=now+COOLDOWN;slashAt=now;
    const enemies=animals.filter(e=>e.hostile&&e.hp>0);if(boss&&!p.bossWins[boss.id])enemies.push(boss);
    const target=enemies.map(e=>({e,d:Math.hypot(p.x-e.x,p.y-e.y)})).filter(a=>a.d<=RANGE).sort((a,b)=>a.d-b.d)[0]?.e;
+   const facingAngle={e:0,s:Math.PI/2,w:Math.PI,n:-Math.PI/2};
+   const angle=target&&Math.hypot(target.x-p.x,target.y-p.y)>.001?Math.atan2(p.y-target.y,target.x-p.x):(facingAngle[facing]??0);
+   const modes=["slash","backslash","thrust","overhead"];
+   swing={at:now,mode:modes[sequence++%modes.length],angle};
    if(!target)return {status:"miss"};
    const damage=SWORDS[p.swordTier].damage;
    if(target.kind==="boss")target.engaged=true;
    target.hp=Math.max(0,target.hp-damage);
+   target.hitVisual={at:now,angle};hitEffect={at:now,angle,x:target.x,y:target.y,damage,defeated:target.hp===0};
    if(!target.hp&&target.kind==="boss"){p.bossWins[target.id]=true;const name=target.name;boss=null;return {status:"bossWin",name,damage};}
    return {status:target.hp?"hit":"win",name:target.name||"밤 몬스터",damage,hp:target.hp};
   }
-  return {reset,update,attack,get boss(){return boss;},get slashAt(){return slashAt;}};
+  return {reset,update,attack,get boss(){return boss;},get slashAt(){return slashAt;},get swing(){return swing;},get playerImpact(){return playerImpact;},get hitEffect(){return hitEffect;}};
  }
  function drawBoss(ctx,e,x,y){const d=BOSSES[e.id],r=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
   ctx.save();ctx.translate(Math.round(x),Math.round(y));r("#10263666",-17,-2,34,4);r(d.color,-12,-29,24,25);r(d.color,-17,-23,5,14);r(d.color,12,-23,5,14);r(d.color,-11,-5,8,5);r(d.color,3,-5,8,5);r(d.accent,-9,-34,18,11);r("#23343f",-6,-30,3,3);r("#23343f",3,-30,3,3);r(d.accent,-4,-19,8,8);r("#1b292f",-19,-42,38,5);r("#e8a95e",-18,-41,36*e.hp/e.maxHp,3);ctx.restore();
