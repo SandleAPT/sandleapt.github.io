@@ -21,6 +21,23 @@ globalThis.OPTControls = (function controlsFactory(){
   if(st<=cost+EPS)return {st:0,exhausted:true,guard:false,run:false};
   return {st:st-cost,exhausted:false,guard,run};
  }
+ // Jump height is visual-only. Ground coordinates still use the normal world step.
+ const JUMP=Object.freeze({duration:.66,height:24,landingDuration:.18});
+ const canJumpOn=kind=>["grass","sand","core","cavefloor"].includes(kind);
+ function createJump(){
+  let elapsed=null,landing=0;
+  function reset(){elapsed=null;landing=0;}
+  function start(kind,enabled=true){if(!enabled||!canJumpOn(kind)||elapsed!==null)return false;elapsed=0;landing=0;return true;}
+  function sample(){const progress=elapsed===null?0:Math.min(1,elapsed/JUMP.duration);return {active:elapsed!==null,height:elapsed===null?0:4*JUMP.height*progress*(1-progress),progress,landing:landing/JUMP.landingDuration};}
+  function step(dt,kind,enabled=true){
+   if(!enabled||!canJumpOn(kind)){reset();return sample();}
+   dt=Number.isFinite(dt)?Math.max(0,dt):0;
+   if(elapsed!==null){elapsed+=dt;if(elapsed>=JUMP.duration-1e-9){const excess=Math.max(0,elapsed-JUMP.duration);elapsed=null;landing=Math.max(0,JUMP.landingDuration-excess);}}
+   else landing=Math.max(0,landing-dt);
+   return sample();
+  }
+  return {start,step,reset,sample,get active(){return elapsed!==null;}};
+ }
  function bind(el,knob,enabled=()=>true){let id=null,v=vector(0,0,1);function update(e){const r=el.getBoundingClientRect(),radius=Math.max(1,(Math.min(r.width,r.height)-knob.offsetWidth)/2-3);v=vector(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,radius);knob.style.transform="translate("+v.kx+"px,"+v.ky+"px)";}function reset(){const old=id;id=null;v=vector(0,0,1);knob.style.transform="translate(0px,0px)";try{if(old!==null&&el.hasPointerCapture?.(old))el.releasePointerCapture(old);}catch(_){}}el.addEventListener("pointerdown",e=>{if(!enabled()||id!==null||(e.pointerType==="mouse"&&e.button!==0)||(!e.pointerType&&e.button!==0))return;e.preventDefault();id=e.pointerId;try{el.setPointerCapture(id);}catch(_){}update(e);});el.addEventListener("pointermove",e=>{if(e.pointerId===id){if(!enabled()){reset();return;}e.preventDefault();update(e);}});for(const type of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(type,e=>{if(e.pointerId===id)reset();});el.addEventListener("pointerleave",e=>{if(e.pointerId===id&&!el.hasPointerCapture?.(id))reset();});return {get value(){return v;},reset};}
- return {CAMP,SPAWN,vector,combine,theme,bind,STAMINA,staminaStep,staminaLocked};
+ return {CAMP,SPAWN,vector,combine,theme,bind,STAMINA,staminaStep,staminaLocked,JUMP,canJumpOn,createJump};
 })();

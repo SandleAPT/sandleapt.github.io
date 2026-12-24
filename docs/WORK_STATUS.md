@@ -1,5 +1,10 @@
 # 공동 작업 현황
 
+### OPT-20261224-23 — 점프 조작과 공중 모션
+
+- GPT, done(자동검증/Canvas 렌더), 2026-12-24 19:53:39 KST. 시작 bfc45bf24811d24525b7f86ec71c63d7426ccf74. K 및 모바일 점프 버튼 단발 입력, 제자리/이동 점프, 0.66초 포물선·최고 24px·공중 다리 자세·지면 그림자·착지 먼지. 이중 점프 금지, 정상 이동 충돌 유지(바다/동굴 벽 통과 불가), 물 진입·모달·입력 초기화·패배 및 복원 시 점프 취소. 점프는 시각적 높이만 적용하며 스태미나 소모/무적/추가 저장 필드 없음. 검 제작/공격/수호자 난이도/저장 및 패배 아이템 유지.
+- 변경 opt-camping/controls.js, opt-camping/game.js, opt-camping/sprites.js, opt-camping/index.html, opt-camping/style.css, opt-camping/combat-fx.test.cjs, opt-camping/mobile-layout.test.cjs, opt-camping/jump.test.cjs, opt-camping/README.md, 이 기록. OPT 전체 16개 테스트 통과; 30/60/120/240 FPS 점프 호·중복 방지·이동 충돌·몬스터 피해·상태 보존·조작과 렌더 연결 회귀 테스트. 실제 Canvas 네 장면 확인. 로컬 Chromium 실행 파일 누락으로 실제 브라우저 및 iPhone 터치 미검증. 다음: Pages 반영 및 실기기 점프/동시 이동 확인. 재현 node --test opt-camping/*.test.cjs.
+
 ### OPT-20261224-22 — 전투 모션 및 피드백 다양화
 
 - GPT, done(자동검증/Canvas 렌더), 2026-12-24 15:37:01 KST. 시작 fd6ae64812190723deb29aa2594605309fe4403f. 검 베기/반대 베기/찌르기/내려치기 순환, 대상 방향에 맞춘 검/팔 모션, 잔상·방어 자세·피격 및 타격 수치·적 돌진/반동, 모래/서리/덩굴/수정 수호자 전용 시각 효과, 슬라임 압축/위습 부유 등 추가. 시각 효과만 담당하는 combat-fx.js 분리; 위치/HP/피해/공격 범위·650ms 쿨다운/검 레시피/보스 HP 및 공격력/세이브 포맷/퇴각 아이템 유지. 공격 이벤트는 시각 데이터로만 기록하고 저장하지 않음. 탈진 시 유효 방어가 false여서 방어 표시도 없음.

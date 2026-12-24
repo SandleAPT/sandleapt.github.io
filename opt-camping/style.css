@@ -102,3 +102,8 @@ html[data-theme="light"] #swordInfo{color:#775722}
 /* v0.0.21: distinguish held buttons from active actions while exhausted. */
 #controls[data-exhausted="true"] [data-key="guard"],#controls[data-exhausted="true"] [data-key="run"]{opacity:.58;background:#293542;border-color:#7b7370;color:#f7d8b2}
 #stText{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* v0.0.23: one additional action fits the existing responsive grid. */
+#controls #jump:not(:disabled){background:#376059e8;border-color:#b7dcb8;color:#f7f7e6}
+#controls #jump:active{background:#648b66ee}
+#controls #jump:disabled{opacity:.55}

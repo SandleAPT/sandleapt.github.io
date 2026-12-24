@@ -38,6 +38,6 @@ const visualEntity={kind:'boss',id:'fleet',x:10,y:10,hp:50,hitVisual:{at:0,angle
 const saved=JSON.stringify(visualEntity);FX.drawEnemy(ctx,visualEntity,30,40,120,()=>paints++);a.equal(JSON.stringify(visualEntity),saved);a.equal(depth,0);for(const id of ["fleet","lital","greply","ubol","slime","wisp"]){const e={...visualEntity,id,kind:id==="slime"||id==="wisp"?id:"boss"};FX.drawEnemy(ctx,e,30,40,120,()=>paints++);}a.equal(depth,0);
 FX.impact(ctx,0,0,{at:0,damage:24,defeated:true,angle:0},170);FX.impact(ctx,0,0,{at:0,damage:3,guarded:true,angle:0},120,true);a.equal(depth,0);
 const fs=require('node:fs'),src=fs.readFileSync(require.resolve('./game.js'),'utf8'),html=fs.readFileSync(require.resolve('./index.html'),'utf8');
-a(html.indexOf('combat-fx.js?v=022')<html.indexOf('game.js?v=022'));
+a(html.indexOf('combat-fx.js?v=022')<html.search(/game\.js\?v=\d+/));
 a(src.includes('FX.drawPlayer'));a(src.includes('FX.drawEnemy'));a(src.includes('FX.impact'));a(src.includes('battle.update(p,wildlife,W,dt,now,canMove()&&canAct(),guard)'));
 console.log('OPT combat FX: four alternating swings, cooldown unchanged, aim, damage/guard events, finite frames, no state/position mutation and balanced drawing passed');
