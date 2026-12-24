@@ -1,6 +1,6 @@
 /* Presentation only: no damage, movement, timers, cooldown or save mutation. */
 globalThis.OPTCombatFX=(()=>{
- const MODES=["slash","backslash","thrust","overhead"],DURATION={slash:380,backslash:380,thrust:330,overhead:440};
+ const {MODES,DURATION,WINDUP,FOLLOW_THROUGH,SWEEP_START,SWEEP_END,DEFEAT_FADE,contactAt}=OPTCombat.TIMING;
  const facingAngle={e:0,s:Math.PI/2,w:Math.PI,n:-Math.PI/2};
  const colors=[null,["#ad7848","#f3ce91"],["#b56743","#ffd3a2"],["#899db4","#eef9ff"]];
  const clamp=n=>Math.max(0,Math.min(1,n)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -9,11 +9,11 @@ globalThis.OPTCombatFX=(()=>{
  function pose(swing,now){
   if(!swing||!Object.hasOwn(DURATION,swing.mode))return null;
   const t=progress(swing.at,now,DURATION[swing.mode]);if(t===null)return null;
-  const base=swing.angle,wind=t<.23,finish=t>.74,phase=wind?t/.23:finish?(t-.74)/.26:(t-.23)/.51;
+  const base=swing.angle,length=DURATION[swing.mode],wind=now<swing.at+length*WINDUP,finish=now>swing.at+length*FOLLOW_THROUGH,phase=clamp(wind?t/WINDUP:finish?(t-FOLLOW_THROUGH)/(1-FOLLOW_THROUGH):(t-WINDUP)/(FOLLOW_THROUGH-WINDUP));
   let angle=base,reach=3,lift=0,lean=0;
   if(swing.mode==="slash"||swing.mode==="backslash"){
    const sign=swing.mode==="slash"?1:-1;
-   angle=base+sign*(wind?lerp(-.7,-1.4,phase):finish?lerp(1.32,.48,phase):lerp(-1.4,1.32,phase));
+   angle=base+sign*(wind?lerp(-.7,SWEEP_START,phase):finish?lerp(SWEEP_END,.48,phase):lerp(SWEEP_START,SWEEP_END,phase));
    lean=wind?-2:finish?lerp(4,0,phase):Math.sin(phase*Math.PI)*4;reach=wind?1:4;
   }else if(swing.mode==="thrust"){
    angle=base;reach=wind?lerp(2,-5,phase):finish?lerp(13,2,phase):lerp(-5,13,Math.sin(phase*Math.PI/2));lean=wind?-2:finish?lerp(5,0,phase):Math.sin(phase*Math.PI/2)*5;
@@ -69,13 +69,16 @@ globalThis.OPTCombatFX=(()=>{
  function drawEnemy(ctx,e,x,y,now,paint){
   const q=enemyPose(e,now),px=x+q.dx,py=y+q.dy;
   ctx.save();
+  const alpha=ctx.globalAlpha;
+  const fade=Number.isFinite(e.defeatedAt)?1-clamp((now-e.defeatedAt)/DEFEAT_FADE):1;
+  ctx.globalAlpha=alpha*fade;
   if(e.kind==="slime"&&q.attack!==null){const squash=Math.sin(q.attack*Math.PI)*.28;ctx.save();ctx.translate(px,py);ctx.scale(1+squash,1-squash);paint(0,0);ctx.restore();}
   else if(e.kind==="wisp"&&q.attack!==null)paint(px,py-Math.sin(q.attack*Math.PI)*5);
   else paint(px,py);
-  if(q.hit!==null){ctx.globalAlpha=(1-q.hit)*.8;arc(ctx,px,py-13,e.kind==="boss"?22:13,0,Math.PI*2,"#fff4ce",1.7);ctx.globalAlpha=1;}
+  if(q.hit!==null){ctx.globalAlpha=alpha*fade*(1-q.hit)*.8;arc(ctx,px,py-13,e.kind==="boss"?22:13,0,Math.PI*2,"#fff4ce",1.7);ctx.globalAlpha=1;}
   if(q.attack!==null){
    const angle=e.attackVisual.angle,color=({fleet:"#f4cb7f",lital:"#b7f0ff",greply:"#b5e994",ubol:"#e4b0ff"})[e.id]||"#c9bbf4";
-   ctx.globalAlpha=(1-q.attack)*.9;const r=e.kind==="boss"?25:15;arc(ctx,px,py-10,r+q.attack*10,angle-.85,angle+.85,color,3);
+   ctx.globalAlpha=alpha*fade*(1-q.attack)*.9;const r=e.kind==="boss"?25:15;arc(ctx,px,py-10,r+q.attack*10,angle-.85,angle+.85,color,3);
    // Biome-specific shapes are cosmetic, not additional attacks.
    for(let i=0;i<3;i++){
     const a=angle+(i-1)*.45,rr=r+q.attack*13,ex=px+Math.cos(a)*rr,ey=py-10+Math.sin(a)*rr;
@@ -95,5 +98,5 @@ globalThis.OPTCombatFX=(()=>{
   for(let i=0;i<(event.defeated?8:4);i++){const a=(event.angle||0)+i*Math.PI/(event.defeated?4:2),r=radius;line(ctx,x+Math.cos(a)*r*.45,y+Math.sin(a)*r*.45,x+Math.cos(a)*r,y+Math.sin(a)*r,col,2);}
   ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillStyle="#26343bd0";ctx.fillText((event.guarded?"방어 ":"")+"-"+event.damage,x+1,y-13-t*20+1);ctx.fillStyle=col;ctx.fillText((event.guarded?"방어 ":"")+"-"+event.damage,x,y-13-t*20);ctx.restore();
  }
- return {MODES,DURATION,pose,enemyPose,drawPlayer,drawEnemy,impact};
+ return {MODES,DURATION,contactAt,pose,enemyPose,drawPlayer,drawEnemy,impact};
 })();

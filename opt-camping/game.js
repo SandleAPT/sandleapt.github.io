@@ -91,7 +91,10 @@ function attack(){
  if(r.status==="sword")notify("제작대에서 검을 만들어 줘.");
  else if(r.status==="land")notify("검은 지상의 육지에서 사용할 수 있어.");
  else if(r.status==="miss")notify("몬스터 가까이에서 검을 휘둘러 봐.");
- else if(r.status==="bossWin"){notify(r.name+" 격파! · 수호자 "+Object.keys(p.bossWins).length+"/4");save();}
+ else if(r.status==="bossWin")save(); // Progress is committed immediately, not when the animation finishes.
+}
+function showAttackResult(r,now){
+ if(r.status==="bossWin")notify(r.name+" 격파! · 수호자 "+battle.visibleBossWins(p,now)+"/4");
  else if(r.status==="win")notify("밤 몬스터를 물리쳤어!");
  else notify(r.name+" · 남은 HP "+r.hp);
 }
@@ -193,6 +196,9 @@ if(canAct()&&!modalOpen()&&!p.ironMap&&W.tile(p.x,p.y).biome==="emptyIsland"&&!r
 const wildlife=ecology.update(p,dt,W,canMove());
 const hit=battle.update(p,wildlife,W,dt,now,canMove()&&canAct(),guard);
 if(hit){if(hit.retreat)retreat();else{notify(hit.name+" · HP -"+hit.damage+(guard?" (방어)":""));save();}}
+const attackResults=battle.advanceVisuals(now);
+if(!p.cave)for(const r of attackResults)showAttackResult(r,now);
+const visualBoss=!p.cave?battle.visibleBoss(now):null,visualWins=battle.visibleBossWins(p,now);
 const jumpFrame=jump.step(dt,W.tile(p.x,p.y).kind,canMove());
 const {w,h}=resize(),ox=w/2-p.x*T,oy=h/2+p.y*T;const xmin=Math.floor(p.x-w/(2*T))-1,xmax=Math.ceil(p.x+w/(2*T))+1,ymin=Math.floor(p.y-h/(2*T))-1,ymax=Math.ceil(p.y+h/(2*T))+1;
 ctx.fillStyle="#26617a";ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
@@ -206,8 +212,11 @@ const npcX=ox+W.EMPTY.x*T,npcY=oy-W.EMPTY.y*T;if(npcX>-50&&npcX<w+50&&npcY>-50&&
 const campX=ox+C.CAMP.x*T,campY=oy-C.CAMP.y*T;if(campX>-65&&campX<w+65&&campY>-65&&campY<h+65)scenery.push({kind:"tent",x:campX,y:campY+14});
 water=W.tile(p.x,p.y).kind==="water";
 const actor={kind:water&&p.diving?"diver":water&&p.boat?"boat":"player",x:w/2,y:h/2+9,variant:facing,phase:moving&&canMove()?(Math.floor(walkTime)%3):0};
-for(const e of wildlife){const x=ox+e.x*T,y=oy-e.y*T;if(x>-35&&x<w+35&&y>-35&&y<h+35&&(!e.hostile||e.hp>0))scenery.push({kind:"wildlife",x,y:y+5,entity:e});}
-if(battle.boss){const e=battle.boss,x=ox+e.x*T,y=oy-e.y*T;if(x>-50&&x<w+50&&y>-50&&y<h+50)scenery.push({kind:"boss",x,y:y+8,entity:e});}
+for(const e of wildlife){const x=ox+e.x*T,y=oy-e.y*T;if(x>-35&&x<w+35&&y>-35&&y<h+35&&(!e.hostile||e.hp>0))scenery.push({kind:"wildlife",x,y:y+5,entity:battle.visibleEnemy(e,now)});}
+// A defeated sprite is presentation-only, even after the actual enemy was removed.
+const defeated=!p.cave?battle.defeatedEnemy(now):null;
+if(defeated&&defeated.kind!=="boss"){const x=ox+defeated.x*T,y=oy-defeated.y*T;if(x>-35&&x<w+35&&y>-35&&y<h+35)scenery.push({kind:"wildlife",x,y:y+5,entity:defeated});}
+if(visualBoss){const e=visualBoss,x=ox+e.x*T,y=oy-e.y*T;if(x>-50&&x<w+50&&y>-50&&y<h+50)scenery.push({kind:"boss",x,y:y+8,entity:e});}
 scenery.push(actor);scenery.sort((a,b)=>a.y-b.y);
 for(const s of scenery){
  if(s.kind==="wildlife")FX.drawEnemy(ctx,s.entity,s.x,s.y,now,(x,y)=>E.draw(ctx,s.entity,x,y));
@@ -222,11 +231,11 @@ if(!p.cave&&E.night(p.dayTime)){if(p.misc.lanternOn&&!water){const light=ctx.cre
 if(p.cave){const glow=ctx.createRadialGradient(w/2,h/2,p.misc.lanternOn?100:40,w/2,h/2,Math.max(p.misc.lanternOn?140:60,Math.max(w,h)*.65));glow.addColorStop(0,"#00000000");glow.addColorStop(1,p.cave==="amethyst"?"#150b2d99":"#10191f99");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);}
 if(battle.hitEffect&&!p.cave){const hit=battle.hitEffect;FX.impact(ctx,ox+hit.x*T,oy-hit.y*T-15,hit,now);}
 if(battle.playerImpact&&actor.kind==="player")FX.impact(ctx,w/2,h/2-12-jumpFrame.height,battle.playerImpact,now,true);
-if(now-hudTime>100){hudTime=now;const d=destination(),vx=d.x-p.x,vy=d.y-p.y,angle=Math.atan2(vx,vy)*180/Math.PI,dir=["북","북동","동","남동","남","남서","서","북서"][(Math.round(angle/45)+8)%8];const biome=W.BIOMES[W.tile(p.x,p.y).biome];$("locationText").textContent=p.cave?(W.CAVES.find(a=>a.id===p.cave).name+" · 지하 탐험\n입구까지 "+Math.round(Math.hypot(p.x-W.CAVES.find(a=>a.id===p.cave).x-.5,p.y-W.CAVES.find(a=>a.id===p.cave).y-.5))+"블록"+(saveError?" · 저장 오류":"")):(biome?biome.name+" · ":"")+"("+Math.floor(p.x)+", "+Math.floor(p.y)+") · "+(water?(p.diving?"잠수":"항해"):"육지")+" · "+(E.night(p.dayTime)?"🌙 밤":"☀️ 낮")+"\n청크 "+cache.size+"/96 · 목표 "+d.name+" "+dir+" "+Math.round(Math.hypot(vx,vy)).toLocaleString()+"블록"+(saveError?" · 저장 오류":"");$("bossStatus").hidden=!battle.boss||Math.hypot(p.x-battle.boss.x,p.y-battle.boss.y)>15;
-if(!$("bossStatus").hidden){const boss=battle.boss;$("bossStatus").textContent=boss.name+" · "+(boss.engaged?"HP "+boss.hp+"/"+boss.maxHp:"검으로 도전")+" · 격파 "+Object.keys(p.bossWins).length+"/4";}
+if(attackResults.length||now-hudTime>100){hudTime=now;const d=destination(),vx=d.x-p.x,vy=d.y-p.y,angle=Math.atan2(vx,vy)*180/Math.PI,dir=["북","북동","동","남동","남","남서","서","북서"][(Math.round(angle/45)+8)%8];const biome=W.BIOMES[W.tile(p.x,p.y).biome];$("locationText").textContent=p.cave?(W.CAVES.find(a=>a.id===p.cave).name+" · 지하 탐험\n입구까지 "+Math.round(Math.hypot(p.x-W.CAVES.find(a=>a.id===p.cave).x-.5,p.y-W.CAVES.find(a=>a.id===p.cave).y-.5))+"블록"+(saveError?" · 저장 오류":"")):(biome?biome.name+" · ":"")+"("+Math.floor(p.x)+", "+Math.floor(p.y)+") · "+(water?(p.diving?"잠수":"항해"):"육지")+" · "+(E.night(p.dayTime)?"🌙 밤":"☀️ 낮")+"\n청크 "+cache.size+"/96 · 목표 "+d.name+" "+dir+" "+Math.round(Math.hypot(vx,vy)).toLocaleString()+"블록"+(saveError?" · 저장 오류":"");$("bossStatus").hidden=!visualBoss||Math.hypot(p.x-visualBoss.x,p.y-visualBoss.y)>15;
+if(!$("bossStatus").hidden){const boss=visualBoss;$("bossStatus").textContent=boss.name+" · "+(boss.engaged?"HP "+boss.hp+"/"+boss.maxHp:"검으로 도전")+" · 격파 "+visualWins+"/4";}
 $("jump").disabled=jump.active||!C.canJumpOn(W.tile(p.x,p.y).kind)||!canMove();$("jump").textContent=jump.active?"공중":"↑ 점프";
 $("attack").disabled=!p.swordTier||water||!!p.cave||blocked;$("attack").textContent=p.swordTier?"⚔️ 공격":"검 필요";
-$("swordInfo").textContent=(p.swordTier?B.SWORDS[p.swordTier].name+" · 공격력 "+B.SWORDS[p.swordTier].damage:"제작대에서 검을 만들 수 있어.")+" · 수호자 "+Object.keys(p.bossWins).length+"/4";
+$("swordInfo").textContent=(p.swordTier?B.SWORDS[p.swordTier].name+" · 공격력 "+B.SWORDS[p.swordTier].damage:"제작대에서 검을 만들 수 있어.")+" · 수호자 "+visualWins+"/4";
 $("hp").value=p.hp;$("st").value=p.st;$("hpText").textContent=Math.round(p.hp);$("stText").textContent=Math.round(p.st)+(staminaExhausted?(active("guard")||active("run")?" · 탈진":" · 회복"):"");$("controls").dataset.exhausted=String(staminaExhausted);$("craft").disabled=p.boat||p.wood<8;$("craft").textContent=p.boat?"🛶 배 보유":"🛶 배 제작 (나무 8)";$("eat").disabled=$("eatQuick").disabled=p.berry===0||p.hp===100;$("pickaxe").disabled=p.pickaxe||p.wood<3||p.stone<2;$("pickaxe").textContent=M.goldActive(p)?"⛏️ 금 곡괭이":p.ironPickaxe?"⛏️ 철 곡괭이":p.copperPickaxe?"⛏️ 구리 곡괭이":p.pickaxe?"⛏️ 돌 곡괭이 보유":"⛏️ 돌 곡괭이 (나무 3 · 돌 2)";$("caveAction").hidden=!p.cave&&!W.nearbyEntrance(p);$("caveAction").textContent=p.cave?"🚪 동굴 나가기":"🕳️ "+(W.nearbyEntrance(p)?.name||"동굴")+" 입장";$("goldHud").hidden=p.goldDurability<=0;$("goldDurability").value=p.goldDurability;$("goldInfo").textContent="금 곡괭이 "+p.goldDurability+"/30 "+(p.goldEquipped?"· 장착 중":"· 보관 중");$("goldToggle").textContent=p.goldEquipped?"철 곡괭이 사용":"금 곡괭이 사용";$("dive").hidden=!p.suit||!water;$("dive").textContent=p.diving?"🤿 수면으로":"🤿 잠수";$("coolQuick").hidden=!water||p.liquidGold<1;$("collectionBtn").hidden=Object.keys(p.chessEggs).length===0;$("collectionBtn").textContent="♟️ "+Object.keys(p.chessEggs).length+"/13";if($("bagDialog").open)refreshInventory();}
 requestAnimationFrame(frame);}
 // All state-changing static controls share the same save gate. Dynamic answers/map buttons are gated at creation.
