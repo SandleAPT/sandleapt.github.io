@@ -1,0 +1,111 @@
+/* DOOMSDAY · JIHO CHESS LAB
+   Original abstract eclipse artwork, brushed-metal panels and jade energy.
+   Seasonal styles only; no external assets, layout reparenting or game state. */
+#januaryDoomsdayBanner[hidden],#januaryDoomsdayPreview[hidden]{display:none!important}
+html[data-may-teachers-theme] #januaryDoomsdayBanner{display:none!important}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]){
+ --doom-bg:#080f10;--doom-panel:#15201e;--doom-raised:#1c3028;--doom-line:#426452;
+ --doom-ink:#edf4ee;--doom-muted:#b1c7b8;--doom-accent:#a9efb4;
+ --studio-bg:var(--doom-bg);--studio-ink:var(--doom-ink);--studio-panel:var(--doom-panel);
+ --studio-border:var(--doom-line);--studio-muted:var(--doom-muted);
+ background:var(--doom-bg);color:var(--doom-ink);color-scheme:dark;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) body{
+ background:radial-gradient(ellipse at 85% 0%,#254f38 0%,transparent 34rem),
+ radial-gradient(ellipse at 0% 45%,#183025 0%,transparent 34rem),linear-gradient(155deg,#0b1414,#090e10 75%);
+ min-height:100vh;color:var(--doom-ink);
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(header,.header){
+ padding-bottom:12px;border-bottom:1px solid #405b4d;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(header,.header) h1{color:#e6f1e6;letter-spacing:.045em;text-shadow:0 0 20px #8ef7ac26}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(header p,.muted,.tip,footer,.legend,.num){color:var(--doom-muted)}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) .status{background:#1a2d25;border-color:#5a8064;color:#d5f5d5}
+/* Compact original geometric eclipse artwork is drawn with CSS; it is not a
+   movie logo or character asset. */
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) #januaryDoomsdayBanner:not([hidden]){
+ isolation:isolate;position:relative;overflow:hidden;min-height:112px;display:flex;align-items:center;
+ margin:0 0 16px;padding:19px clamp(15px,4vw,34px);border:1px solid #668d70;border-radius:15px;
+ background:linear-gradient(112deg,#111c19 5%,#162b21 55%,#0e1f17 100%);
+ box-shadow:0 12px 32px #0006,inset 0 1px #e7f4e51a;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) #januaryDoomsdayBanner::before{
+ content:"";position:absolute;z-index:-1;width:clamp(160px,34vw,340px);aspect-ratio:1;right:clamp(-100px,0vw,0px);top:50%;
+ transform:translateY(-50%) rotate(-16deg);
+ background:radial-gradient(circle,transparent 0 24%,#173f2b 25% 30%,transparent 31% 34%,#a4f3a7aa 35% 36%,#478a52ba 37% 39%,transparent 40% 45%,#75967f90 46% 46.7%,transparent 47.5% 53%,#a9efb444 54% 54.8%,transparent 55.8% 100%),
+ conic-gradient(from 45deg,transparent 0 28%,#74d18b44 31%,transparent 34% 70%,#a7eea650 74%,transparent 78% 100%);
+ opacity:.86;pointer-events:none;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) #januaryDoomsdayBanner::after{
+ content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,#0e191675 0%,transparent 75%),repeating-linear-gradient(132deg,transparent 0 28px,#d7f3e00b 29px 30px,transparent 31px 55px);
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) .doom-title{margin:0;color:#e5eee4;font-size:clamp(26px,6.4vw,47px);font-weight:900;letter-spacing:.15em;line-height:1.12;text-shadow:0 2px #0b1710,0 0 17px #82e49655}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) #januaryDoomsdayStatus{margin:7px 0 0;font-size:12px;color:#b8e9bd;font-weight:650;letter-spacing:.05em}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.panel,.battle-box,.chess-bot-chooser,.analysis-extra,.openbox,.scenario-analysis-info,.battle-dialog-card,.promote-panel,.hero){
+ background:linear-gradient(155deg,#192822,#121c1a 65%);border-color:var(--doom-line);box-shadow:0 7px 22px #0003,inset 0 1px #e4f2e50b;color:var(--doom-ink);
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.winter-event,.march-event,.march-profile){
+ background:linear-gradient(130deg,#1e3026,#14211f);border-color:#608368;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.winter-event .winter-items,.winter-event #winterCountdown,.opening-candidate,.legend,.analysis-extra p,.scenario-analysis-info p){color:#c3d7c8}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.label,.score,.openbox,.analysis-metadata){color:var(--doom-accent)}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(header .jiho-game-links a,header button.control,header .settings-trigger,header .share-game-trigger,header .presence-trigger){
+ background:linear-gradient(150deg,#263b31,#16251e);border-color:#668e71;color:#edf9ed;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.battle-quick-open,.battle-box .battle-launch,.actions .scenario-cta,.buttons .download-cta){
+ background:linear-gradient(112deg,#254b33,#39684a 55%,#203b2a);border-color:#9ad6a3;color:#f4fff2;
+ box-shadow:0 5px 20px #0007,inset 0 1px #e9ffe21a;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(button.control,.winter-event button,.battle-buttons button,.rvc-toolbar button,.move,.notation-entry input,select,.battle-dialog-card input[type=number],.battle-dialog-card select,.buttons button,.filebtn){
+ background:#20332a;border-color:#54715f;color:#edf5ee;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.move.active,.coach-mode-buttons button[aria-pressed=true],.buttons .accent){background:#35563c;border-color:#9ddba1;color:#f7fff3}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(button.control,.winter-event button,.battle-buttons button,.rvc-toolbar button,.move,.buttons button):not(:disabled):hover{background:#304b39;border-color:#9acf9e}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(button,input,select,a):focus-visible{outline:2px solid #d4f4aa;outline-offset:2px}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) input[type=range]{accent-color:#9be6a9}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) .notation-entry input::placeholder{color:#a9c1af}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) .notation-entry input[aria-invalid=true]{border-color:#ee9b9b}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) #notationMoveStatus{color:#afefbe}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) #notationMoveStatus[data-state=error]{color:#ffc1bd}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.battle-dialog,.promote){background:#06110fe0}
+/* Respect explicit board and piece selections. Only the default board is
+   tinted; special February/March/Glitch effects and all piece art are kept. */
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) body[data-chess-board-theme="classic"]:not(.jiho-glitch-pack):not(.birthday-theme) #board{
+ border-color:#8ba78a;box-shadow:0 0 0 4px #22362d,0 9px 25px #0007;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) body[data-chess-board-theme="classic"]:not(.jiho-glitch-pack):not(.birthday-theme) #board .square.light{background:#cddbc7}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) body[data-chess-board-theme="classic"]:not(.jiho-glitch-pack):not(.birthday-theme) #board .square.dark{background:#587d66}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) body[data-chess-board-theme="classic"]:not(.jiho-glitch-pack):not(.birthday-theme) #board .square.light .coord{color:#283c2d}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) body[data-chess-board-theme="classic"]:not(.jiho-glitch-pack):not(.birthday-theme) #board .square.dark .coord{color:#f7fff5}
+/* Aux chess views use the same palette without replacing a saved scenario
+   theme, their variant rules, or their chessboard and piece artwork. */
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.header a,main>a){color:#b9eabd}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) #story2027Dialog:not(.story-glitch){background:radial-gradient(ellipse at top,#2a5238,#14251c 48%,#0b1514);color:#ecf6ee}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) #story2027Dialog:not(.story-glitch) .story-scene h2{color:#d0f1cd}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) #story2027Dialog:not(.story-glitch)::backdrop{background:#0b1514}
+@media(max-width:460px){
+ html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) #januaryDoomsdayBanner:not([hidden]){min-height:95px;padding:16px 14px;border-radius:12px}
+ html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) .doom-title{letter-spacing:.105em}
+ html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) #januaryDoomsdayBanner::before{right:-50px;width:180px;opacity:.66}
+}
+
+/* Independently mounted account, settings, presence and RVC panels. */
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.account-panel,.settings-dialog,.presence-panel,.rvc-replay-panel,.rvc-preview,.rvc-replay-robot){
+ background:linear-gradient(155deg,#192923,#101c18);border-color:#63836a;color:#edf5ee;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.settings-section,.account-lock,.presence-entry,.rvc-replay-actions){background:#20332a;border-color:#577660}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.account-panel p,.settings-dialog p,.presence-panel p,.rvc-replay-help,.rvc-replay-status,.rvc-preview p){color:#c3d7c8}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.account-panel input:not([type=file]),.settings-dialog input:not([type=checkbox]):not([type=range]),.settings-dialog select){
+ background:#101e18;border-color:#62816a;color:#edf5ee;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.account-panel button,.settings-dialog button:not(.danger):not(.destructive),.presence-panel button,.rvc-replay-actions button,.rvc-preview button){
+ background:#294634;border-color:#719879;color:#f1faf1;
+}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.account-panel button,.settings-dialog button:not(.danger):not(.destructive),.presence-panel button,.rvc-replay-actions button,.rvc-preview button):not(:disabled):hover{background:#36583f;border-color:#9bcba2}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(.account-overlay,.rvc-replay-shade){background:#050d0ce8}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) .rvc-replay-speech{background:#dcebd9;color:#1a3422}
+/* Keep actual rating categories, errors, promotions and destructive controls. */
+
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(#brainArcadeLink,#crelLink,#dragonArenaOpen,#optCampingLink){background:linear-gradient(150deg,#263b31,#16251e);border-color:#668e71;color:#edf9ed}
+html[data-january-doomsday]:not([data-may-teachers-theme]):where(:not([data-studio-theme]),[data-studio-theme="dark"]) :is(#brainArcadeLink,#crelLink,#dragonArenaOpen,#optCampingLink):hover{background:#304b39;border-color:#9acf9e}
