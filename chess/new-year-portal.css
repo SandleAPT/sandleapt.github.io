@@ -1,0 +1,79 @@
+/* A single-day original dimension rift. No full-screen flashing or gameplay
+   effects; the motion is soft and disabled for reduced-motion users. */
+#newYearPortal[hidden],#newYearPortalPreview[hidden]{display:none!important}
+#newYearPortal:not([hidden]){
+ position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:16px;
+ overflow:hidden;min-height:136px;margin:0 0 16px;padding:18px clamp(15px,4vw,28px);
+ border:1px solid #8f7de0;border-radius:15px;color:#f6efff;background:linear-gradient(110deg,#18132d,#172a32 85%);
+ box-shadow:0 8px 30px #090b16a0,inset 0 1px #f4e7ff25;
+}
+#newYearPortal::before{
+ content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(0deg,transparent 0 17px,#d6adff13 18px 19px,transparent 20px 43px),
+ linear-gradient(98deg,#1b102d 0%,transparent 85%);
+}
+#newYearPortal .portal-copy{position:relative;z-index:2;min-width:0;max-width:65%}
+#newYearPortalTitle{margin:0;font-size:clamp(23px,5.2vw,34px);line-height:1.15;letter-spacing:.015em;text-shadow:1.4px 0 #76dec8,-1.4px 0 #d38afa}
+#newYearPortalDescription{margin:7px 0 11px;font-size:13px;line-height:1.45;color:#d9cafa}
+#newYearPortalEnter,#newYearPortalLeave{
+ appearance:none;position:relative;min-height:42px;padding:10px 16px;border:1px solid #c3adec;border-radius:10px;
+ color:#f8f2ff;background:linear-gradient(115deg,#484079,#2d625d);font-weight:800;font-size:14px;cursor:pointer;
+ box-shadow:0 5px 17px #02030966,inset 0 1px #ffffff21;
+}
+#newYearPortalEnter:hover,#newYearPortalLeave:hover{filter:brightness(1.14)}
+#newYearPortalEnter:focus-visible,#newYearPortalLeave:focus-visible{outline:3px solid #c3f7b6;outline-offset:3px}
+#newYearPortalNotice{margin:7px 0 0;font-size:12px;color:#ffd6a7;line-height:1.4}
+#newYearPortalNotice:empty{display:none}
+.portal-orb{
+ position:absolute;pointer-events:none;right:clamp(-50px,0vw,18px);top:50%;width:clamp(178px,32vw,300px);aspect-ratio:1;
+ transform:translateY(-50%);border-radius:50%;
+ background:radial-gradient(circle at center,#08091b 0 25%,#160e3c 27%,#624ca7 32%,#d6bafa 33%,transparent 35% 39%,#8a79cfa0 40% 42%,transparent 43% 50%,#75cccb6a 51% 52%,transparent 53%);
+ box-shadow:inset 0 0 30px #9265bb1b;opacity:.9;
+}
+.portal-orb::before,.portal-orb::after{
+ content:"";position:absolute;inset:12%;border-radius:50%;border:2px solid #a397eb80;border-right-color:transparent;border-left-color:#a1eae1;transform:rotate(40deg);
+}
+.portal-orb::after{inset:3%;border-width:1px;border-color:#bbb5fb50 transparent #77c7c760 transparent;transform:rotate(-35deg)}
+#newYearPortal .portal-orb{animation:portal-orbit 12s linear infinite}
+#newYearPortalTitle{animation:portal-signal 5s ease-in-out infinite}
+@keyframes portal-orbit{from{transform:translateY(-50%) rotate(0)}to{transform:translateY(-50%) rotate(360deg)}}
+@keyframes portal-signal{0%,88%,100%{transform:translateX(0)}91%{transform:translateX(1.5px)}94%{transform:translateX(-1px)}97%{transform:translateX(.5px)}}
+#newYearPortalDialog:not([open]){display:none}
+#newYearPortalDialog[open]{
+ position:fixed;inset:0;box-sizing:border-box;margin:auto;max-width:min(calc(100vw - 24px),630px);width:100%;
+ max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(18px,4vw,34px);border:1px solid #ad9be9;border-radius:25px;
+ color:#f5f3ff;background:radial-gradient(ellipse at 50% 42%,#2c2554,#151b31 60%,#0c1422);
+ box-shadow:0 20px 75px #000b;text-align:center;
+ animation:portal-arrive .55s ease-out both;
+}
+#newYearPortalDialog::backdrop{background:#060919e8}
+#newYearPortalDialogTitle{margin:0;font-size:clamp(18px,4.3vw,25px);font-weight:800;color:#e6dafa}
+#newYearPortalDialog .portal-visual{position:relative;isolation:isolate;display:grid;place-items:center;min-height:clamp(210px,55vw,300px);margin:14px auto 6px;overflow:hidden}
+#newYearPortalDialog .portal-orb{
+ top:50%;left:50%;right:auto;width:min(100%,300px);transform:translate(-50%,-50%);opacity:.72;
+ background:radial-gradient(circle,#151329 0 29%,#3f2d78 31%,#8974d3aa 35%,#decbffcc 36%,transparent 38% 43%,#ab93eb94 44% 45%,transparent 47% 52%,#7cd5c37a 53% 54%,transparent 56%);
+ animation:portal-dialog-orbit 16s linear infinite;
+}
+@keyframes portal-dialog-orbit{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes portal-arrive{from{opacity:.35;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+#newYearPortalDialog .portal-clock{z-index:1;width:100%;min-width:0}
+#newYearPortalCountLabel{margin:0 0 12px;color:#e2d6f8;font-size:13px;font-weight:750}
+.portal-time{display:flex;align-items:flex-start;justify-content:center;gap:clamp(4px,2vw,13px);max-width:100%;margin:0 auto}
+.portal-time-unit{display:flex;flex-direction:column;min-width:0;align-items:center;flex:0 1 auto}
+.portal-time-number{color:#fff;font-size:clamp(30px,8vw,53px);font-weight:850;line-height:1.12;letter-spacing:-.055em;font-variant-numeric:tabular-nums;text-shadow:0 0 15px #a38bff6e}
+.portal-time-unit small{font-size:11px;color:#d3c6f1;margin-top:7px}
+.portal-time-separator{margin-top:4px;font-weight:800;font-size:clamp(25px,6vw,35px);color:#aa99e2}
+#newYearPortalArrival{min-height:1.4em;font-size:14px;color:#dbe9e0;font-weight:750}
+#newYearPortalLeave{min-width:min(100%,180px)}
+#newYearPortalDialog[data-state=arrived]{
+ border-color:#9ad8a7;background:radial-gradient(ellipse at 50% 40%,#315b39,#132b21 60%,#0b1715);
+}
+#newYearPortalDialog[data-state=arrived] .portal-orb{
+ background:radial-gradient(circle,#152e21 0 29%,#43794f 31%,#a9dfb0 35%,#e4ffe1 36%,transparent 38% 43%,#92d5a480 44% 45%,transparent 47% 52%,#7ab4a57a 53% 54%,transparent 56%);
+}
+#newYearPortalDialog[data-state=arrived] #newYearPortalDialogTitle{font-size:clamp(37px,11vw,66px);line-height:1.1;letter-spacing:.08em;color:#e4f8e0}
+#newYearPortalDialog[data-state=arrived] .portal-time{display:none}
+#newYearPortalDialog[data-state=arrived] #newYearPortalCountLabel{font-size:clamp(17px,4.5vw,23px);color:#f0ffeb}
+#newYearPortalDialog[data-state=arrived] #newYearPortalLeave{background:linear-gradient(115deg,#315736,#43815a);border-color:#a9dfb5}
+@media(max-width:460px){#newYearPortal:not([hidden]){padding:15px;min-height:136px}#newYearPortal .portal-copy{max-width:75%}#newYearPortal .portal-orb{right:-58px;width:188px;opacity:.7}#newYearPortalDialog[open]{padding:17px 13px}}
+@media(prefers-reduced-motion:reduce){#newYearPortalTitle,#newYearPortal .portal-orb,#newYearPortalDialog[open],#newYearPortalDialog .portal-orb{animation:none}}

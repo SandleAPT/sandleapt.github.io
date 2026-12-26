@@ -154,10 +154,27 @@ html[data-may-teachers-theme] #notationMoveStatus{color:#30553f}html[data-may-te
 <link rel="stylesheet" href="./may-teachers-theme.css?v=20261223-art">
 <link rel="stylesheet" href="./ui-icons.css?v=20261225-1">
 <link rel="stylesheet" href="./january-doomsday.css?v=20261226-1">
+<link rel="stylesheet" href="./new-year-portal.css?v=20261226-1">
 </head>
 <body><div class="wrap">
-<header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span><nav class="jiho-game-links" aria-label="다른 게임 바로가기"><a id="dragonArenaOpen" href="./dragon-rune/" target="_blank" rel="noopener noreferrer">🐾 드래곤 룬</a><a id="brainArcadeLink" href="../brain-arcade/" target="_blank" rel="noopener noreferrer">🧠 Brain Arcade <span aria-hidden="true">↗</span></a><a id="crelLink" href="../elements/" target="_blank" rel="noopener noreferrer">🌍 CREL <span aria-hidden="true">↗</span></a><a id="optCampingLink" hidden href="../opt-camping/" target="_blank" rel="noopener noreferrer" aria-label="2월 한정 OPT Camping 새 탭에서 열기">⛺ OPT Camping <span aria-hidden="true">↗</span></a></nav><button type="button" id="mayTeachersPreview" class="control" hidden aria-pressed="false" data-no-translate>5월 디자인 미리보기</button><button type="button" id="januaryDoomsdayPreview" class="control" hidden aria-pressed="false" data-no-translate>1월 디자인 미리보기</button></header>
-<section id="januaryDoomsdayBanner" hidden data-no-translate aria-label="Doomsday seasonal theme"><div><h2 class="doom-title">DOOMSDAY</h2><p id="januaryDoomsdayStatus">2027년 1월 한정 테마</p></div></section>
+<header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span><nav class="jiho-game-links" aria-label="다른 게임 바로가기"><a id="dragonArenaOpen" href="./dragon-rune/" target="_blank" rel="noopener noreferrer">🐾 드래곤 룬</a><a id="brainArcadeLink" href="../brain-arcade/" target="_blank" rel="noopener noreferrer">🧠 Brain Arcade <span aria-hidden="true">↗</span></a><a id="crelLink" href="../elements/" target="_blank" rel="noopener noreferrer">🌍 CREL <span aria-hidden="true">↗</span></a><a id="optCampingLink" hidden href="../opt-camping/" target="_blank" rel="noopener noreferrer" aria-label="2월 한정 OPT Camping 새 탭에서 열기">⛺ OPT Camping <span aria-hidden="true">↗</span></a></nav><button type="button" id="mayTeachersPreview" class="control" hidden aria-pressed="false" data-no-translate>5월 디자인 미리보기</button><button type="button" id="januaryDoomsdayPreview" class="control" hidden aria-pressed="false" data-no-translate>1월 디자인 미리보기</button><button type="button" id="newYearPortalPreview" class="control" hidden aria-pressed="false" data-no-translate>12/31 포탈 미리보기</button></header>
+<section id="newYearPortal" hidden data-no-translate aria-labelledby="newYearPortalTitle">
+ <div class="portal-copy"><h2 id="newYearPortalTitle">차원의 균열</h2><p id="newYearPortalDescription">글리치 감지 · 차원 포탈이 열렸어!</p><button id="newYearPortalEnter" type="button">차원 포탈 입장</button><p id="newYearPortalNotice" role="status"></p></div>
+ <div class="portal-orb" aria-hidden="true"></div>
+</section>
+<dialog id="newYearPortalDialog" data-no-translate aria-labelledby="newYearPortalDialogTitle">
+ <h2 id="newYearPortalDialogTitle">2027년으로 이어지는 차원</h2>
+ <div class="portal-visual"><div class="portal-orb" aria-hidden="true"></div>
+ <div class="portal-clock"><p id="newYearPortalCountLabel">새해까지 남은 시간</p>
+ <div class="portal-time" role="timer" aria-live="off">
+  <div class="portal-time-unit"><strong class="portal-time-number" id="newYearPortalHours">00</strong><small id="newYearPortalHourLabel">시간</small></div>
+  <span class="portal-time-separator" aria-hidden="true">:</span><div class="portal-time-unit"><strong class="portal-time-number" id="newYearPortalMinutes">00</strong><small id="newYearPortalMinuteLabel">분</small></div>
+  <span class="portal-time-separator" aria-hidden="true">:</span><div class="portal-time-unit"><strong class="portal-time-number" id="newYearPortalSeconds">00</strong><small id="newYearPortalSecondLabel">초</small></div>
+ </div></div></div>
+ <p id="newYearPortalArrival" aria-live="polite"></p>
+ <button id="newYearPortalLeave" type="button">포탈 나가기</button>
+</dialog>
+<section id="januaryDoomsdayBanner" hidden tabindex="-1" data-no-translate aria-label="Doomsday seasonal theme"><div><h2 class="doom-title">DOOMSDAY</h2><p id="januaryDoomsdayStatus">2027년 1월 한정 테마</p></div></section>
 <section id="mayTeachersBanner" class="may-teachers-banner" hidden data-no-translate aria-label="스승의 날 기념 디자인">
  <div><h2 id="mayTeachersTitle"></h2><p id="mayTeachersThanks"></p></div>
  <button type="button" class="control" id="mayTeachersExit" hidden>미리보기 종료</button>
@@ -395,6 +412,7 @@ try {
 import { initSettings } from './settings.js?v=story-admin-20261209-2';
 import { initMayTeachersTheme } from './may-teachers-theme.js?v=20261223-layout';
 import { initJanuaryDoomsdayTheme } from './january-doomsday.js?v=20261226-1';
+import { initNewYearPortal } from './new-year-portal.js?v=20261226-1';
 import { tokenOwns as storyTokenOwns } from './purchase-tokens.js';
 import { initStory2027 } from './story-2027-ui.js?v=20261223-token-tutorial';
 import { initBattle } from './battle.js?v=20261219-march';
@@ -1330,7 +1348,11 @@ function setupRvcSheet(){
 }
 initAccount(()=>{});
 initMayTeachersTheme({member,isAdmin:accountIsAdmin,languageFor});
-initJanuaryDoomsdayTheme({member,isAdmin:accountIsAdmin,languageFor});
+const januaryDoomsdayTheme=initJanuaryDoomsdayTheme({member,isAdmin:accountIsAdmin,languageFor});
+initNewYearPortal({member,isAdmin:accountIsAdmin,languageFor,
+ canEnter:()=>!battle?.isActive()&&!storyEngineActive&&!promotionPending&&!bombSelecting,
+ onArrival:()=>januaryDoomsdayTheme?.render()
+});
 let storyBattleTicket=null;
 const storyController=initStory2027({isAdmin:accountIsAdmin,member,Chess,hasStockfish,autoLaunch:true,
  isAutoBusy:()=>ongoingBattle()||storyEngineActive||!!promotionPending||selected!==null||
